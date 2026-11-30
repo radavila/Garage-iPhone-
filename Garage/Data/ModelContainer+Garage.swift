@@ -7,6 +7,8 @@ enum GarageModelContainer {
             EquipmentCatalogItem.self,
             Movement.self,
             UserSettings.self,
+            Workout.self,
+            WorkoutSlot.self,
         ])
         let configuration = ModelConfiguration(
             "Garage",

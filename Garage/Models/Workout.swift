@@ -1,0 +1,52 @@
+import Foundation
+import SwiftData
+
+@Model
+final class Workout {
+    @Attribute(.unique) var id: String
+    var title: String
+    /// Calendar day this session belongs to (start-of-day).
+    var scheduledDate: Date
+    var estimatedMinutes: Int
+    var methodologyKey: String
+    var isCompleted: Bool
+    var completedAt: Date?
+    var createdAt: Date
+
+    @Relationship(deleteRule: .cascade, inverse: \WorkoutSlot.workout)
+    var slots: [WorkoutSlot]
+
+    init(
+        id: String = UUID().uuidString,
+        title: String,
+        scheduledDate: Date,
+        estimatedMinutes: Int,
+        methodologyKey: String,
+        isCompleted: Bool = false,
+        completedAt: Date? = nil,
+        createdAt: Date = .now,
+        slots: [WorkoutSlot] = []
+    ) {
+        self.id = id
+        self.title = title
+        self.scheduledDate = Calendar.current.startOfDay(for: scheduledDate)
+        self.estimatedMinutes = estimatedMinutes
+        self.methodologyKey = methodologyKey
+        self.isCompleted = isCompleted
+        self.completedAt = completedAt
+        self.createdAt = createdAt
+        self.slots = slots
+    }
+
+    var orderedSlots: [WorkoutSlot] {
+        slots.sorted { $0.position < $1.position }
+    }
+
+    var summaryLine: String {
+        "\(orderedSlots.count) slots · ~\(estimatedMinutes) min"
+    }
+
+    var methodology: TrainingMethodology {
+        TrainingMethodology(rawValue: methodologyKey) ?? .default
+    }
+}
