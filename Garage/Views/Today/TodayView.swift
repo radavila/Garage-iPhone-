@@ -6,9 +6,14 @@ struct TodayView: View {
     @Query private var settings: [UserSettings]
     @Query(sort: \Workout.scheduledDate, order: .reverse) private var workouts: [Workout]
     @Query private var results: [SessionResult]
+    @Query private var gyms: [Gym]
+    @Query private var movements: [Movement]
+    @Query private var substitutions: [MovementSubstitution]
 
     @State private var showLogSheet = false
     @State private var loggingWorkout: Workout?
+    @State private var showGymSwitcher = false
+    @State private var adaptedSlots: [AdaptedSlot] = []
 
     private var methodology: TrainingMethodology {
         settings.first?.methodology ?? .default
@@ -22,6 +27,13 @@ struct TodayView: View {
     private var todayResult: SessionResult? {
         guard let workout = todayWorkout else { return nil }
         return results.first { $0.workoutId == workout.id }
+    }
+
+    private var activeGym: Gym? {
+        guard let activeId = settings.first?.activeGymId else {
+            return gyms.first(where: \.isDefault) ?? gyms.first
+        }
+        return gyms.first(where: { $0.id == activeId }) ?? gyms.first(where: \.isDefault) ?? gyms.first
     }
 
     private var dateLabel: String {
@@ -53,13 +65,32 @@ struct TodayView: View {
         .garageScreen()
         .task {
             try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
+            refreshAdaptation()
         }
         .onChange(of: settings.first?.methodologyKey) { _, _ in
             try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
+            refreshAdaptation()
+        }
+        .onChange(of: settings.first?.activeGymId) { _, _ in
+            refreshAdaptation()
+        }
+        .onChange(of: todayWorkout?.id) { _, _ in
+            refreshAdaptation()
+        }
+        .onChange(of: activeGym?.enabledPieceCount) { _, _ in
+            refreshAdaptation()
+        }
+        .onAppear {
+            refreshAdaptation()
         }
         .sheet(isPresented: $showLogSheet) {
             if let loggingWorkout {
                 LogResultsView(workout: loggingWorkout)
+            }
+        }
+        .sheet(isPresented: $showGymSwitcher) {
+            ActiveGymSwitcherSheet {
+                refreshAdaptation()
             }
         }
     }
@@ -76,33 +107,38 @@ struct TodayView: View {
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(GarageTheme.secondaryText)
                 Spacer()
-                gymSwitcher
+                gymSwitcherButton
             }
         }
     }
 
-    /// Phase 4 will wire this; placement matches the mockup.
-    private var gymSwitcher: some View {
-        HStack(spacing: 6) {
-            Text("Home Gym")
-            Image(systemName: "chevron.down")
-                .font(.caption.weight(.semibold))
+    private var gymSwitcherButton: some View {
+        Button {
+            showGymSwitcher = true
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.caption.weight(.semibold))
+                Text(activeGym?.name ?? "Select gym")
+                Image(systemName: "chevron.down")
+                    .font(.caption.weight(.semibold))
+            }
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(GarageTheme.steelBright)
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .stroke(GarageTheme.divider, lineWidth: 1)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .fill(GarageTheme.charcoalMid.opacity(0.7))
+                    )
+            )
         }
-        .font(.subheadline.weight(.medium))
-        .foregroundStyle(GarageTheme.steelBright)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 8)
-        .background(
-            RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .stroke(GarageTheme.divider, lineWidth: 1)
-                .background(
-                    RoundedRectangle(cornerRadius: 10, style: .continuous)
-                        .fill(GarageTheme.charcoalMid.opacity(0.7))
-                )
-        )
-        .accessibilityLabel("Active gym")
-        .accessibilityHint("Gym switching arrives in a later phase")
-        .accessibilityAddTraits(.isButton)
+        .buttonStyle(.plain)
+        .accessibilityLabel("Active gym, \(activeGym?.name ?? "none")")
+        .accessibilityHint("Shows gym switcher. Switching re-adapts today’s session.")
     }
 
     // MARK: - Session
@@ -115,7 +151,8 @@ struct TodayView: View {
                 .foregroundStyle(.white)
                 .tracking(-0.5)
 
-            Text(workout.summaryLine)
+            let slotCount = adaptedSlots.isEmpty ? workout.orderedSlots.count : adaptedSlots.count
+            Text("\(slotCount) slots · ~\(workout.estimatedMinutes) min")
                 .font(.subheadline)
                 .foregroundStyle(GarageTheme.secondaryText)
         }
@@ -128,9 +165,13 @@ struct TodayView: View {
             )
         } else {
             VStack(spacing: 0) {
-                ForEach(Array(workout.orderedSlots.enumerated()), id: \.element.id) { index, slot in
-                    slotRow(slot)
-                    if index < workout.orderedSlots.count - 1 {
+                let rows = adaptedSlots.isEmpty
+                    ? workout.orderedSlots.map { passthroughSlot($0) }
+                    : adaptedSlots
+
+                ForEach(Array(rows.enumerated()), id: \.element.id) { index, slot in
+                    adaptedSlotRow(slot)
+                    if index < rows.count - 1 {
                         Divider().overlay(GarageTheme.divider)
                     }
                 }
@@ -148,20 +189,27 @@ struct TodayView: View {
         }
     }
 
-    private func slotRow(_ slot: WorkoutSlot) -> some View {
+    private func adaptedSlotRow(_ slot: AdaptedSlot) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text("\(slot.position).")
                 .font(.body.weight(.semibold).monospacedDigit())
                 .foregroundStyle(GarageTheme.steel)
                 .frame(width: 28, alignment: .leading)
 
-            VStack(alignment: .leading, spacing: 3) {
-                Text(slot.movementName)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(slot.renderedMovementName)
                     .font(.body.weight(.semibold))
                     .foregroundStyle(.white)
-                Text(slot.pattern)
-                    .font(.caption)
-                    .foregroundStyle(GarageTheme.mutedText)
+
+                if let adaptedLabel = slot.adaptedLabel {
+                    Text(adaptedLabel)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(GarageTheme.steelBright)
+                } else {
+                    Text(slot.pattern)
+                        .font(.caption)
+                        .foregroundStyle(GarageTheme.mutedText)
+                }
             }
 
             Spacer(minLength: 8)
@@ -173,7 +221,20 @@ struct TodayView: View {
         }
         .padding(.vertical, 14)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(slot.position). \(slot.movementName), \(slot.pattern), \(slot.prescription)")
+        .accessibilityLabel(accessibilityLabel(for: slot))
+    }
+
+    private func accessibilityLabel(for slot: AdaptedSlot) -> String {
+        var parts = [
+            "\(slot.position). \(slot.renderedMovementName)",
+            slot.prescription,
+        ]
+        if let adaptedLabel = slot.adaptedLabel {
+            parts.append(adaptedLabel)
+        } else {
+            parts.append(slot.pattern)
+        }
+        return parts.joined(separator: ", ")
     }
 
     private func completedBanner(_ workout: Workout) -> some View {
@@ -185,6 +246,12 @@ struct TodayView: View {
                     Text("Logged · \(result.score)")
                         .font(.headline)
                         .foregroundStyle(.white)
+                    if let gymId = result.gymId,
+                       let gymName = gyms.first(where: { $0.id == gymId })?.name {
+                        Text(gymName)
+                            .font(.caption)
+                            .foregroundStyle(GarageTheme.secondaryText)
+                    }
                 } else {
                     Text("Completed")
                         .font(.headline)
@@ -206,6 +273,37 @@ struct TodayView: View {
                     RoundedRectangle(cornerRadius: 14, style: .continuous)
                         .stroke(GarageTheme.steelAccent.opacity(0.5), lineWidth: 1)
                 )
+        )
+    }
+
+    // MARK: - Adaptation
+
+    private func refreshAdaptation() {
+        guard let workout = todayWorkout, !workout.isRestDay else {
+            adaptedSlots = []
+            return
+        }
+        guard let gym = activeGym else {
+            adaptedSlots = workout.orderedSlots.map(passthroughSlot)
+            return
+        }
+        adaptedSlots = AdaptationEngine.render(
+            slots: workout.orderedSlots,
+            gym: gym,
+            movements: Array(movements),
+            substitutions: Array(substitutions)
+        )
+    }
+
+    private func passthroughSlot(_ slot: WorkoutSlot) -> AdaptedSlot {
+        AdaptedSlot(
+            position: slot.position,
+            prescription: slot.prescription,
+            originalMovementKey: slot.movementKey,
+            originalMovementName: slot.movementName,
+            renderedMovementKey: slot.movementKey,
+            renderedMovementName: slot.movementName,
+            pattern: slot.pattern
         )
     }
 }

@@ -1,86 +1,147 @@
 import SwiftUI
 import SwiftData
 
-/// Minimal Phase 4a stub — rich Gyms management UI lands in Phase 4b.
 struct GymsView: View {
-    @Query(sort: \Gym.name) private var gyms: [Gym]
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Gym.createdAt) private var gyms: [Gym]
     @Query private var settings: [UserSettings]
-    @Query(sort: \MovementSubstitution.priority) private var substitutions: [MovementSubstitution]
+
+    @State private var showCreateSheet = false
+    @State private var path = NavigationPath()
 
     private var activeGymId: String? {
         settings.first?.activeGymId
     }
 
+    private var orderedGyms: [Gym] {
+        gyms.sorted { lhs, rhs in
+            if lhs.isDefault != rhs.isDefault { return lhs.isDefault && !rhs.isDefault }
+            return lhs.name.localizedCaseInsensitiveCompare(rhs.name) == .orderedAscending
+        }
+    }
+
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                HStack(alignment: .firstTextBaseline, spacing: 12) {
-                    GarageWordmark(size: 36)
-                    Text("Gyms")
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(.white)
-                    Spacer()
-                }
+        NavigationStack(path: $path) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        GarageWordmark(size: 36)
+                        Text("Gyms")
+                            .font(.title2.weight(.semibold))
+                            .foregroundStyle(.white)
+                        Spacer()
+                    }
 
-                Text("Adaptation engine and seed inventories are ready. Full create/edit UI arrives next.")
-                    .font(.footnote)
-                    .foregroundStyle(GarageTheme.secondaryText)
+                    if orderedGyms.isEmpty {
+                        GarageEmptyState(
+                            title: "No gyms yet",
+                            message: "Create a gym from a template to start adapting sessions to your equipment.",
+                            systemImage: "dumbbell.fill"
+                        )
+                    } else {
+                        VStack(spacing: 0) {
+                            ForEach(orderedGyms, id: \.id) { gym in
+                                Button {
+                                    path.append(gym.id)
+                                } label: {
+                                    gymRow(gym)
+                                }
+                                .buttonStyle(.plain)
 
-                if gyms.isEmpty {
-                    GarageEmptyState(
-                        title: "No gyms seeded",
-                        message: "Gym profiles should seed on launch. Check SwiftData container setup.",
-                        systemImage: "dumbbell.fill"
-                    )
-                } else {
-                    VStack(spacing: 0) {
-                        ForEach(gyms, id: \.id) { gym in
-                            gymRow(gym)
-                            if gym.id != gyms.last?.id {
-                                Divider().overlay(GarageTheme.divider)
+                                if gym.id != orderedGyms.last?.id {
+                                    Divider().overlay(GarageTheme.divider)
+                                }
                             }
                         }
                     }
-                }
 
-                Text("\(substitutions.count) substitution rules seeded · slots are never dropped")
-                    .font(.caption)
-                    .foregroundStyle(GarageTheme.mutedText)
+                    Button {
+                        showCreateSheet = true
+                    } label: {
+                        Label("Create from template", systemImage: "plus")
+                            .font(.body.weight(.semibold))
+                            .foregroundStyle(GarageTheme.steelBright)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 4)
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 12)
+                .padding(.bottom, 32)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
+            .garageScreen()
+            .navigationDestination(for: String.self) { gymId in
+                if let gym = gyms.first(where: { $0.id == gymId }) {
+                    GymEditView(gym: gym)
+                } else {
+                    Text("Gym not found")
+                        .foregroundStyle(GarageTheme.secondaryText)
+                        .garageScreen()
+                }
+            }
+            .sheet(isPresented: $showCreateSheet) {
+                CreateGymSheet { gym in
+                    path.append(gym.id)
+                }
+            }
         }
-        .garageScreen()
     }
 
     private func gymRow(_ gym: Gym) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 8) {
-                    Text(gym.name)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
-                    if gym.isDefault {
-                        Text("Default")
-                            .font(.caption2.weight(.bold))
+        HStack(alignment: .center, spacing: 12) {
+            VStack(alignment: .leading, spacing: 6) {
+                Text(gym.name)
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white)
+
+                if gym.isDefault {
+                    Text("Default")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(GarageTheme.steelBright)
+                }
+
+                HStack(spacing: 6) {
+                    Text(gym.template?.label ?? "Custom")
+                    Text("·")
+                    Text("\(gym.enabledPieceCount) pieces")
+                    if gym.id == activeGymId {
+                        Text("·")
+                        Text("Active")
                             .foregroundStyle(GarageTheme.steelBright)
                     }
-                    if gym.id == activeGymId {
-                        Text("Active")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(GarageTheme.steel)
-                    }
                 }
-                Text("\(gym.template?.label ?? "Custom") · \(gym.enabledPieceCount) pieces")
-                    .font(.footnote)
-                    .foregroundStyle(GarageTheme.secondaryText)
+                .font(.footnote)
+                .foregroundStyle(GarageTheme.secondaryText)
             }
+
             Spacer()
+
+            Image(systemName: "chevron.right")
+                .font(.footnote.weight(.semibold))
+                .foregroundStyle(GarageTheme.mutedText)
         }
         .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .contextMenu {
+            Button {
+                try? GymFactory.setDefaultGym(gym, context: modelContext)
+            } label: {
+                Label("Set as default", systemImage: "checkmark.seal")
+            }
+            Button {
+                try? GymFactory.setActiveGym(gym, context: modelContext)
+            } label: {
+                Label("Use on Today", systemImage: "location")
+            }
+            Button(role: .destructive) {
+                try? GymFactory.deleteGym(gym, context: modelContext)
+            } label: {
+                Label("Delete", systemImage: "trash")
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(gym.name), \(gym.template?.label ?? "custom"), \(gym.enabledPieceCount) pieces")
+        .accessibilityHint("Opens inventory editor")
     }
 }
 
