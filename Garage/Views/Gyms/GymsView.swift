@@ -1,8 +1,15 @@
 import SwiftUI
 import SwiftData
 
+/// Minimal Phase 4a stub — rich Gyms management UI lands in Phase 4b.
 struct GymsView: View {
-    @Query(sort: \EquipmentCatalogItem.sortOrder) private var equipment: [EquipmentCatalogItem]
+    @Query(sort: \Gym.name) private var gyms: [Gym]
+    @Query private var settings: [UserSettings]
+    @Query(sort: \MovementSubstitution.priority) private var substitutions: [MovementSubstitution]
+
+    private var activeGymId: String? {
+        settings.first?.activeGymId
+    }
 
     var body: some View {
         ScrollView {
@@ -15,54 +22,65 @@ struct GymsView: View {
                     Spacer()
                 }
 
-                GarageEmptyState(
-                    title: "No gyms yet",
-                    message: "Multi-gym profiles and the adaptation engine arrive after Week + Log. Equipment catalog (\(equipment.count) items) is seeded and ready.",
-                    systemImage: "dumbbell.fill"
-                )
+                Text("Adaptation engine and seed inventories are ready. Full create/edit UI arrives next.")
+                    .font(.footnote)
+                    .foregroundStyle(GarageTheme.secondaryText)
 
-                if !equipment.isEmpty {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Text("Equipment catalog")
-                            .font(.headline)
-                            .foregroundStyle(.white)
-                        Text("Stable keys for future gym inventories and movement tags.")
-                            .font(.footnote)
-                            .foregroundStyle(GarageTheme.secondaryText)
-
-                        ForEach(equipment) { item in
-                            HStack {
-                                VStack(alignment: .leading, spacing: 2) {
-                                    Text(item.name)
-                                        .font(.body.weight(.medium))
-                                        .foregroundStyle(.white)
-                                    Text(item.key)
-                                        .font(.caption.monospaced())
-                                        .foregroundStyle(GarageTheme.mutedText)
-                                }
-                                Spacer()
-                                Text(item.category.replacingOccurrences(of: "_", with: " "))
-                                    .font(.caption)
-                                    .foregroundStyle(GarageTheme.steel)
-                            }
-                            .padding(.vertical, 8)
-                            if item.key != equipment.last?.key {
+                if gyms.isEmpty {
+                    GarageEmptyState(
+                        title: "No gyms seeded",
+                        message: "Gym profiles should seed on launch. Check SwiftData container setup.",
+                        systemImage: "dumbbell.fill"
+                    )
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(gyms, id: \.id) { gym in
+                            gymRow(gym)
+                            if gym.id != gyms.last?.id {
                                 Divider().overlay(GarageTheme.divider)
                             }
                         }
                     }
-                    .padding(16)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .stroke(GarageTheme.divider, lineWidth: 1)
-                    )
                 }
+
+                Text("\(substitutions.count) substitution rules seeded · slots are never dropped")
+                    .font(.caption)
+                    .foregroundStyle(GarageTheme.mutedText)
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
             .padding(.bottom, 32)
         }
         .garageScreen()
+    }
+
+    private func gymRow(_ gym: Gym) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(spacing: 8) {
+                    Text(gym.name)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+                    if gym.isDefault {
+                        Text("Default")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(GarageTheme.steelBright)
+                    }
+                    if gym.id == activeGymId {
+                        Text("Active")
+                            .font(.caption2.weight(.bold))
+                            .foregroundStyle(GarageTheme.steel)
+                    }
+                }
+                Text("\(gym.template?.label ?? "Custom") · \(gym.enabledPieceCount) pieces")
+                    .font(.footnote)
+                    .foregroundStyle(GarageTheme.secondaryText)
+            }
+            Spacer()
+        }
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(gym.name), \(gym.template?.label ?? "custom"), \(gym.enabledPieceCount) pieces")
     }
 }
 

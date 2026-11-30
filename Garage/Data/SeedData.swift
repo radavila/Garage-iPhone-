@@ -7,6 +7,7 @@ enum SeedData {
         try seedEquipment(context: context)
         try seedMovements(context: context)
         try context.save()
+        try GymSeedData.seedIfNeeded(context: context)
         try WeekPlanSeeder.ensureCurrentWeek(context: context)
     }
 

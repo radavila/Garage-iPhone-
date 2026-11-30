@@ -164,10 +164,11 @@ struct LogResultsView: View {
         workout.isCompleted = true
         workout.completedAt = .now
 
+        let activeGymId = (try? GymFactory.activeGym(context: modelContext))?.id
         let result = SessionResult(
             workoutId: workout.id,
             score: skipDetails ? max(score, 0) : score,
-            gymId: nil // Phase 4: stamp active gym here
+            gymId: activeGymId
         )
 
         if !skipDetails {

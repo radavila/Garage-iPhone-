@@ -28,4 +28,9 @@ final class Movement {
     var movementPattern: MovementPattern {
         MovementPattern(rawValue: pattern) ?? .core
     }
+
+    /// True when every required equipment tag is present in the gym inventory.
+    func isEquipped(in inventory: Set<String>) -> Bool {
+        requiredEquipmentKeys.allSatisfy { inventory.contains($0) }
+    }
 }

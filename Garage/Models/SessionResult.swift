@@ -9,7 +9,7 @@ final class SessionResult {
     var score: Int
     var loggedAt: Date
     var notes: String
-    /// Phase 4 extension: gym profile used when this result was logged.
+    /// Gym profile active when this result was logged (`Gym.id`).
     var gymId: String?
 
     @Relationship(deleteRule: .cascade, inverse: \SlotResult.sessionResult)

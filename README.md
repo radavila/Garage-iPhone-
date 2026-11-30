@@ -30,8 +30,16 @@ On first launch the app seeds:
 |---|---|
 | **Today** | Active day’s session; Complete opens Log results (score + per-slot loads/notes) |
 | **Week** | Calm Mon–Sun plan with today highlighted |
-| **Gyms** | Empty state; lists seeded equipment catalog |
+| **Gyms** | Seeded gym profiles stub (full management UI in Phase 4b) |
 | **More** | Training methodology picker (persisted) |
+
+### Gyms + adaptation (Phase 4a data/engine)
+
+- Models: `Gym`, `GymEquipment`, `MovementSubstitution`
+- Templates: Full garage gym, Commercial gym, Functional fitness box, Hotel gym, Bodyweight only
+- `AdaptationEngine` / `WorkoutAdaptation` render slots for an active gym — **never omits a slot**; marks adaptations for UI
+- Logged `SessionResult.gymId` stamps the active gym
+- Rich Gyms UI + Today gym switcher: Phase 4b
 
 ## Training methodology
 

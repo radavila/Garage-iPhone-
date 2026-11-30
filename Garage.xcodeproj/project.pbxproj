@@ -30,6 +30,15 @@
 		A10000000000000000000015 /* SlotResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SlotResult.swift */; };
 		A10000000000000000000016 /* WeekPlanSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* WeekPlanSeeder.swift */; };
 		A10000000000000000000017 /* LogResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* LogResultsView.swift */; };
+		A10000000000000000000018 /* GymTemplateKey.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000018 /* GymTemplateKey.swift */; };
+		A10000000000000000000019 /* Gym.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000019 /* Gym.swift */; };
+		A1000000000000000000001A /* GymEquipment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001A /* GymEquipment.swift */; };
+		A1000000000000000000001B /* MovementSubstitution.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001B /* MovementSubstitution.swift */; };
+		A1000000000000000000001C /* AdaptedSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001C /* AdaptedSlot.swift */; };
+		A1000000000000000000001D /* AdaptationEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001D /* AdaptationEngine.swift */; };
+		A1000000000000000000001E /* GymFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001E /* GymFactory.swift */; };
+		A1000000000000000000001F /* WorkoutAdaptation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000001F /* WorkoutAdaptation.swift */; };
+		A10000000000000000000020 /* GymSeedData.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000020 /* GymSeedData.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -56,6 +65,15 @@
 		A20000000000000000000015 /* SlotResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotResult.swift; sourceTree = "<group>"; };
 		A20000000000000000000016 /* WeekPlanSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekPlanSeeder.swift; sourceTree = "<group>"; };
 		A20000000000000000000017 /* LogResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogResultsView.swift; sourceTree = "<group>"; };
+		A20000000000000000000018 /* GymTemplateKey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymTemplateKey.swift; sourceTree = "<group>"; };
+		A20000000000000000000019 /* Gym.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Gym.swift; sourceTree = "<group>"; };
+		A2000000000000000000001A /* GymEquipment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymEquipment.swift; sourceTree = "<group>"; };
+		A2000000000000000000001B /* MovementSubstitution.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementSubstitution.swift; sourceTree = "<group>"; };
+		A2000000000000000000001C /* AdaptedSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptedSlot.swift; sourceTree = "<group>"; };
+		A2000000000000000000001D /* AdaptationEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptationEngine.swift; sourceTree = "<group>"; };
+		A2000000000000000000001E /* GymFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymFactory.swift; sourceTree = "<group>"; };
+		A2000000000000000000001F /* WorkoutAdaptation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutAdaptation.swift; sourceTree = "<group>"; };
+		A20000000000000000000020 /* GymSeedData.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymSeedData.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* Garage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Garage.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -86,6 +104,7 @@
 				A50000000000000000000004 /* Theme */,
 				A50000000000000000000005 /* Models */,
 				A50000000000000000000006 /* Data */,
+				A5000000000000000000000E /* Services */,
 				A50000000000000000000007 /* Views */,
 				A20000000000000000000010 /* Assets.xcassets */,
 			);
@@ -120,6 +139,10 @@
 				A20000000000000000000012 /* WorkoutSlot.swift */,
 				A20000000000000000000014 /* SessionResult.swift */,
 				A20000000000000000000015 /* SlotResult.swift */,
+				A20000000000000000000018 /* GymTemplateKey.swift */,
+				A20000000000000000000019 /* Gym.swift */,
+				A2000000000000000000001A /* GymEquipment.swift */,
+				A2000000000000000000001B /* MovementSubstitution.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -131,8 +154,20 @@
 				A2000000000000000000000A /* ModelContainer+Garage.swift */,
 				A20000000000000000000013 /* TodaySessionSeeder.swift */,
 				A20000000000000000000016 /* WeekPlanSeeder.swift */,
+				A20000000000000000000020 /* GymSeedData.swift */,
 			);
 			path = Data;
+			sourceTree = "<group>";
+		};
+		A5000000000000000000000E /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000000001C /* AdaptedSlot.swift */,
+				A2000000000000000000001D /* AdaptationEngine.swift */,
+				A2000000000000000000001E /* GymFactory.swift */,
+				A2000000000000000000001F /* WorkoutAdaptation.swift */,
+			);
+			path = Services;
 			sourceTree = "<group>";
 		};
 		A50000000000000000000007 /* Views */ = {
@@ -287,6 +322,15 @@
 				A10000000000000000000015 /* SlotResult.swift in Sources */,
 				A10000000000000000000016 /* WeekPlanSeeder.swift in Sources */,
 				A10000000000000000000017 /* LogResultsView.swift in Sources */,
+				A10000000000000000000018 /* GymTemplateKey.swift in Sources */,
+				A10000000000000000000019 /* Gym.swift in Sources */,
+				A1000000000000000000001A /* GymEquipment.swift in Sources */,
+				A1000000000000000000001B /* MovementSubstitution.swift in Sources */,
+				A1000000000000000000001C /* AdaptedSlot.swift in Sources */,
+				A1000000000000000000001D /* AdaptationEngine.swift in Sources */,
+				A1000000000000000000001E /* GymFactory.swift in Sources */,
+				A1000000000000000000001F /* WorkoutAdaptation.swift in Sources */,
+				A10000000000000000000020 /* GymSeedData.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
