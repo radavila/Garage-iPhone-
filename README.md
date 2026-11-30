@@ -28,8 +28,8 @@ On first launch the app seeds:
 
 | Tab | Status |
 |---|---|
-| **Today** | Active day’s session from SwiftData (methodology-shaped seed), Complete CTA, gym switcher placeholder |
-| **Week** | Empty week overview shell |
+| **Today** | Active day’s session; Complete opens Log results (score + per-slot loads/notes) |
+| **Week** | Calm Mon–Sun plan with today highlighted |
 | **Gyms** | Empty state; lists seeded equipment catalog |
 | **More** | Training methodology picker (persisted) |
 

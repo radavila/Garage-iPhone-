@@ -46,6 +46,22 @@ final class Workout {
         "\(orderedSlots.count) slots · ~\(estimatedMinutes) min"
     }
 
+    /// Unique patterns in slot order — used by the Week list (`squat hinge`).
+    var patternSummary: String {
+        var seen = Set<String>()
+        var ordered: [String] = []
+        for slot in orderedSlots {
+            if seen.insert(slot.pattern).inserted {
+                ordered.append(slot.pattern)
+            }
+        }
+        return ordered.joined(separator: " ")
+    }
+
+    var isRestDay: Bool {
+        title.localizedCaseInsensitiveCompare("Rest") == .orderedSame
+    }
+
     var methodology: TrainingMethodology {
         TrainingMethodology(rawValue: methodologyKey) ?? .default
     }

@@ -5,8 +5,10 @@ struct TodayView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var settings: [UserSettings]
     @Query(sort: \Workout.scheduledDate, order: .reverse) private var workouts: [Workout]
+    @Query private var results: [SessionResult]
 
-    @State private var showCompletedToast = false
+    @State private var showLogSheet = false
+    @State private var loggingWorkout: Workout?
 
     private var methodology: TrainingMethodology {
         settings.first?.methodology ?? .default
@@ -15,6 +17,11 @@ struct TodayView: View {
     private var todayWorkout: Workout? {
         let start = Calendar.current.startOfDay(for: .now)
         return workouts.first { Calendar.current.isDate($0.scheduledDate, inSameDayAs: start) }
+    }
+
+    private var todayResult: SessionResult? {
+        guard let workout = todayWorkout else { return nil }
+        return results.first { $0.workoutId == workout.id }
     }
 
     private var dateLabel: String {
@@ -45,26 +52,16 @@ struct TodayView: View {
         }
         .garageScreen()
         .task {
-            try? TodaySessionSeeder.ensureTodaySession(context: modelContext)
+            try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
         }
         .onChange(of: settings.first?.methodologyKey) { _, _ in
-            try? TodaySessionSeeder.ensureTodaySession(context: modelContext)
+            try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
         }
-        .overlay(alignment: .bottom) {
-            if showCompletedToast {
-                Text("Session complete")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 10)
-                    .background(
-                        Capsule().fill(GarageTheme.charcoalMid.opacity(0.95))
-                    )
-                    .padding(.bottom, 24)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
+        .sheet(isPresented: $showLogSheet) {
+            if let loggingWorkout {
+                LogResultsView(workout: loggingWorkout)
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: showCompletedToast)
     }
 
     // MARK: - Header
@@ -123,22 +120,31 @@ struct TodayView: View {
                 .foregroundStyle(GarageTheme.secondaryText)
         }
 
-        VStack(spacing: 0) {
-            ForEach(Array(workout.orderedSlots.enumerated()), id: \.element.id) { index, slot in
-                slotRow(slot)
-                if index < workout.orderedSlots.count - 1 {
-                    Divider().overlay(GarageTheme.divider)
+        if workout.isRestDay {
+            GarageEmptyState(
+                title: "Rest day",
+                message: "No slots planned. Recover and check the Week tab for what’s next.",
+                systemImage: "moon.zzz"
+            )
+        } else {
+            VStack(spacing: 0) {
+                ForEach(Array(workout.orderedSlots.enumerated()), id: \.element.id) { index, slot in
+                    slotRow(slot)
+                    if index < workout.orderedSlots.count - 1 {
+                        Divider().overlay(GarageTheme.divider)
+                    }
                 }
             }
-        }
 
-        if workout.isCompleted {
-            completedBanner(workout)
-        } else {
-            GaragePrimaryButton(title: "Complete") {
-                complete(workout)
+            if workout.isCompleted {
+                completedBanner(workout)
+            } else {
+                GaragePrimaryButton(title: "Complete") {
+                    loggingWorkout = workout
+                    showLogSheet = true
+                }
+                .accessibilityLabel("Complete session")
             }
-            .accessibilityLabel("Complete session")
         }
     }
 
@@ -175,9 +181,15 @@ struct TodayView: View {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(GarageTheme.steelBright)
             VStack(alignment: .leading, spacing: 2) {
-                Text("Completed")
-                    .font(.headline)
-                    .foregroundStyle(.white)
+                if let result = todayResult {
+                    Text("Logged · \(result.score)")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                } else {
+                    Text("Completed")
+                        .font(.headline)
+                        .foregroundStyle(.white)
+                }
                 if let completedAt = workout.completedAt {
                     Text(completedAt, style: .time)
                         .font(.caption)
@@ -195,17 +207,6 @@ struct TodayView: View {
                         .stroke(GarageTheme.steelAccent.opacity(0.5), lineWidth: 1)
                 )
         )
-    }
-
-    private func complete(_ workout: Workout) {
-        workout.isCompleted = true
-        workout.completedAt = .now
-        try? modelContext.save()
-        showCompletedToast = true
-        Task {
-            try? await Task.sleep(for: .seconds(2))
-            showCompletedToast = false
-        }
     }
 }
 

@@ -26,6 +26,10 @@
 		A10000000000000000000011 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000011 /* Workout.swift */; };
 		A10000000000000000000012 /* WorkoutSlot.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000012 /* WorkoutSlot.swift */; };
 		A10000000000000000000013 /* TodaySessionSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000013 /* TodaySessionSeeder.swift */; };
+		A10000000000000000000014 /* SessionResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000014 /* SessionResult.swift */; };
+		A10000000000000000000015 /* SlotResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000015 /* SlotResult.swift */; };
+		A10000000000000000000016 /* WeekPlanSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000016 /* WeekPlanSeeder.swift */; };
+		A10000000000000000000017 /* LogResultsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000017 /* LogResultsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -48,6 +52,10 @@
 		A20000000000000000000011 /* Workout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Workout.swift; sourceTree = "<group>"; };
 		A20000000000000000000012 /* WorkoutSlot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutSlot.swift; sourceTree = "<group>"; };
 		A20000000000000000000013 /* TodaySessionSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodaySessionSeeder.swift; sourceTree = "<group>"; };
+		A20000000000000000000014 /* SessionResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionResult.swift; sourceTree = "<group>"; };
+		A20000000000000000000015 /* SlotResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotResult.swift; sourceTree = "<group>"; };
+		A20000000000000000000016 /* WeekPlanSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekPlanSeeder.swift; sourceTree = "<group>"; };
+		A20000000000000000000017 /* LogResultsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogResultsView.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* Garage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Garage.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -110,6 +118,8 @@
 				A20000000000000000000008 /* UserSettings.swift */,
 				A20000000000000000000011 /* Workout.swift */,
 				A20000000000000000000012 /* WorkoutSlot.swift */,
+				A20000000000000000000014 /* SessionResult.swift */,
+				A20000000000000000000015 /* SlotResult.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -120,6 +130,7 @@
 				A20000000000000000000009 /* SeedData.swift */,
 				A2000000000000000000000A /* ModelContainer+Garage.swift */,
 				A20000000000000000000013 /* TodaySessionSeeder.swift */,
+				A20000000000000000000016 /* WeekPlanSeeder.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -130,6 +141,7 @@
 				A50000000000000000000008 /* Components */,
 				A50000000000000000000009 /* Today */,
 				A5000000000000000000000A /* Week */,
+				A5000000000000000000000D /* Log */,
 				A5000000000000000000000B /* Gyms */,
 				A5000000000000000000000C /* More */,
 			);
@@ -174,6 +186,14 @@
 				A2000000000000000000000F /* MoreView.swift */,
 			);
 			path = More;
+			sourceTree = "<group>";
+		};
+		A5000000000000000000000D /* Log */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000017 /* LogResultsView.swift */,
+			);
+			path = Log;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -263,6 +283,10 @@
 				A10000000000000000000011 /* Workout.swift in Sources */,
 				A10000000000000000000012 /* WorkoutSlot.swift in Sources */,
 				A10000000000000000000013 /* TodaySessionSeeder.swift in Sources */,
+				A10000000000000000000014 /* SessionResult.swift in Sources */,
+				A10000000000000000000015 /* SlotResult.swift in Sources */,
+				A10000000000000000000016 /* WeekPlanSeeder.swift in Sources */,
+				A10000000000000000000017 /* LogResultsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

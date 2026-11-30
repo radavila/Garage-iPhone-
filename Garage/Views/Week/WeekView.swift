@@ -1,12 +1,35 @@
 import SwiftUI
+import SwiftData
 
 struct WeekView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Query(sort: \Workout.scheduledDate) private var workouts: [Workout]
+    @Query private var settings: [UserSettings]
+
     private let dayLetters = ["M", "T", "W", "T", "F", "S", "S"]
+    private let dayLabels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
+
+    private var calendar: Calendar { .current }
 
     private var todayIndex: Int {
-        // Monday-first index matching the mockup strip
-        let weekday = Calendar.current.component(.weekday, from: .now) // 1 = Sunday
+        let weekday = calendar.component(.weekday, from: .now) // 1 = Sunday
         return (weekday + 5) % 7
+    }
+
+    private var weekStart: Date {
+        let today = calendar.startOfDay(for: .now)
+        let weekday = calendar.component(.weekday, from: today)
+        let daysFromMonday = (weekday + 5) % 7
+        return calendar.date(byAdding: .day, value: -daysFromMonday, to: today) ?? today
+    }
+
+    private var weekWorkouts: [Date: Workout] {
+        let start = weekStart
+        guard let end = calendar.date(byAdding: .day, value: 7, to: start) else { return [:] }
+        let inWeek = workouts.filter { $0.scheduledDate >= start && $0.scheduledDate < end }
+        return Dictionary(uniqueKeysWithValues: inWeek.map {
+            (calendar.startOfDay(for: $0.scheduledDate), $0)
+        })
     }
 
     var body: some View {
@@ -19,17 +42,19 @@ struct WeekView: View {
 
                 GarageSectionHeader(title: "Week", subtitle: "This week")
 
-                GarageEmptyState(
-                    title: "Week plan coming soon",
-                    message: "Planned sessions will show here as a calm day list. Build Today first, then Week + Log.",
-                    systemImage: "calendar"
-                )
+                weekList
             }
             .padding(.horizontal, 20)
             .padding(.top, 12)
             .padding(.bottom, 32)
         }
         .garageScreen()
+        .task {
+            try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
+        }
+        .onChange(of: settings.first?.methodologyKey) { _, _ in
+            try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
+        }
     }
 
     private var dayStrip: some View {
@@ -48,8 +73,89 @@ struct WeekView: View {
             }
         }
     }
+
+    private var weekList: some View {
+        VStack(spacing: 0) {
+            ForEach(0..<7, id: \.self) { offset in
+                let day = calendar.date(byAdding: .day, value: offset, to: weekStart) ?? weekStart
+                let workout = weekWorkouts[calendar.startOfDay(for: day)]
+                weekRow(
+                    label: dayLabels[offset],
+                    workout: workout,
+                    isToday: offset == todayIndex
+                )
+                if offset < 6 {
+                    Divider().overlay(GarageTheme.divider)
+                }
+            }
+        }
+    }
+
+    private func weekRow(label: String, workout: Workout?, isToday: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            if isToday {
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(GarageTheme.steelAccent)
+                    .frame(width: 3, height: 28)
+            } else {
+                Color.clear.frame(width: 3, height: 28)
+            }
+
+            Text(label)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isToday ? GarageTheme.steelBright : GarageTheme.steel)
+                .frame(width: 36, alignment: .leading)
+
+            if let workout {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(workout.title)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.white)
+
+                    if workout.isRestDay {
+                        EmptyView()
+                    } else if !workout.patternSummary.isEmpty {
+                        Text("·")
+                            .foregroundStyle(GarageTheme.mutedText)
+                        Text(workout.patternSummary)
+                            .font(.subheadline.italic())
+                            .foregroundStyle(GarageTheme.secondaryText)
+                    }
+
+                    if workout.isCompleted {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(GarageTheme.steelBright)
+                    }
+                }
+            } else {
+                Text("—")
+                    .font(.body)
+                    .foregroundStyle(GarageTheme.mutedText)
+            }
+
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityLabel(day: label, workout: workout, isToday: isToday))
+    }
+
+    private func accessibilityLabel(day: String, workout: Workout?, isToday: Bool) -> String {
+        var parts = [day]
+        if isToday { parts.append("today") }
+        if let workout {
+            parts.append(workout.title)
+            if !workout.patternSummary.isEmpty { parts.append(workout.patternSummary) }
+            if workout.isCompleted { parts.append("completed") }
+        } else {
+            parts.append("no session")
+        }
+        return parts.joined(separator: ", ")
+    }
 }
 
 #Preview {
     WeekView()
+        .modelContainer(try! GarageModelContainer.make(inMemory: true))
 }
