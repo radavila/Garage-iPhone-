@@ -17,3 +17,7 @@ Native iPhone, SwiftUI + SwiftData, local-first. Methodology-agnostic copy (no b
 ## Design references
 
 Phase 0 mockups: [mockups.md](./mockups.md) · [screenshots/](./screenshots/) · also embedded in the root [README](../README.md).
+
+## How to merge to `main`
+
+Phases 1–4 were reviewed as a stack (`#1` → `#2` → `#4` → `#5` → `#6`). For landing everything at once, use the single tip→`main` PR from branch `cursor/garage-v1-main-152d` (same tip as Phase 4b). That aggregate PR supersedes reviewing the stacked PRs separately; leave `#1`/`#2`/`#4`/`#5`/`#6` open until a human closes them after merge if desired.

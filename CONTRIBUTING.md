@@ -17,4 +17,4 @@
 2. Run the **Garage** scheme on a simulator.
 3. Cloud agents cannot compile iOS — verify on a Mac.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md), and [docs/mockups.md](./docs/mockups.md) (Phase 0 screenshots under `docs/screenshots/`) for structure and design references.
+See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md) (incl. how to merge tip → `main`), and [docs/mockups.md](./docs/mockups.md) (Phase 0 screenshots under `docs/screenshots/`) for structure and design references.

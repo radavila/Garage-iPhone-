@@ -124,3 +124,4 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first only — no backend or account system in this repo yet.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
+- **Merge tip → `main`:** see [docs/phases.md](./docs/phases.md#how-to-merge-to-main) — one aggregate PR from the Phase 4b tip covers foundation through Gyms + adaptation.
