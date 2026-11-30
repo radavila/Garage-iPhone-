@@ -13,3 +13,7 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 ## Stack invariant
 
 Native iPhone, SwiftUI + SwiftData, local-first. Methodology-agnostic copy (no branded gym-company names).
+
+## Design references
+
+Phase 0 mockups: [mockups.md](./mockups.md) · [screenshots/](./screenshots/) · also embedded in the root [README](../README.md).

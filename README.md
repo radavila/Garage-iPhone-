@@ -84,7 +84,8 @@ Garage/
   Data/                 # Seeds + ModelContainer
   Services/             # AdaptationEngine, GymFactory, …
   Views/                # Today, Week, Gyms, More, Log
-docs/                   # Phase map for contributors
+docs/                   # Phases, mockups catalog
+docs/screenshots/       # Phase 0 mockup PNGs
 ARCHITECTURE.md         # Stack & data flow
 CONTRIBUTING.md         # Docs-with-PR and conventions
 ```
@@ -99,11 +100,25 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 4. Gyms + adaptation (engine + UI) | Shipped |
 | 5. Later | **Apple Health / HealthKit** readiness (planned, **not implemented yet**), cloud sync, coach import, richer generative programming |
 
+## Phase 0 mockups
+
+Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./docs/screenshots/) and cataloged in [`docs/mockups.md`](./docs/mockups.md)).
+
+| Screen | Preview |
+|---|---|
+| **Today** — session with Garage wordmark, slots, Complete CTA, gym control | <img src="docs/screenshots/today.png" alt="Today mockup" width="220" /> |
+| **Week** — calm Mon–Sun list with today highlighted | <img src="docs/screenshots/week.png" alt="Week mockup" width="220" /> |
+| **Log results** — session score + per-slot loads/notes | <img src="docs/screenshots/log-results.png" alt="Log results mockup" width="220" /> |
+| **Gyms management** — list, Default, create from template | <img src="docs/screenshots/gyms-management.png" alt="Gyms management mockup" width="220" /> |
+| **Today · Active gym** — switcher sheet; switching re-adapts the session | <img src="docs/screenshots/today-gym-switcher.png" alt="Today gym switcher mockup" width="220" /> |
+| **Workout adapted** — **Adapted · was …** marks; no slots dropped | <img src="docs/screenshots/workout-adapted.png" alt="Adapted workout mockup" width="220" /> |
+
 ## Docs
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation flow
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
+- [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
 
 ## Notes
 
