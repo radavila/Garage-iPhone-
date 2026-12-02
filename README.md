@@ -32,7 +32,7 @@ On first launch the app seeds equipment, movements, sample gyms, substitution ru
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — training methodology picker, **iCloud Sync** status/toggle, **Apple Health** connect/sync + light activity readout, movement catalog. |
+| **More** | **Settings** — training methodology picker, **iCloud Sync**, **Coach import** (JSON paste/file + preview), **Apple Health**, movement catalog. |
 
 ## Training methodology (Settings / More only)
 
@@ -61,9 +61,20 @@ Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of 
 | **UX** | More shows sync on/off, account/network status, last sync time, conflict/error copy, and a restart banner when the store configuration must change. |
 | **Setup** | `Garage.entitlements` includes CloudKit + container `iCloud.com.garage.Garage`. Models avoid `@Attribute(.unique)` (CloudKit requirement); seed/app logic keeps stable keys. |
 
+## Coach import
+
+Portable JSON plans from a coach (or another Garage export) land in **More → Coach import**. Local-first: paste JSON or choose a `.json` file, **preview** inserts/skips/replaces, then **confirm**. The store is **never wiped** by default.
+
+| Topic | Behavior |
+|---|---|
+| **Imports** | Planned workouts/sessions (slots + prescriptions) and optional gym profiles / template inventories |
+| **Does not import** | Session results, HealthKit samples, accounts |
+| **Conflicts** | Same workout id or same calendar day; same gym id or name. Default **Skip conflicts**; optional **Replace conflicts** |
+| **Schema** | `format: garage.coach.import`, `version: 1` — see [docs/coach-import-schema.md](./docs/coach-import-schema.md) and [docs/examples/coach-import-sample.json](./docs/examples/coach-import-sample.json) |
+
 ## Apple Health (HealthKit)
 
-Opt-in from **More → Apple Health**. Training and logging always work without Health access. Health data is **not** part of iCloud Sync.
+Opt-in from **More → Apple Health**. Training and logging always work without Health access. Health data is **not** part of iCloud Sync or coach import.
 
 | Direction | Behavior |
 |---|---|
@@ -107,9 +118,10 @@ Garage/
   Theme/                # Charcoal / steel visual language
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
-  Services/             # AdaptationEngine, HealthKitService, CloudSyncService, …
-  Views/                # Today, Week, Gyms, More (+ iCloud Sync, Apple Health), Log
-docs/                   # Phases, mockups catalog
+  Services/             # AdaptationEngine, HealthKit, CloudSync, CoachImport, …
+  Views/                # Today, Week, Gyms, More (+ Sync, Coach import, Health), Log
+docs/                   # Phases, coach import schema, mockups
+docs/examples/          # Sample coach import JSON
 docs/screenshots/       # Phase 0 mockup PNGs
 ARCHITECTURE.md         # Stack & data flow
 CONTRIBUTING.md         # Docs-with-PR and conventions
@@ -124,8 +136,9 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 3. Week + Log | Shipped |
 | 4. Gyms + adaptation (engine + UI) | Shipped |
 | 5a. Apple Health / HealthKit (read + write) | Shipped |
-| 5b. iCloud Sync (SwiftData + CloudKit) | Shipped (this PR) |
-| 5. Later | Coach import, richer generative programming, multiplayer |
+| 5b. iCloud Sync (SwiftData + CloudKit) | Shipped |
+| 5c. Coach import (JSON paste/file → SwiftData) | Shipped (this PR) |
+| 5. Later | Richer generative programming, multiplayer |
 
 ## Phase 0 mockups
 
@@ -142,13 +155,14 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 ## Docs
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation, HealthKit, and iCloud Sync flow
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation, HealthKit, iCloud Sync, coach import
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
+- [docs/coach-import-schema.md](./docs/coach-import-schema.md) — portable coach JSON schema
 - [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
 
 ## Notes
 
-- Local-first: SwiftData on device is always authoritative for training. Optional iCloud Sync uses the member’s private CloudKit database — no custom backend.
+- Local-first: SwiftData on device is always authoritative for training. Optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut).
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **Merge tip → `main`:** Phases 1–4 and 5a already landed on `main`. This PR adds **5b iCloud Sync** directly onto `main`.
+- **On `main`:** Phases 1–4, 5a HealthKit, and 5b iCloud Sync already landed. This PR adds **5c Coach import**.
