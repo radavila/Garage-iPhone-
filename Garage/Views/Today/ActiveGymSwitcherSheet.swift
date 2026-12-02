@@ -75,7 +75,10 @@ struct ActiveGymSwitcherSheet: View {
 
                 Spacer(minLength: 0)
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .garageScreen()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -86,7 +89,8 @@ struct ActiveGymSwitcherSheet: View {
             .toolbarBackground(GarageTheme.charcoal.opacity(0.95), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
         }
-        .presentationDetents([.medium])
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
         .presentationDragIndicator(.visible)
     }
 

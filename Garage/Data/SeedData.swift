@@ -52,16 +52,27 @@ enum SeedData {
 
     private static func seedEquipment(context: ModelContext) throws {
         let existing = try context.fetch(FetchDescriptor<EquipmentCatalogItem>())
-        let existingKeys = Set(existing.map(\.key))
-        for (index, item) in equipment.enumerated() where !existingKeys.contains(item.key) {
-            context.insert(
-                EquipmentCatalogItem(
-                    key: item.key,
-                    name: item.name,
-                    category: item.category,
-                    sortOrder: index
+        let byKey = Dictionary(uniqueKeysWithValues: existing.map { ($0.key, $0) })
+        for (index, item) in equipment.enumerated() {
+            let kind = EquipmentAttributeDefaults.kind(for: item.key)
+            let unit = EquipmentAttributeDefaults.unit(for: item.key)
+            if let row = byKey[item.key] {
+                // Backfill attribute metadata on catalog upgrades.
+                row.attributeKind = kind
+                row.defaultUnit = unit
+                if row.sortOrder != index { row.sortOrder = index }
+            } else {
+                context.insert(
+                    EquipmentCatalogItem(
+                        key: item.key,
+                        name: item.name,
+                        category: item.category,
+                        sortOrder: index,
+                        attributeKind: kind,
+                        defaultUnit: unit
+                    )
                 )
-            )
+            }
         }
     }
 

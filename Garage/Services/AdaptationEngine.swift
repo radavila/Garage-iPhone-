@@ -21,7 +21,7 @@ enum AdaptationEngine {
     ) -> [AdaptedSlot] {
         render(
             slots: slots,
-            inventory: gym.enabledEquipmentKeys,
+            profile: gym.inventoryProfile,
             movements: movements,
             substitutions: substitutions
         )
@@ -33,13 +33,27 @@ enum AdaptationEngine {
         movements: [Movement],
         substitutions: [MovementSubstitution]
     ) -> [AdaptedSlot] {
+        render(
+            slots: slots,
+            profile: GymInventoryProfile(enabledKeys: inventory, valuesByKey: [:], unitByKey: [:]),
+            movements: movements,
+            substitutions: substitutions
+        )
+    }
+
+    static func render(
+        slots: [WorkoutSlot],
+        profile: GymInventoryProfile,
+        movements: [Movement],
+        substitutions: [MovementSubstitution]
+    ) -> [AdaptedSlot] {
         let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
         let orderedSubs = substitutions.sorted { $0.priority < $1.priority }
 
         return slots.sorted { $0.position < $1.position }.map { slot in
             adapt(
                 slot: slot,
-                inventory: inventory,
+                profile: profile,
                 movementsByKey: byKey,
                 substitutions: orderedSubs
             )
@@ -50,10 +64,11 @@ enum AdaptationEngine {
 
     private static func adapt(
         slot: WorkoutSlot,
-        inventory: Set<String>,
+        profile: GymInventoryProfile,
         movementsByKey: [String: Movement],
         substitutions: [MovementSubstitution]
     ) -> AdaptedSlot {
+        let inventory = profile.enabledKeys
         let original = movementsByKey[slot.movementKey]
         let originalName = original?.name ?? slot.movementName
         let pattern = original?.movementPattern
@@ -66,7 +81,8 @@ enum AdaptationEngine {
                 slot: slot,
                 originalKey: original.key,
                 originalName: original.name,
-                rendered: original
+                rendered: original,
+                profile: profile
             )
         }
 
@@ -79,7 +95,8 @@ enum AdaptationEngine {
                     slot: slot,
                     originalKey: slot.movementKey,
                     originalName: originalName,
-                    rendered: toMovement
+                    rendered: toMovement,
+                    profile: profile
                 )
             }
         }
@@ -95,7 +112,8 @@ enum AdaptationEngine {
                 slot: slot,
                 originalKey: slot.movementKey,
                 originalName: originalName,
-                rendered: equippedFallback
+                rendered: equippedFallback,
+                profile: profile
             )
         }
 
@@ -109,14 +127,19 @@ enum AdaptationEngine {
                 slot: slot,
                 originalKey: slot.movementKey,
                 originalName: originalName,
-                rendered: lastResort
+                rendered: lastResort,
+                profile: profile
             )
         }
 
         // 5. Catalog exhausted — keep original identity so UI still has a slot.
         return AdaptedSlot(
             position: slot.position,
-            prescription: slot.prescription,
+            prescription: PrescriptionTuning.apply(
+                base: slot.prescription,
+                requiredEquipmentKeys: original?.requiredEquipmentKeys ?? [],
+                profile: profile
+            ),
             originalMovementKey: slot.movementKey,
             originalMovementName: originalName,
             renderedMovementKey: slot.movementKey,
@@ -153,11 +176,16 @@ enum AdaptationEngine {
         slot: WorkoutSlot,
         originalKey: String,
         originalName: String,
-        rendered: Movement
+        rendered: Movement,
+        profile: GymInventoryProfile
     ) -> AdaptedSlot {
         AdaptedSlot(
             position: slot.position,
-            prescription: slot.prescription,
+            prescription: PrescriptionTuning.apply(
+                base: slot.prescription,
+                movement: rendered,
+                profile: profile
+            ),
             originalMovementKey: originalKey,
             originalMovementName: originalName,
             renderedMovementKey: rendered.key,

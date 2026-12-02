@@ -46,9 +46,7 @@ struct WeekView: View {
 
                 weekList
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
+            .garageScrollContent()
         }
         .garageScreen()
         .task {

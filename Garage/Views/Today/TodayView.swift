@@ -58,10 +58,9 @@ struct TodayView: View {
                     )
                 }
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 40)
+            .garageScrollContent()
         }
+        .scrollDismissesKeyboard(.interactively)
         .garageScreen()
         .task {
             try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
@@ -147,9 +146,11 @@ struct TodayView: View {
     private func sessionContent(_ workout: Workout) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(workout.title)
-                .font(.system(size: 36, weight: .bold, design: .default))
+                .font(.system(size: 32, weight: .bold, design: .default))
                 .foregroundStyle(.white)
                 .tracking(-0.5)
+                .fixedSize(horizontal: false, vertical: true)
+                .minimumScaleFactor(0.85)
 
             let slotCount = adaptedSlots.isEmpty ? workout.orderedSlots.count : adaptedSlots.count
             Text("\(slotCount) slots · ~\(workout.estimatedMinutes) min")
@@ -218,6 +219,8 @@ struct TodayView: View {
                 .font(.body.weight(.medium).monospacedDigit())
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.trailing)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: 160, alignment: .trailing)
         }
         .padding(.vertical, 14)
         .accessibilityElement(children: .combine)

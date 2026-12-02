@@ -18,12 +18,12 @@ GarageApp
 
 | Model | Role |
 |---|---|
-| `EquipmentCatalogItem` | Stable equipment keys shared by inventories & movement tags |
+| `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
 | `UserSettings` | `methodologyKey`, `activeGymId`, `appleHealthSyncEnabled` |
 | `Workout` / `WorkoutSlot` | Planned session + ordered slots |
 | `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`** |
-| `Gym` / `GymEquipment` | Named profile + toggleable inventory from a template |
+| `Gym` / `GymEquipment` | Named profile + toggleable inventory; optional discrete `attributeValues` (`weightSet` / `heightSet`) + unit |
 | `MovementSubstitution` | Priority-ordered from→to movement swaps |
 
 CloudKit forbids `@Attribute(.unique)`. Stable string ids/keys are still used; seed and query code enforce uniqueness.
@@ -42,11 +42,11 @@ Helpers: `GymFactory` (templates, active/default gym), `WorkoutAdaptation` (cont
 
 `WeekPlanGenerator` builds a Mon–Sun prescribed plan beyond static seed templates:
 
-1. **Inputs** — active `TrainingMethodology`, active gym inventory (`GymFactory.activeGym`), recent `SessionResult` / `SlotResult` movement keys (~21 days).
+1. **Inputs** — active `TrainingMethodology`, active gym inventory + attribute profile (`GymFactory.activeGym` → `GymInventoryProfile`), recent `SessionResult` / `SlotResult` movement keys (~21 days).
 2. **Blueprints** — per-methodology day shapes (pattern slots + preferred movement keys + prescriptions). Descriptive titles only.
-3. **Selection** — for each slot, score catalog movements by preferred key, gym-equipped, and not-recently-logged; write prescribed `WorkoutSlot`s.
+3. **Selection** — for each slot, score catalog movements by preferred key, gym-equipped, detailed weight/height sets, and not-recently-logged; stamp free-weight / box prescriptions via `PrescriptionTuning`.
 4. **Safety** — completed workouts (and their results) are never overwritten; incomplete days may refresh after explicit confirm in Week/More (`GenerateWeekSection`).
-5. **Adaptation** — generation does **not** bake substitutions into storage. Today still runs `AdaptationEngine` for the active gym at render time.
+5. **Adaptation** — generation does **not** bake substitutions into storage. Today still runs `AdaptationEngine` for the active gym at render time and retunes loads/heights to inventory.
 
 Initial empty-week fill remains `WeekPlanSeeder`; Generate week replaces incomplete days with the richer plan.
 

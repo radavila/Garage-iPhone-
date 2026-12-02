@@ -1,0 +1,133 @@
+import Foundation
+
+/// Snapshot of a gym’s enabled gear **and** attribute detail for programming.
+struct GymInventoryProfile: Equatable, Sendable {
+    var enabledKeys: Set<String>
+    /// equipmentKey → sorted unique values
+    var valuesByKey: [String: [Double]]
+    var unitByKey: [String: EquipmentAttributeUnit]
+
+    static let empty = GymInventoryProfile(enabledKeys: [], valuesByKey: [:], unitByKey: [:])
+
+    static func from(gym: Gym) -> GymInventoryProfile {
+        var values: [String: [Double]] = [:]
+        var units: [String: EquipmentAttributeUnit] = [:]
+        var keys = Set<String>()
+        for row in gym.equipment where row.enabled {
+            keys.insert(row.equipmentKey)
+            let parsed = row.attributeValues
+            if !parsed.isEmpty {
+                values[row.equipmentKey] = parsed
+            }
+            units[row.equipmentKey] = row.attributeUnit
+        }
+        return GymInventoryProfile(enabledKeys: keys, valuesByKey: values, unitByKey: units)
+    }
+
+    func values(for equipmentKey: String) -> [Double] {
+        valuesByKey[equipmentKey] ?? []
+    }
+
+    func unit(for equipmentKey: String) -> EquipmentAttributeUnit {
+        unitByKey[equipmentKey] ?? EquipmentAttributeDefaults.unit(for: equipmentKey)
+    }
+
+    func hasDetailedAttributes(for equipmentKey: String) -> Bool {
+        !(valuesByKey[equipmentKey] ?? []).isEmpty
+    }
+
+    /// Preferred load/height for prescriptions: median of available values.
+    func preferredValue(for equipmentKey: String) -> Double? {
+        let vals = values(for: equipmentKey)
+        guard !vals.isEmpty else { return nil }
+        return vals[vals.count / 2]
+    }
+
+    func summary(for equipmentKey: String) -> String? {
+        EquipmentAttributeDefaults.formatSummary(
+            values: values(for: equipmentKey),
+            unit: unit(for: equipmentKey)
+        )
+    }
+}
+
+/// Appends gym-aware load/height detail onto free-text prescriptions.
+enum PrescriptionTuning {
+    /// Equipment keys we may stamp onto a prescription, in preference order.
+    private static let attributePreference = [
+        "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box", "plates", "bumper_plates",
+    ]
+
+    static func apply(
+        base: String,
+        requiredEquipmentKeys: [String],
+        profile: GymInventoryProfile
+    ) -> String {
+        let trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return base }
+
+        guard let key = attributePreference.first(where: {
+            requiredEquipmentKeys.contains($0) && profile.hasDetailedAttributes(for: $0)
+        }) else {
+            return trimmed
+        }
+
+        let available = profile.values(for: key)
+        let unit = profile.unit(for: key)
+        let unitNeedle = " \(unit.shortLabel)"
+
+        // If the copy already names a load/height in this unit, snap to nearest inventory value.
+        if let parsed = parseTrailingMeasure(in: trimmed, unitLabel: unit.shortLabel),
+           let nearest = nearest(to: parsed, in: available) {
+            let stamp = "\(EquipmentAttributeDefaults.formatValue(nearest)) \(unit.shortLabel)"
+            if abs(nearest - parsed) < 0.01 {
+                return trimmed
+            }
+            if let range = trimmed.range(of: "\(EquipmentAttributeDefaults.formatValue(parsed))\(unitNeedle)", options: .caseInsensitive)
+                ?? trimmed.range(of: "\(Int(parsed))\(unitNeedle)", options: .caseInsensitive) {
+                return trimmed.replacingCharacters(in: range, with: stamp)
+            }
+            return "\(trimmed) · \(stamp)"
+        }
+
+        // Already mentions some other unit — leave coach/user copy alone.
+        let lower = trimmed.lowercased()
+        if lower.contains(" lb") || lower.contains(" kg") || lower.contains(" in") || lower.contains(" cm") {
+            return trimmed
+        }
+
+        guard let value = profile.preferredValue(for: key) else { return trimmed }
+        let stamp = "\(EquipmentAttributeDefaults.formatValue(value)) \(unit.shortLabel)"
+        return "\(trimmed) · \(stamp)"
+    }
+
+    static func apply(
+        base: String,
+        movement: Movement?,
+        profile: GymInventoryProfile
+    ) -> String {
+        apply(
+            base: base,
+            requiredEquipmentKeys: movement?.requiredEquipmentKeys ?? [],
+            profile: profile
+        )
+    }
+
+    static func nearest(to target: Double, in values: [Double]) -> Double? {
+        guard !values.isEmpty else { return nil }
+        return values.min(by: { abs($0 - target) < abs($1 - target) })
+    }
+
+    private static func parseTrailingMeasure(in text: String, unitLabel: String) -> Double? {
+        let pattern = #"(\d+(?:\.\d+)?)\s*"# + NSRegularExpression.escapedPattern(for: unitLabel) + #"(?!\w)"#
+        guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
+            return nil
+        }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        guard let match = regex.firstMatch(in: text, options: [], range: range),
+              let numRange = Range(match.range(at: 1), in: text) else {
+            return nil
+        }
+        return Double(text[numRange])
+    }
+}
