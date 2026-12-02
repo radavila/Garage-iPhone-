@@ -61,4 +61,13 @@ extension View {
     func garageScreen() -> some View {
         modifier(GarageScreen())
     }
+
+    /// Shared scroll chrome for phone layouts (Dynamic Island + tab bar / home indicator).
+    func garageScrollContent() -> some View {
+        self
+            .padding(.horizontal, 20)
+            .padding(.top, 8)
+            .padding(.bottom, 56)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
 }

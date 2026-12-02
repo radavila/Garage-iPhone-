@@ -75,7 +75,10 @@ struct CreateGymSheet: View {
 
                 Spacer()
             }
-            .padding(20)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 28)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .garageScreen()
             .navigationTitle("New gym")
             .navigationBarTitleDisplayMode(.inline)
@@ -89,6 +92,7 @@ struct CreateGymSheet: View {
             .toolbarBackground(.visible, for: .navigationBar)
         }
         .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     private func create() {

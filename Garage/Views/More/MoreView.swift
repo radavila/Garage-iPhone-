@@ -49,10 +49,9 @@ struct MoreView: View {
 
                 catalogSummary
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
-            .padding(.bottom, 32)
+            .garageScrollContent()
         }
+        .scrollDismissesKeyboard(.interactively)
         .garageScreen()
     }
 

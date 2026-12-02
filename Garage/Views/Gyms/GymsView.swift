@@ -65,9 +65,7 @@ struct GymsView: View {
                     .buttonStyle(.plain)
                     .padding(.top, 4)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 32)
+                .garageScrollContent()
             }
             .garageScreen()
             .navigationDestination(for: String.self) { gymId in
@@ -76,6 +74,7 @@ struct GymsView: View {
                 } else {
                     Text("Gym not found")
                         .foregroundStyle(GarageTheme.secondaryText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .garageScreen()
                 }
             }
