@@ -189,8 +189,44 @@ struct LogResultsView: View {
 
         modelContext.insert(result)
         try? modelContext.save()
+
+        syncToAppleHealthIfNeeded(result: result)
         onFinished?()
         dismiss()
+    }
+
+    /// Best-effort HealthKit write — never blocks local logging if denied/unavailable.
+    private func syncToAppleHealthIfNeeded(result: SessionResult) {
+        let settings = (try? modelContext.fetch(FetchDescriptor<UserSettings>()))?.first
+        guard settings?.appleHealthSyncEnabled == true else { return }
+
+        let title = workout.title
+        let methodology = workout.methodology
+        let minutes = workout.estimatedMinutes
+        let completedAt = workout.completedAt ?? .now
+        let resultId = result.id
+        let existingUUID = result.healthKitWorkoutUUID
+
+        Task { @MainActor in
+            let uuid = await HealthKitService.shared.saveCompletedSession(
+                workoutTitle: title,
+                methodology: methodology,
+                estimatedMinutes: minutes,
+                completedAt: completedAt,
+                sessionResultId: resultId,
+                existingHealthKitUUID: existingUUID
+            )
+            guard let uuid else { return }
+
+            var descriptor = FetchDescriptor<SessionResult>(
+                predicate: #Predicate { $0.id == resultId }
+            )
+            descriptor.fetchLimit = 1
+            if let stored = try? modelContext.fetch(descriptor).first {
+                stored.healthKitWorkoutUUID = uuid
+                try? modelContext.save()
+            }
+        }
     }
 
     private func suggestedEntry(for slot: WorkoutSlot) -> (load: String, notes: String) {

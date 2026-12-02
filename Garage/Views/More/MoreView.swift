@@ -5,6 +5,7 @@ struct MoreView: View {
     @Query private var settingsRows: [UserSettings]
     @Query(sort: \Movement.sortOrder) private var movements: [Movement]
     @Environment(\.modelContext) private var modelContext
+    @ObservedObject private var healthKit = HealthKitService.shared
 
     private var activeMethodology: TrainingMethodology {
         settingsRows.first?.methodology ?? .default
@@ -19,6 +20,25 @@ struct MoreView: View {
                 GarageSectionHeader(title: "More", subtitle: "Settings & catalog")
 
                 methodologySection
+
+                AppleHealthView(
+                    healthKit: healthKit,
+                    syncEnabled: Binding(
+                        get: { settingsRows.first?.appleHealthSyncEnabled ?? false },
+                        set: { newValue in
+                            let row: UserSettings
+                            if let existing = settingsRows.first {
+                                row = existing
+                            } else {
+                                row = UserSettings()
+                                modelContext.insert(row)
+                            }
+                            row.appleHealthSyncEnabled = newValue
+                            row.updatedAt = .now
+                            try? modelContext.save()
+                        }
+                    )
+                )
 
                 catalogSummary
             }

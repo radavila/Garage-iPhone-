@@ -9,14 +9,15 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 
 - macOS with **Xcode 16+** (iOS 17 deployment target)
 - iPhone Simulator or a physical iPhone
+- **Apple Health / HealthKit:** physical device preferred. Enable the **HealthKit** capability (entitlements ship in-repo). On first connect, grant read/write in the system sheet. Some simulators report Health as unavailable — the More tab shows a clear unavailable state.
 
 > **Cloud agents cannot compile or run this iOS app.** Build and preview locally in Xcode / Simulator only.
 
 ## Open & run
 
 1. Clone the repo and open `Garage.xcodeproj` in Xcode.
-2. Select the **Garage** scheme and an iPhone simulator.
-3. Set your Apple **Development Team** (Signing & Capabilities) before running on a device.
+2. Select the **Garage** scheme and an iPhone simulator (or device).
+3. Set your Apple **Development Team** (Signing & Capabilities) before running on a device. Confirm **HealthKit** is listed under Signing & Capabilities.
 4. Press **Run** (⌘R).
 
 Bundle ID default: `com.garage.Garage`.
@@ -30,7 +31,7 @@ On first launch the app seeds equipment, movements, sample gyms, substitution ru
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — training methodology picker (persisted). |
+| **More** | **Settings** — training methodology picker, **Apple Health** connect/sync + light activity readout, movement catalog. |
 
 ## Training methodology (Settings / More only)
 
@@ -46,6 +47,16 @@ Chosen only in **More**, never on Today or Week. Descriptive labels only — no 
 | `hiit_fat_loss` | HIIT · fat loss |
 
 Changing methodology does not rewrite past results; it shapes newly planned/generated sessions from that point.
+
+## Apple Health (HealthKit)
+
+Opt-in from **More → Apple Health**. Training and logging always work without Health access.
+
+| Direction | Behavior |
+|---|---|
+| **Write** | After you **Save result** or **Skip** on a completed session, Garage can save an `HKWorkout` (duration from estimated minutes; activity type mapped from methodology). Toggle **Save sessions to Health** after connecting. |
+| **Read** | Pulls today’s exercise minutes + active energy (when readable) and a short list of recent workouts for the More panel — no Home-tab clutter. |
+| **Permissions** | Usage strings + `Garage.entitlements` (`com.apple.developer.healthkit`). Deny / unavailable paths show status copy and never block local saves. Synced results store `SessionResult.healthKitWorkoutUUID` to avoid duplicate writes. |
 
 ## Multi-gym + adaptation
 
@@ -71,7 +82,7 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 ## Week + Log
 
 - **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
-- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout.
+- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled.
 
 ## Project layout
 
@@ -79,11 +90,12 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 Garage/
   GarageApp.swift       # @main + SwiftData container
   ContentView.swift     # Tab shell: Today | Week | Gyms | More
+  Garage.entitlements   # HealthKit capability
   Theme/                # Charcoal / steel visual language
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer
-  Services/             # AdaptationEngine, GymFactory, …
-  Views/                # Today, Week, Gyms, More, Log
+  Services/             # AdaptationEngine, HealthKitService, GymFactory, …
+  Views/                # Today, Week, Gyms, More (+ Apple Health), Log
 docs/                   # Phases, mockups catalog
 docs/screenshots/       # Phase 0 mockup PNGs
 ARCHITECTURE.md         # Stack & data flow
@@ -98,7 +110,8 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 2. Today session UI | Shipped |
 | 3. Week + Log | Shipped |
 | 4. Gyms + adaptation (engine + UI) | Shipped |
-| 5. Later | **Apple Health / HealthKit** readiness (planned, **not implemented yet**), cloud sync, coach import, richer generative programming |
+| 5a. Apple Health / HealthKit (read + write) | Shipped (this PR) |
+| 5. Later | Cloud sync, coach import, richer generative programming |
 
 ## Phase 0 mockups
 
@@ -115,7 +128,7 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 ## Docs
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation flow
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation + HealthKit flow
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
 - [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
@@ -124,4 +137,4 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first only — no backend or account system in this repo yet.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **Merge tip → `main`:** see [docs/phases.md](./docs/phases.md#how-to-merge-to-main) — one aggregate PR from the Phase 4b tip covers foundation through Gyms + adaptation.
+- **Merge tip → `main`:** see [docs/phases.md](./docs/phases.md#how-to-merge-to-main) — one aggregate PR from the Phase 4b tip covers foundation through Gyms + adaptation. HealthKit stacks on that tip (`cursor/garage-v1-main-152d`) until the tip lands on `main`.

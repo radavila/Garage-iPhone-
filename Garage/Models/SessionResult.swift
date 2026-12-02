@@ -11,6 +11,8 @@ final class SessionResult {
     var notes: String
     /// Gym profile active when this result was logged (`Gym.id`).
     var gymId: String?
+    /// UUID string of the `HKWorkout` saved to Apple Health (nil if not synced).
+    var healthKitWorkoutUUID: String?
 
     @Relationship(deleteRule: .cascade, inverse: \SlotResult.sessionResult)
     var slotResults: [SlotResult]
@@ -22,6 +24,7 @@ final class SessionResult {
         loggedAt: Date = .now,
         notes: String = "",
         gymId: String? = nil,
+        healthKitWorkoutUUID: String? = nil,
         slotResults: [SlotResult] = []
     ) {
         self.id = id
@@ -30,6 +33,7 @@ final class SessionResult {
         self.loggedAt = loggedAt
         self.notes = notes
         self.gymId = gymId
+        self.healthKitWorkoutUUID = healthKitWorkoutUUID
         self.slotResults = slotResults
     }
 
