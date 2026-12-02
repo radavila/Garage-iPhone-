@@ -10,6 +10,7 @@
 - **Language:** movement patterns + equipment only. Never add CrossFit or other branded methodology company names to UI, copy, seeds, or docs.
 - **Methodology:** Settings / More only — not on Today or Week.
 - **Adaptation:** never silently drop a slot; mark substitutions with **Adapted · was …**; stamp `gymId` on logged results.
+- **HealthKit:** keep permission UX in More; never block local logging if Health is denied/unavailable; document entitlements + usage strings in the same PR.
 
 ## Local development
 

@@ -9,17 +9,21 @@ final class UserSettings {
     var methodologyKey: String
     /// Active gym for Today adaptation + result stamping (`Gym.id`).
     var activeGymId: String?
+    /// When true and HealthKit write access is granted, completed sessions are saved to Apple Health.
+    var appleHealthSyncEnabled: Bool = false
     var updatedAt: Date
 
     init(
         id: String = "default",
         methodologyKey: String = TrainingMethodology.default.rawValue,
         activeGymId: String? = nil,
+        appleHealthSyncEnabled: Bool = false,
         updatedAt: Date = .now
     ) {
         self.id = id
         self.methodologyKey = methodologyKey
         self.activeGymId = activeGymId
+        self.appleHealthSyncEnabled = appleHealthSyncEnabled
         self.updatedAt = updatedAt
     }
 
