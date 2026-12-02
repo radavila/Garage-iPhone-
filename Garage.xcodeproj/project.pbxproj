@@ -45,6 +45,10 @@
 		A10000000000000000000024 /* HealthKitService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000024 /* HealthKitService.swift */; };
 		A10000000000000000000025 /* AppleHealthView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000025 /* AppleHealthView.swift */; };
 		A10000000000000000000026 /* HealthKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000026 /* HealthKit.framework */; };
+		A10000000000000000000028 /* CloudSyncPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000028 /* CloudSyncPreferences.swift */; };
+		A10000000000000000000029 /* CloudSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000029 /* CloudSyncService.swift */; };
+		A1000000000000000000002A /* CloudSyncView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002A /* CloudSyncView.swift */; };
+		A1000000000000000000002B /* CloudKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A2000000000000000000002B /* CloudKit.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -87,6 +91,10 @@
 		A20000000000000000000025 /* AppleHealthView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleHealthView.swift; sourceTree = "<group>"; };
 		A20000000000000000000026 /* HealthKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HealthKit.framework; path = System/Library/Frameworks/HealthKit.framework; sourceTree = SDKROOT; };
 		A20000000000000000000027 /* Garage.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Garage.entitlements; sourceTree = "<group>"; };
+		A20000000000000000000028 /* CloudSyncPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncPreferences.swift; sourceTree = "<group>"; };
+		A20000000000000000000029 /* CloudSyncService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncService.swift; sourceTree = "<group>"; };
+		A2000000000000000000002A /* CloudSyncView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudSyncView.swift; sourceTree = "<group>"; };
+		A2000000000000000000002B /* CloudKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CloudKit.framework; path = System/Library/Frameworks/CloudKit.framework; sourceTree = SDKROOT; };
 		A30000000000000000000001 /* Garage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Garage.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -96,6 +104,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000026 /* HealthKit.framework in Frameworks */,
+				A1000000000000000000002B /* CloudKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -183,6 +192,8 @@
 				A2000000000000000000001E /* GymFactory.swift */,
 				A2000000000000000000001F /* WorkoutAdaptation.swift */,
 				A20000000000000000000024 /* HealthKitService.swift */,
+				A20000000000000000000028 /* CloudSyncPreferences.swift */,
+				A20000000000000000000029 /* CloudSyncService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -240,6 +251,7 @@
 			children = (
 				A2000000000000000000000F /* MoreView.swift */,
 				A20000000000000000000025 /* AppleHealthView.swift */,
+				A2000000000000000000002A /* CloudSyncView.swift */,
 			);
 			path = More;
 			sourceTree = "<group>";
@@ -256,6 +268,7 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000026 /* HealthKit.framework */,
+				A2000000000000000000002B /* CloudKit.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -365,6 +378,9 @@
 				A10000000000000000000023 /* ActiveGymSwitcherSheet.swift in Sources */,
 				A10000000000000000000024 /* HealthKitService.swift in Sources */,
 				A10000000000000000000025 /* AppleHealthView.swift in Sources */,
+				A10000000000000000000028 /* CloudSyncPreferences.swift in Sources */,
+				A10000000000000000000029 /* CloudSyncService.swift in Sources */,
+				A1000000000000000000002A /* CloudSyncView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

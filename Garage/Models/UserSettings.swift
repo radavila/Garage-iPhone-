@@ -4,7 +4,8 @@ import SwiftData
 /// Singleton-style settings row. Methodology is Settings/More-only; active gym drives adaptation.
 @Model
 final class UserSettings {
-    @Attribute(.unique) var id: String
+    /// Singleton row id (`default`) — uniqueness via seed fetch, not CloudKit unique attr.
+    var id: String
     /// Persisted methodology key — see `TrainingMethodology`.
     var methodologyKey: String
     /// Active gym for Today adaptation + result stamping (`Gym.id`).

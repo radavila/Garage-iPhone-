@@ -2,7 +2,7 @@
 
 On-device iPhone app for personal strength and conditioning: plan the week, train today, log results, and adapt workouts to whatever gym you are in.
 
-**Stack:** SwiftUI + SwiftData, local-first (no cloud sync yet)  
+**Stack:** SwiftUI + SwiftData, local-first with optional **iCloud / CloudKit** sync  
 **Brand:** Garage — stimulus language is movement patterns and equipment only. **No CrossFit or other branded methodology company names** in UI, copy, or seed data.
 
 ## Requirements
@@ -10,6 +10,7 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 - macOS with **Xcode 16+** (iOS 17 deployment target)
 - iPhone Simulator or a physical iPhone
 - **Apple Health / HealthKit:** physical device preferred. Enable the **HealthKit** capability (entitlements ship in-repo). On first connect, grant read/write in the system sheet. Some simulators report Health as unavailable — the More tab shows a clear unavailable state.
+- **iCloud Sync (CloudKit):** sign in to iCloud on the device/simulator. Enable the **iCloud → CloudKit** capability (entitlements ship in-repo; container `iCloud.com.garage.Garage`). Sync is **off by default**; turn it on in **More**. Changing the toggle requires quitting and reopening Garage so the SwiftData store can open with or without CloudKit.
 
 > **Cloud agents cannot compile or run this iOS app.** Build and preview locally in Xcode / Simulator only.
 
@@ -17,10 +18,10 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 
 1. Clone the repo and open `Garage.xcodeproj` in Xcode.
 2. Select the **Garage** scheme and an iPhone simulator (or device).
-3. Set your Apple **Development Team** (Signing & Capabilities) before running on a device. Confirm **HealthKit** is listed under Signing & Capabilities.
+3. Set your Apple **Development Team** (Signing & Capabilities) before running on a device. Confirm **HealthKit** and **iCloud (CloudKit)** are listed under Signing & Capabilities.
 4. Press **Run** (⌘R).
 
-Bundle ID default: `com.garage.Garage`.
+Bundle ID default: `com.garage.Garage`. CloudKit container: `iCloud.com.garage.Garage`.
 
 On first launch the app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions.
 
@@ -31,7 +32,7 @@ On first launch the app seeds equipment, movements, sample gyms, substitution ru
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — training methodology picker, **Apple Health** connect/sync + light activity readout, movement catalog. |
+| **More** | **Settings** — training methodology picker, **iCloud Sync** status/toggle, **Apple Health** connect/sync + light activity readout, movement catalog. |
 
 ## Training methodology (Settings / More only)
 
@@ -48,9 +49,21 @@ Chosen only in **More**, never on Today or Week. Descriptive labels only — no 
 
 Changing methodology does not rewrite past results; it shapes newly planned/generated sessions from that point.
 
+## iCloud Sync (CloudKit)
+
+Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of truth; when sync is on, the private CloudKit database mirrors user data across devices on the same iCloud account.
+
+| Topic | Behavior |
+|---|---|
+| **Synced** | Gyms + inventory, methodology / active-gym settings, planned workouts/sessions, session + slot results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. |
+| **Not synced** | **Apple Health / HealthKit** samples stay on-device. Garage never pushes Health data through CloudKit. |
+| **Offline** | Train and log as usual. Edits stay local until the network and iCloud account are available again. |
+| **UX** | More shows sync on/off, account/network status, last sync time, conflict/error copy, and a restart banner when the store configuration must change. |
+| **Setup** | `Garage.entitlements` includes CloudKit + container `iCloud.com.garage.Garage`. Models avoid `@Attribute(.unique)` (CloudKit requirement); seed/app logic keeps stable keys. |
+
 ## Apple Health (HealthKit)
 
-Opt-in from **More → Apple Health**. Training and logging always work without Health access.
+Opt-in from **More → Apple Health**. Training and logging always work without Health access. Health data is **not** part of iCloud Sync.
 
 | Direction | Behavior |
 |---|---|
@@ -90,12 +103,12 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 Garage/
   GarageApp.swift       # @main + SwiftData container
   ContentView.swift     # Tab shell: Today | Week | Gyms | More
-  Garage.entitlements   # HealthKit capability
+  Garage.entitlements   # HealthKit + iCloud CloudKit
   Theme/                # Charcoal / steel visual language
   Models/               # SwiftData models + enums
-  Data/                 # Seeds + ModelContainer
-  Services/             # AdaptationEngine, HealthKitService, GymFactory, …
-  Views/                # Today, Week, Gyms, More (+ Apple Health), Log
+  Data/                 # Seeds + ModelContainer (optional CloudKit)
+  Services/             # AdaptationEngine, HealthKitService, CloudSyncService, …
+  Views/                # Today, Week, Gyms, More (+ iCloud Sync, Apple Health), Log
 docs/                   # Phases, mockups catalog
 docs/screenshots/       # Phase 0 mockup PNGs
 ARCHITECTURE.md         # Stack & data flow
@@ -110,8 +123,9 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 2. Today session UI | Shipped |
 | 3. Week + Log | Shipped |
 | 4. Gyms + adaptation (engine + UI) | Shipped |
-| 5a. Apple Health / HealthKit (read + write) | Shipped (this PR) |
-| 5. Later | Cloud sync, coach import, richer generative programming |
+| 5a. Apple Health / HealthKit (read + write) | Shipped |
+| 5b. iCloud Sync (SwiftData + CloudKit) | Shipped (this PR) |
+| 5. Later | Coach import, richer generative programming, multiplayer |
 
 ## Phase 0 mockups
 
@@ -128,13 +142,13 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 ## Docs
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation + HealthKit flow
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation, HealthKit, and iCloud Sync flow
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
 - [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
 
 ## Notes
 
-- Local-first only — no backend or account system in this repo yet.
+- Local-first: SwiftData on device is always authoritative for training. Optional iCloud Sync uses the member’s private CloudKit database — no custom backend.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **Merge tip → `main`:** see [docs/phases.md](./docs/phases.md#how-to-merge-to-main) — one aggregate PR from the Phase 4b tip covers foundation through Gyms + adaptation. HealthKit stacks on that tip (`cursor/garage-v1-main-152d`) until the tip lands on `main`.
+- **Merge tip → `main`:** Phases 1–4 and 5a already landed on `main`. This PR adds **5b iCloud Sync** directly onto `main`.

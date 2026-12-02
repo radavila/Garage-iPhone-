@@ -4,7 +4,8 @@ import SwiftData
 /// Logged outcome for a completed workout.
 @Model
 final class SessionResult {
-    @Attribute(.unique) var id: String
+    /// Stable id — app-level uniqueness; CloudKit sync forbids @Attribute(.unique).
+    var id: String
     var workoutId: String
     var score: Int
     var loggedAt: Date

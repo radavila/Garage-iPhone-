@@ -1,17 +1,17 @@
 # Architecture
 
-Garage is a single-target SwiftUI iOS app. Persistence is **SwiftData** on device. There is no network layer in Phases 1–4 / 5a.
+Garage is a single-target SwiftUI iOS app. Persistence is **SwiftData** on device (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend.
 
 ## Runtime shape
 
 ```
 GarageApp
-  └─ ModelContainer (seed on launch)
+  └─ ModelContainer (seed on launch; CloudKit when sync enabled)
        └─ ContentView (TabView)
             ├─ TodayView      → AdaptationEngine + LogResultsView
             ├─ WeekView       → week plan query
             ├─ GymsView       → create / edit / default / delete
-            └─ MoreView       → methodology + Apple Health + catalog
+            └─ MoreView       → methodology + iCloud Sync + Apple Health + catalog
 ```
 
 ## SwiftData models (high level)
@@ -26,6 +26,8 @@ GarageApp
 | `Gym` / `GymEquipment` | Named profile + toggleable inventory from a template |
 | `MovementSubstitution` | Priority-ordered from→to movement swaps |
 
+CloudKit forbids `@Attribute(.unique)`. Stable string ids/keys are still used; seed and query code enforce uniqueness.
+
 ## Adaptation flow
 
 1. Today loads the day’s `Workout` slots.
@@ -35,6 +37,19 @@ GarageApp
 5. Slots are **never omitted** — equipped keep → substitution table → same-pattern fallback → last-resort same-pattern movement.
 
 Helpers: `GymFactory` (templates, active/default gym), `WorkoutAdaptation` (context convenience), `WeekPlanSeeder` / `TodaySessionSeeder` / `GymSeedData` / `SeedData`.
+
+## iCloud Sync (CloudKit)
+
+`CloudSyncPreferences` (UserDefaults) + `CloudSyncService` + `ModelConfiguration.cloudKitDatabase`:
+
+1. **Default off** — local-only `ModelConfiguration` so simulators and first launches stay simple.
+2. **Enable in More** — sets the preference and shows a **restart required** banner. On next launch, `GarageModelContainer.make` opens with `.private(iCloud.com.garage.Garage)`.
+3. **Synced entities** — gyms/inventory, settings, workouts/slots, session/slot results (and seed catalog rows that share the store).
+4. **Not synced** — HealthKit samples. `HealthKitService` talks only to the on-device Health store. Optional `healthKitWorkoutUUID` on a result is just a string marker.
+5. **Status UX** — More shows account state (`CKContainer.accountStatus`), network reachability, last remote-change time, and error copy. Offline edits continue against SwiftData.
+6. **Fallback** — if CloudKit container setup fails at launch, Garage opens a local store and surfaces the error instead of crashing.
+
+Entitlements: `Garage/Garage.entitlements` (`CloudKit` + container id). Capability must also be enabled for the App ID in the developer portal / Xcode Signing & Capabilities.
 
 ## Apple Health (HealthKit)
 
@@ -51,6 +66,7 @@ Charcoal / steel theme (`GarageTheme`). Brand-forward **Garage** wordmark on pri
 
 ## Out of scope (current tree)
 
-- Cloud sync, accounts, coach import
+- Custom accounts / multiplayer / coach import
 - Location-based gym detection
 - Health background delivery / clinical records
+- Cross-user shared CloudKit databases

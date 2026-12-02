@@ -6,16 +6,18 @@
 
 ## Conventions
 
-- **Stack:** SwiftUI + SwiftData, local-first unless the product plan explicitly adds a backend.
+- **Stack:** SwiftUI + SwiftData, local-first. Optional iCloud Sync uses SwiftData + private CloudKit (no custom backend unless the product plan adds one).
 - **Language:** movement patterns + equipment only. Never add CrossFit or other branded methodology company names to UI, copy, seeds, or docs.
 - **Methodology:** Settings / More only — not on Today or Week.
 - **Adaptation:** never silently drop a slot; mark substitutions with **Adapted · was …**; stamp `gymId` on logged results.
-- **HealthKit:** keep permission UX in More; never block local logging if Health is denied/unavailable; document entitlements + usage strings in the same PR.
+- **HealthKit:** keep permission UX in More; never block local logging if Health is denied/unavailable; document entitlements + usage strings in the same PR. Do **not** push Health samples through CloudKit.
+- **iCloud Sync:** keep enable/status UX in More; offline must keep working; document CloudKit container + entitlements in the same PR. Avoid `@Attribute(.unique)` on synced models.
 
 ## Local development
 
 1. Open `Garage.xcodeproj` in Xcode 16+ on a Mac.
-2. Run the **Garage** scheme on a simulator.
-3. Cloud agents cannot compile iOS — verify on a Mac.
+2. Confirm **HealthKit** and **iCloud (CloudKit)** under Signing & Capabilities; set a Development Team.
+3. Run the **Garage** scheme on a simulator or device.
+4. Cloud agents cannot compile iOS — verify on a Mac.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md) (incl. how to merge tip → `main`), and [docs/mockups.md](./docs/mockups.md) (Phase 0 screenshots under `docs/screenshots/`) for structure and design references.
+See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md), and [docs/mockups.md](./docs/mockups.md) (Phase 0 screenshots under `docs/screenshots/`) for structure and design references.

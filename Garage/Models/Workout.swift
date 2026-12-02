@@ -3,7 +3,8 @@ import SwiftData
 
 @Model
 final class Workout {
-    @Attribute(.unique) var id: String
+    /// Stable id — app-level uniqueness; CloudKit sync forbids @Attribute(.unique).
+    var id: String
     var title: String
     /// Calendar day this session belongs to (start-of-day).
     var scheduledDate: Date
