@@ -1,1 +1,127 @@
-# Garage-iPhone-
+# Garage
+
+On-device iPhone app for personal strength and conditioning: plan the week, train today, log results, and adapt workouts to whatever gym you are in.
+
+**Stack:** SwiftUI + SwiftData, local-first (no cloud sync yet)  
+**Brand:** Garage — stimulus language is movement patterns and equipment only. **No CrossFit or other branded methodology company names** in UI, copy, or seed data.
+
+## Requirements
+
+- macOS with **Xcode 16+** (iOS 17 deployment target)
+- iPhone Simulator or a physical iPhone
+
+> **Cloud agents cannot compile or run this iOS app.** Build and preview locally in Xcode / Simulator only.
+
+## Open & run
+
+1. Clone the repo and open `Garage.xcodeproj` in Xcode.
+2. Select the **Garage** scheme and an iPhone simulator.
+3. Set your Apple **Development Team** (Signing & Capabilities) before running on a device.
+4. Press **Run** (⌘R).
+
+Bundle ID default: `com.garage.Garage`.
+
+On first launch the app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions.
+
+## Tabs
+
+| Tab | What it does |
+|---|---|
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. |
+| **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. |
+| **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
+| **More** | **Settings** — training methodology picker (persisted). |
+
+## Training methodology (Settings / More only)
+
+Chosen only in **More**, never on Today or Week. Descriptive labels only — no brand names. Default: **General conditioning**.
+
+| Key | Label |
+|---|---|
+| `strength` | Strength |
+| `hypertrophy` | Hypertrophy |
+| `power` | Power |
+| `general_conditioning` | General conditioning |
+| `endurance` | Endurance |
+| `hiit_fat_loss` | HIIT · fat loss |
+
+Changing methodology does not rewrite past results; it shapes newly planned/generated sessions from that point.
+
+## Multi-gym + adaptation
+
+Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creating a gym starts from a template, then inventory is editable piece by piece:
+
+| Template | Intent |
+|---|---|
+| Full garage gym | Barbell, plates, rack, pull-up bar, DBs/KBs, rower/bike, box, rings, bands, … |
+| Commercial gym | Machines + free weights typical of a full floor |
+| Functional fitness box | Barbells, bumpers, rig, rowers/bikes, boxes, wall balls, ropes, rings, … |
+| Hotel gym | DBs, cables/machines, treadmill/bike, limited floor |
+| Bodyweight only | Floor space + pull-up option |
+
+**AdaptationEngine** (render-time):
+
+1. For each workout slot, check required equipment against the active gym.
+2. If equipped → keep the prescribed movement.
+3. Else apply the first valid **substitution** (priority table), e.g. Row → Run, Rope climb → Towel pull-up, GHD sit-up → V-up, Wall ball → Dumbbell thruster.
+4. Else same-pattern bodyweight / monostructural fallback.
+5. **Never drop a slot.** Substituted slots show **Adapted · was …** on Today.
+6. Logged results stamp `SessionResult.gymId` for the gym that was active.
+
+## Week + Log
+
+- **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
+- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout.
+
+## Project layout
+
+```
+Garage/
+  GarageApp.swift       # @main + SwiftData container
+  ContentView.swift     # Tab shell: Today | Week | Gyms | More
+  Theme/                # Charcoal / steel visual language
+  Models/               # SwiftData models + enums
+  Data/                 # Seeds + ModelContainer
+  Services/             # AdaptationEngine, GymFactory, …
+  Views/                # Today, Week, Gyms, More, Log
+docs/                   # Phases, mockups catalog
+docs/screenshots/       # Phase 0 mockup PNGs
+ARCHITECTURE.md         # Stack & data flow
+CONTRIBUTING.md         # Docs-with-PR and conventions
+```
+
+## Build phases
+
+| Phase | Status |
+|---|---|
+| 1. App foundation (shell, SwiftData, seeds, methodology) | Shipped |
+| 2. Today session UI | Shipped |
+| 3. Week + Log | Shipped |
+| 4. Gyms + adaptation (engine + UI) | Shipped |
+| 5. Later | **Apple Health / HealthKit** readiness (planned, **not implemented yet**), cloud sync, coach import, richer generative programming |
+
+## Phase 0 mockups
+
+Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./docs/screenshots/) and cataloged in [`docs/mockups.md`](./docs/mockups.md)).
+
+| Screen | Preview |
+|---|---|
+| **Today** — session with Garage wordmark, slots, Complete CTA, gym control | <img src="docs/screenshots/today.png" alt="Today mockup" width="220" /> |
+| **Week** — calm Mon–Sun list with today highlighted | <img src="docs/screenshots/week.png" alt="Week mockup" width="220" /> |
+| **Log results** — session score + per-slot loads/notes | <img src="docs/screenshots/log-results.png" alt="Log results mockup" width="220" /> |
+| **Gyms management** — list, Default, create from template | <img src="docs/screenshots/gyms-management.png" alt="Gyms management mockup" width="220" /> |
+| **Today · Active gym** — switcher sheet; switching re-adapts the session | <img src="docs/screenshots/today-gym-switcher.png" alt="Today gym switcher mockup" width="220" /> |
+| **Workout adapted** — **Adapted · was …** marks; no slots dropped | <img src="docs/screenshots/workout-adapted.png" alt="Adapted workout mockup" width="220" /> |
+
+## Docs
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation flow
+- [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
+- [docs/phases.md](./docs/phases.md) — phase map vs product plan
+- [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
+
+## Notes
+
+- Local-first only — no backend or account system in this repo yet.
+- Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
+- **Merge tip → `main`:** see [docs/phases.md](./docs/phases.md#how-to-merge-to-main) — one aggregate PR from the Phase 4b tip covers foundation through Gyms + adaptation.
