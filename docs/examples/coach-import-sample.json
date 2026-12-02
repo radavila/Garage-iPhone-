@@ -64,7 +64,21 @@
       "equipment": [
         { "equipmentKey": "floor_space", "quantity": 1, "enabled": true },
         { "equipmentKey": "pull_up_bar", "quantity": 1, "enabled": true },
-        { "equipmentKey": "bands", "quantity": 1, "enabled": true }
+        { "equipmentKey": "bands", "quantity": 1, "enabled": true },
+        {
+          "equipmentKey": "dumbbells",
+          "quantity": 1,
+          "enabled": true,
+          "attributeUnit": "lb",
+          "attributeValues": [15, 20, 25, 30, 35]
+        },
+        {
+          "equipmentKey": "box",
+          "quantity": 1,
+          "enabled": true,
+          "attributeUnit": "inch",
+          "attributeValues": [20, 24]
+        }
       ]
     }
   ]

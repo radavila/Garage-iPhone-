@@ -494,11 +494,7 @@ enum CoachImportService {
         if let equipment = incoming.equipment, !equipment.isEmpty {
             existing.templateKey = incoming.templateKey
             for item in equipment {
-                let row = GymEquipment(
-                    equipmentKey: item.equipmentKey,
-                    quantity: max(item.quantity ?? 1, 0),
-                    enabled: item.enabled ?? true
-                )
+                let row = makeEquipmentRow(from: item)
                 row.gym = existing
                 existing.equipment.append(row)
                 context.insert(row)
@@ -529,11 +525,7 @@ enum CoachImportService {
                 isDefault: false
             )
             for item in equipment {
-                let row = GymEquipment(
-                    equipmentKey: item.equipmentKey,
-                    quantity: max(item.quantity ?? 1, 0),
-                    enabled: item.enabled ?? true
-                )
+                let row = makeEquipmentRow(from: item)
                 row.gym = gym
                 gym.equipment.append(row)
             }
@@ -550,6 +542,30 @@ enum CoachImportService {
         )
         GymFactory.applyTemplate(template, to: gym, context: nil)
         return gym
+    }
+
+    private static func makeEquipmentRow(from item: CoachImportEquipment) -> GymEquipment {
+        let enabled = item.enabled ?? true
+        let unit = item.attributeUnit.flatMap(EquipmentAttributeUnit.init(rawValue:))
+        let values = item.attributeValues ?? []
+        let row = GymEquipment(
+            equipmentKey: item.equipmentKey,
+            quantity: max(item.quantity ?? 1, 0),
+            enabled: enabled,
+            attributeUnit: unit,
+            attributeValues: values
+        )
+        if enabled {
+            row.ensureDefaultAttributesIfNeeded()
+            // Prefer explicit import values when provided.
+            if !values.isEmpty {
+                row.attributeValues = values
+            }
+            if let unit {
+                row.attributeUnit = unit
+            }
+        }
+        return row
     }
 }
 

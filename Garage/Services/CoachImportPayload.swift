@@ -80,4 +80,8 @@ struct CoachImportEquipment: Codable, Equatable {
     var equipmentKey: String
     var quantity: Int?
     var enabled: Bool?
+    /// `lb` | `kg` | `inch` | `cm` — optional attribute unit for weight/height sets.
+    var attributeUnit: String?
+    /// Discrete available weights or heights for this piece (e.g. `[10,15,20]`).
+    var attributeValues: [Double]?
 }

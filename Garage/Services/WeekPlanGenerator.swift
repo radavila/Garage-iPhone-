@@ -122,6 +122,12 @@ enum WeekPlanGenerator {
         }
         if let gym = ctx.gym {
             notes.append("Prefers movements equipped in \(gym.name) when choosing among pattern options.")
+            let detailed = ctx.inventoryProfile.valuesByKey.keys.sorted()
+            if !detailed.isEmpty {
+                notes.append(
+                    "Stamps loads/heights from gym attributes (\(detailed.joined(separator: ", "))) onto free-weight / box prescriptions."
+                )
+            }
         }
 
         return Preview(
@@ -178,6 +184,7 @@ enum WeekPlanGenerator {
         var methodology: TrainingMethodology
         var gym: Gym?
         var inventory: Set<String>
+        var inventoryProfile: GymInventoryProfile
         var movements: [Movement]
         var movementsByKey: [String: Movement]
         var recentMovementKeys: Set<String>
@@ -196,7 +203,13 @@ enum WeekPlanGenerator {
         }
 
         let gym = try GymFactory.activeGym(context: context)
-        let inventory = gym?.enabledEquipmentKeys ?? []
+        if let gym {
+            for row in gym.equipment where row.enabled {
+                row.ensureDefaultAttributesIfNeeded()
+            }
+        }
+        let inventoryProfile = gym?.inventoryProfile ?? .empty
+        let inventory = inventoryProfile.enabledKeys
         let movements = try context.fetch(FetchDescriptor<Movement>(sortBy: [SortDescriptor(\.sortOrder)]))
         let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
 
@@ -231,6 +244,7 @@ enum WeekPlanGenerator {
             methodology: methodology,
             gym: gym,
             inventory: inventory,
+            inventoryProfile: inventoryProfile,
             movements: movements,
             movementsByKey: byKey,
             recentMovementKeys: recentKeys,
@@ -265,12 +279,19 @@ enum WeekPlanGenerator {
                     preferredKeys: slot.preferredKeys,
                     pattern: slot.pattern,
                     inventory: ctx.inventory,
+                    profile: ctx.inventoryProfile,
                     recentKeys: ctx.recentMovementKeys,
                     usedThisDay: used,
                     movements: ctx.movements
                 ) else { return nil }
                 used.insert(key)
-                return SlotSpec(movementKey: key, prescription: slot.prescription)
+                let movement = ctx.movementsByKey[key]
+                let prescription = PrescriptionTuning.apply(
+                    base: slot.prescription,
+                    movement: movement,
+                    profile: ctx.inventoryProfile
+                )
+                return SlotSpec(movementKey: key, prescription: prescription)
             }
             return DayPlan(title: day.title, estimatedMinutes: day.estimatedMinutes, slots: slots)
         }
@@ -280,6 +301,7 @@ enum WeekPlanGenerator {
         preferredKeys: [String],
         pattern: MovementPattern,
         inventory: Set<String>,
+        profile: GymInventoryProfile,
         recentKeys: Set<String>,
         usedThisDay: Set<String>,
         movements: [Movement]
@@ -292,6 +314,10 @@ enum WeekPlanGenerator {
                 value += max(0, 12 - idx)
             }
             if movement.isEquipped(in: inventory) { value += 25 }
+            // Prefer movements whose required gear has detailed weight/height sets.
+            if movement.requiredEquipmentKeys.contains(where: { profile.hasDetailedAttributes(for: $0) }) {
+                value += 8
+            }
             if !recentKeys.contains(movement.key) { value += 15 }
             if !usedThisDay.contains(movement.key) { value += 10 }
             // Slight preference for simpler equipment lists when both are equipped.
