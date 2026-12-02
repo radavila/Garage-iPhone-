@@ -23,7 +23,7 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 
 Bundle ID default: `com.garage.Garage`. CloudKit container: `iCloud.com.garage.Garage`.
 
-On first launch the app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions.
+On first launch the app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Garage wordmark + short progress) shows briefly at startup, then fades into the Today tabs.
 
 ## Tabs
 
