@@ -3,7 +3,8 @@ import SwiftData
 
 @Model
 final class Movement {
-    @Attribute(.unique) var key: String
+    /// Stable catalog key — uniqueness enforced in seed (CloudKit disallows unique attrs).
+    var key: String
     var name: String
     /// Pattern raw value: squat | hinge | press | pull | monostructural | core
     var pattern: String

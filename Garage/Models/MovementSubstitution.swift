@@ -4,7 +4,8 @@ import SwiftData
 /// Priority-ordered stimulus-preserving swap from one movement to another.
 @Model
 final class MovementSubstitution {
-    @Attribute(.unique) var id: String
+    /// Stable id — app-level uniqueness; CloudKit sync forbids @Attribute(.unique).
+    var id: String
     var fromMovementKey: String
     var toMovementKey: String
     /// Lower runs first when multiple substitutes exist for the same source.

@@ -6,6 +6,7 @@ struct MoreView: View {
     @Query(sort: \Movement.sortOrder) private var movements: [Movement]
     @Environment(\.modelContext) private var modelContext
     @ObservedObject private var healthKit = HealthKitService.shared
+    @ObservedObject private var cloudSync = CloudSyncService.shared
 
     private var activeMethodology: TrainingMethodology {
         settingsRows.first?.methodology ?? .default
@@ -20,6 +21,8 @@ struct MoreView: View {
                 GarageSectionHeader(title: "More", subtitle: "Settings & catalog")
 
                 methodologySection
+
+                CloudSyncView(sync: cloudSync)
 
                 AppleHealthView(
                     healthKit: healthKit,

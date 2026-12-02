@@ -3,7 +3,8 @@ import SwiftData
 
 @Model
 final class Gym {
-    @Attribute(.unique) var id: String
+    /// Stable id — app-level uniqueness; CloudKit sync forbids @Attribute(.unique).
+    var id: String
     var name: String
     /// See `GymTemplateKey.rawValue`.
     var templateKey: String?

@@ -4,7 +4,8 @@ import SwiftData
 /// Stable equipment catalog keys shared by gym inventories and movement tags.
 @Model
 final class EquipmentCatalogItem {
-    @Attribute(.unique) var key: String
+    /// Stable catalog key — uniqueness enforced in seed, not CloudKit (unique attrs unsupported).
+    var key: String
     var name: String
     var category: String
     var sortOrder: Int
