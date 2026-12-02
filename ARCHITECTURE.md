@@ -9,9 +9,9 @@ GarageApp
   └─ ModelContainer (seed on launch; CloudKit when sync enabled)
        └─ ContentView (TabView)
             ├─ TodayView      → AdaptationEngine + LogResultsView
-            ├─ WeekView       → week plan query
+            ├─ WeekView       → week plan query + Generate week
             ├─ GymsView       → create / edit / default / delete
-            └─ MoreView       → methodology + iCloud Sync + Coach import + Apple Health + catalog
+            └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 ```
 
 ## SwiftData models (high level)
@@ -37,6 +37,18 @@ CloudKit forbids `@Attribute(.unique)`. Stable string ids/keys are still used; s
 5. Slots are **never omitted** — equipped keep → substitution table → same-pattern fallback → last-resort same-pattern movement.
 
 Helpers: `GymFactory` (templates, active/default gym), `WorkoutAdaptation` (context convenience), `WeekPlanSeeder` / `TodaySessionSeeder` / `GymSeedData` / `SeedData`.
+
+## Generative programming
+
+`WeekPlanGenerator` builds a Mon–Sun prescribed plan beyond static seed templates:
+
+1. **Inputs** — active `TrainingMethodology`, active gym inventory (`GymFactory.activeGym`), recent `SessionResult` / `SlotResult` movement keys (~21 days).
+2. **Blueprints** — per-methodology day shapes (pattern slots + preferred movement keys + prescriptions). Descriptive titles only.
+3. **Selection** — for each slot, score catalog movements by preferred key, gym-equipped, and not-recently-logged; write prescribed `WorkoutSlot`s.
+4. **Safety** — completed workouts (and their results) are never overwritten; incomplete days may refresh after explicit confirm in Week/More (`GenerateWeekSection`).
+5. **Adaptation** — generation does **not** bake substitutions into storage. Today still runs `AdaptationEngine` for the active gym at render time.
+
+Initial empty-week fill remains `WeekPlanSeeder`; Generate week replaces incomplete days with the richer plan.
 
 ## Coach import
 
@@ -79,6 +91,7 @@ Charcoal / steel theme (`GarageTheme`). Brand-forward **Garage** wordmark on pri
 ## Out of scope (current tree)
 
 - Custom accounts / multiplayer / live coach push
+- ML / remote model-based programming
 - Location-based gym detection
 - Health background delivery / clinical records
 - Cross-user shared CloudKit databases

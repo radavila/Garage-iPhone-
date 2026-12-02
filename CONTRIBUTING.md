@@ -13,6 +13,7 @@
 - **HealthKit:** keep permission UX in More; never block local logging if Health is denied/unavailable; document entitlements + usage strings in the same PR. Do **not** push Health samples through CloudKit.
 - **iCloud Sync:** keep enable/status UX in More; offline must keep working; document CloudKit container + entitlements in the same PR. Avoid `@Attribute(.unique)` on synced models.
 - **Coach import:** portable JSON only for this cut; preview + confirm in More; never wipe local data by default; document schema + sample in the same PR.
+- **Generative programming:** generate prescribed slots from methodology + gym + recent results; confirm before refresh; never overwrite completed/logged sessions; keep AdaptationEngine at render time.
 
 ## Local development
 

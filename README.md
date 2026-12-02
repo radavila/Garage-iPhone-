@@ -30,9 +30,9 @@ On first launch the app seeds equipment, movements, sample gyms, substitution ru
 | Tab | What it does |
 |---|---|
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. |
-| **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. |
+| **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. **Generate week** rebuilds incomplete days. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — training methodology picker, **iCloud Sync**, **Coach import** (JSON paste/file + preview), **Apple Health**, movement catalog. |
+| **More** | **Settings** — methodology, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology (Settings / More only)
 
@@ -48,6 +48,22 @@ Chosen only in **More**, never on Today or Week. Descriptive labels only — no 
 | `hiit_fat_loss` | HIIT · fat loss |
 
 Changing methodology does not rewrite past results; it shapes newly planned/generated sessions from that point.
+
+## Generative programming
+
+Beyond the static seed templates, **Generate week** (Week tab or More) builds a Mon–Sun plan from:
+
+1. Active **training methodology** (session shape / density bias)
+2. Active **gym equipment** (prefer movements the inventory can support)
+3. Recent **SessionResults** (variety bias away from recently logged movements)
+
+| Topic | Behavior |
+|---|---|
+| **Writes** | Prescribed `Workout` / `WorkoutSlot` rows into SwiftData for the current week |
+| **Keeps** | Completed sessions and their logged results — never silently overwritten |
+| **Refreshes** | Incomplete planned days (and empty days) after confirmation |
+| **Adaptation** | Still **render-time** via `AdaptationEngine` on Today for the active gym |
+| **Language** | Pattern + equipment only — no branded methodology company names |
 
 ## iCloud Sync (CloudKit)
 
@@ -118,8 +134,8 @@ Garage/
   Theme/                # Charcoal / steel visual language
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
-  Services/             # AdaptationEngine, HealthKit, CloudSync, CoachImport, …
-  Views/                # Today, Week, Gyms, More (+ Sync, Coach import, Health), Log
+  Services/             # AdaptationEngine, WeekPlanGenerator, HealthKit, CloudSync, CoachImport, …
+  Views/                # Today, Week, Gyms, More (+ Generate week, Sync, Coach import, Health), Log
 docs/                   # Phases, coach import schema, mockups
 docs/examples/          # Sample coach import JSON
 docs/screenshots/       # Phase 0 mockup PNGs
@@ -137,8 +153,9 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 4. Gyms + adaptation (engine + UI) | Shipped |
 | 5a. Apple Health / HealthKit (read + write) | Shipped |
 | 5b. iCloud Sync (SwiftData + CloudKit) | Shipped |
-| 5c. Coach import (JSON paste/file → SwiftData) | Shipped (this PR) |
-| 5. Later | Richer generative programming, multiplayer |
+| 5c. Coach import (JSON paste/file → SwiftData) | Shipped |
+| 5d. Generative programming (methodology + gym + results → week) | Shipped (this PR) |
+| 5. Later | Multiplayer / live coach push |
 
 ## Phase 0 mockups
 
@@ -155,7 +172,7 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 ## Docs
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation, HealthKit, iCloud Sync, coach import
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation, generative week, HealthKit, iCloud Sync, coach import
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
 - [docs/coach-import-schema.md](./docs/coach-import-schema.md) — portable coach JSON schema
@@ -165,4 +182,4 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on device is always authoritative for training. Optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut).
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** Phases 1–4, 5a HealthKit, and 5b iCloud Sync already landed. This PR adds **5c Coach import**.
+- **On `main`:** Through 5c Coach import already landed. This PR adds **5d Generative programming**.

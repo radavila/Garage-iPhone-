@@ -22,6 +22,8 @@ struct MoreView: View {
 
                 methodologySection
 
+                GenerateWeekSection()
+
                 CloudSyncView(sync: cloudSync)
 
                 CoachImportView()

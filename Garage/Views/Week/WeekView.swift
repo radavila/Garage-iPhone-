@@ -42,6 +42,8 @@ struct WeekView: View {
 
                 GarageSectionHeader(title: "Week", subtitle: "This week")
 
+                GenerateWeekSection(compact: true)
+
                 weekList
             }
             .padding(.horizontal, 20)

@@ -1,0 +1,589 @@
+import Foundation
+import SwiftData
+
+/// Builds a Mon–Sun plan from active methodology, active-gym equipment, and recent
+/// session results. Writes **prescribed** slots into SwiftData; `AdaptationEngine`
+/// still adapts at render time for the active gym.
+enum WeekPlanGenerator {
+    enum GeneratorError: LocalizedError {
+        case missingWeekStart
+
+        var errorDescription: String? {
+            switch self {
+            case .missingWeekStart:
+                return "Could not resolve the current week start."
+            }
+        }
+    }
+
+    struct SlotSpec: Equatable {
+        var movementKey: String
+        var prescription: String
+    }
+
+    struct DayPlan: Equatable {
+        var title: String
+        var estimatedMinutes: Int
+        var slots: [SlotSpec]
+
+        var isRest: Bool { slots.isEmpty }
+    }
+
+    struct DayOutcome: Identifiable, Equatable {
+        enum Action: String {
+            case willRefresh
+            case willKeepCompleted
+            case willInsert
+        }
+
+        var id: String { "\(offset)-\(action.rawValue)" }
+        var offset: Int
+        var dayLabel: String
+        var title: String
+        var action: Action
+        var detail: String
+    }
+
+    struct Preview: Equatable {
+        var methodology: TrainingMethodology
+        var gymName: String?
+        var days: [DayOutcome]
+        var plans: [DayPlan]
+        var refreshCount: Int
+        var keepCompletedCount: Int
+        var insertCount: Int
+        var notes: [String]
+    }
+
+    struct ApplyResult: Equatable {
+        var refreshed: Int
+        var inserted: Int
+        var keptCompleted: Int
+        var methodologyLabel: String
+        var gymName: String?
+    }
+
+    private static let dayLabels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+    // MARK: - Public
+
+    static func preview(context: ModelContext) throws -> Preview {
+        let ctx = try loadContext(context: context)
+        let plans = makeWeekPlans(ctx: ctx)
+        var days: [DayOutcome] = []
+        var refresh = 0, keep = 0, insert = 0
+
+        for offset in 0..<7 {
+            let day = ctx.calendar.date(byAdding: .day, value: offset, to: ctx.weekStart) ?? ctx.weekStart
+            let plan = plans[offset]
+            let existing = ctx.workoutsByDay[ctx.calendar.startOfDay(for: day)]
+
+            if let existing, existing.isCompleted {
+                keep += 1
+                days.append(
+                    DayOutcome(
+                        offset: offset,
+                        dayLabel: dayLabels[offset],
+                        title: existing.title,
+                        action: .willKeepCompleted,
+                        detail: "Completed — left alone (results stay)"
+                    )
+                )
+            } else if existing != nil {
+                refresh += 1
+                days.append(
+                    DayOutcome(
+                        offset: offset,
+                        dayLabel: dayLabels[offset],
+                        title: plan.title,
+                        action: .willRefresh,
+                        detail: plan.isRest ? "Refresh incomplete → Rest" : "Refresh incomplete → \(plan.slots.count) slots"
+                    )
+                )
+            } else {
+                insert += 1
+                days.append(
+                    DayOutcome(
+                        offset: offset,
+                        dayLabel: dayLabels[offset],
+                        title: plan.title,
+                        action: .willInsert,
+                        detail: plan.isRest ? "Insert Rest" : "Insert \(plan.slots.count) slots"
+                    )
+                )
+            }
+        }
+
+        var notes: [String] = [
+            "Prescribed for \(ctx.methodology.label); AdaptationEngine still adapts on Today for \(ctx.gym?.name ?? "active gym")."
+        ]
+        if !ctx.recentMovementKeys.isEmpty {
+            notes.append("Variety bias avoids \(min(ctx.recentMovementKeys.count, 8)) recently logged movements when alternatives exist.")
+        }
+        if let gym = ctx.gym {
+            notes.append("Prefers movements equipped in \(gym.name) when choosing among pattern options.")
+        }
+
+        return Preview(
+            methodology: ctx.methodology,
+            gymName: ctx.gym?.name,
+            days: days,
+            plans: plans,
+            refreshCount: refresh,
+            keepCompletedCount: keep,
+            insertCount: insert,
+            notes: notes
+        )
+    }
+
+    @discardableResult
+    static func generateCurrentWeek(context: ModelContext) throws -> ApplyResult {
+        let ctx = try loadContext(context: context)
+        let plans = makeWeekPlans(ctx: ctx)
+        var refreshed = 0, inserted = 0, kept = 0
+
+        for offset in 0..<7 {
+            let day = ctx.calendar.date(byAdding: .day, value: offset, to: ctx.weekStart) ?? ctx.weekStart
+            let plan = plans[offset]
+            let existing = try fetchWorkout(on: day, context: context)
+
+            if let existing, existing.isCompleted {
+                kept += 1
+                continue
+            }
+
+            if let existing {
+                context.delete(existing)
+                refreshed += 1
+            } else {
+                inserted += 1
+            }
+
+            try insert(plan: plan, on: day, methodology: ctx.methodology, movements: ctx.movementsByKey, context: context)
+        }
+
+        try context.save()
+        return ApplyResult(
+            refreshed: refreshed,
+            inserted: inserted,
+            keptCompleted: kept,
+            methodologyLabel: ctx.methodology.label,
+            gymName: ctx.gym?.name
+        )
+    }
+
+    // MARK: - Context
+
+    private struct GeneratorContext {
+        var methodology: TrainingMethodology
+        var gym: Gym?
+        var inventory: Set<String>
+        var movements: [Movement]
+        var movementsByKey: [String: Movement]
+        var recentMovementKeys: Set<String>
+        var weekStart: Date
+        var calendar: Calendar
+        var workoutsByDay: [Date: Workout]
+    }
+
+    private static func loadContext(context: ModelContext) throws -> GeneratorContext {
+        let settings = try fetchSettings(context: context)
+        let methodology = settings.methodology
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: .now)
+        guard let weekStart = mondayStart(containing: today, calendar: calendar) else {
+            throw GeneratorError.missingWeekStart
+        }
+
+        let gym = try GymFactory.activeGym(context: context)
+        let inventory = gym?.enabledEquipmentKeys ?? []
+        let movements = try context.fetch(FetchDescriptor<Movement>(sortBy: [SortDescriptor(\.sortOrder)]))
+        let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
+
+        let recentCutoff = calendar.date(byAdding: .day, value: -21, to: today) ?? today
+        let results = try context.fetch(
+            FetchDescriptor<SessionResult>(
+                predicate: #Predicate { $0.loggedAt >= recentCutoff },
+                sortBy: [SortDescriptor(\.loggedAt, order: .reverse)]
+            )
+        )
+
+        var recentKeys = Set<String>()
+        for result in results.prefix(12) {
+            for slot in result.orderedSlotResults {
+                recentKeys.insert(slot.movementKey)
+            }
+        }
+
+        let weekEnd = calendar.date(byAdding: .day, value: 7, to: weekStart) ?? weekStart
+        let weekWorkouts = try context.fetch(
+            FetchDescriptor<Workout>(
+                predicate: #Predicate { workout in
+                    workout.scheduledDate >= weekStart && workout.scheduledDate < weekEnd
+                }
+            )
+        )
+        let byDay = Dictionary(uniqueKeysWithValues: weekWorkouts.map {
+            (calendar.startOfDay(for: $0.scheduledDate), $0)
+        })
+
+        return GeneratorContext(
+            methodology: methodology,
+            gym: gym,
+            inventory: inventory,
+            movements: movements,
+            movementsByKey: byKey,
+            recentMovementKeys: recentKeys,
+            weekStart: weekStart,
+            calendar: calendar,
+            workoutsByDay: byDay
+        )
+    }
+
+    // MARK: - Blueprints → plans
+
+    private struct SlotBlueprint {
+        var preferredKeys: [String]
+        var pattern: MovementPattern
+        var prescription: String
+    }
+
+    private struct DayBlueprint {
+        var title: String
+        var estimatedMinutes: Int
+        var slots: [SlotBlueprint]
+    }
+
+    private static func makeWeekPlans(ctx: GeneratorContext) -> [DayPlan] {
+        blueprints(for: ctx.methodology).map { day in
+            guard !day.slots.isEmpty else {
+                return DayPlan(title: day.title, estimatedMinutes: 0, slots: [])
+            }
+            var used = Set<String>()
+            let slots: [SlotSpec] = day.slots.compactMap { slot in
+                guard let key = pickMovement(
+                    preferredKeys: slot.preferredKeys,
+                    pattern: slot.pattern,
+                    inventory: ctx.inventory,
+                    recentKeys: ctx.recentMovementKeys,
+                    usedThisDay: used,
+                    movements: ctx.movements
+                ) else { return nil }
+                used.insert(key)
+                return SlotSpec(movementKey: key, prescription: slot.prescription)
+            }
+            return DayPlan(title: day.title, estimatedMinutes: day.estimatedMinutes, slots: slots)
+        }
+    }
+
+    private static func pickMovement(
+        preferredKeys: [String],
+        pattern: MovementPattern,
+        inventory: Set<String>,
+        recentKeys: Set<String>,
+        usedThisDay: Set<String>,
+        movements: [Movement]
+    ) -> String? {
+        let catalog = movements.filter { $0.movementPattern == pattern }
+        func score(_ movement: Movement) -> Int {
+            var value = 0
+            if preferredKeys.contains(movement.key) { value += 40 }
+            if let idx = preferredKeys.firstIndex(of: movement.key) {
+                value += max(0, 12 - idx)
+            }
+            if movement.isEquipped(in: inventory) { value += 25 }
+            if !recentKeys.contains(movement.key) { value += 15 }
+            if !usedThisDay.contains(movement.key) { value += 10 }
+            // Slight preference for simpler equipment lists when both are equipped.
+            value += max(0, 6 - movement.requiredEquipmentKeys.count)
+            return value
+        }
+
+        let ranked = catalog
+            .filter { !usedThisDay.contains($0.key) }
+            .sorted { score($0) > score($1) }
+
+        if let best = ranked.first {
+            return best.key
+        }
+        // Allow reuse within the day only if catalog is tiny.
+        if let preferred = preferredKeys.first(where: { key in
+            catalog.contains(where: { $0.key == key })
+        }) {
+            return preferred
+        }
+        return preferredKeys.first ?? catalog.first?.key
+    }
+
+    // MARK: - Methodology week shapes
+
+    private static func blueprints(for methodology: TrainingMethodology) -> [DayBlueprint] {
+        switch methodology {
+        case .strength:
+            return [
+                day("Lower Strength", 55, [
+                    slot(["back_squat", "front_squat", "box_squat", "goblet_squat"], .squat, "5×5 @ RPE 7"),
+                    slot(["deadlift", "romanian_deadlift", "good_morning"], .hinge, "3×5"),
+                    slot(["plank", "hollow_hold", "hanging_knee_raise"], .core, "3×45 s"),
+                ]),
+                day("Upper Strength", 50, [
+                    slot(["bench_press", "strict_press", "dumbbell_press"], .press, "5×5"),
+                    slot(["pull_up", "barbell_row", "chin_up", "dumbbell_row"], .pull, "4×6"),
+                    slot(["band_pull_apart", "ring_row"], .pull, "3×12"),
+                ]),
+                day("Engine Support", 35, [
+                    slot(["row", "bike", "run", "ski"], .monostructural, "15 min easy"),
+                    slot(["hip_hinge", "kettlebell_swing"], .hinge, "3×10"),
+                ]),
+                day("Lower Volume", 45, [
+                    slot(["front_squat", "goblet_squat", "lunges"], .squat, "4×8"),
+                    slot(["romanian_deadlift", "kettlebell_swing"], .hinge, "3×8"),
+                    slot(["v_up", "ab_mat_sit_up", "plank"], .core, "3×12"),
+                ]),
+                day("Upper Volume", 45, [
+                    slot(["dumbbell_press", "push_press", "push_up"], .press, "4×8"),
+                    slot(["dumbbell_row", "ring_row", "pull_up"], .pull, "4×8"),
+                    slot(["plank", "hollow_hold"], .core, "3×40 s"),
+                ]),
+                day("Rest", 0, []),
+                day("Easy Aerobic", 40, [
+                    slot(["run", "row", "bike"], .monostructural, "30 min easy"),
+                    slot(["band_pull_apart", "push_up"], .pull, "2×15"),
+                ]),
+            ]
+        case .hypertrophy:
+            return [
+                day("Volume Lower", 50, [
+                    slot(["front_squat", "goblet_squat", "back_squat"], .squat, "4×10"),
+                    slot(["romanian_deadlift", "kettlebell_swing"], .hinge, "3×12"),
+                    slot(["lunges", "air_squat"], .squat, "3×12"),
+                ]),
+                day("Volume Upper", 50, [
+                    slot(["dumbbell_press", "bench_press", "strict_press"], .press, "4×10"),
+                    slot(["dumbbell_row", "barbell_row", "ring_row"], .pull, "4×10"),
+                    slot(["push_up", "ring_dip"], .press, "3×12"),
+                ]),
+                day("Pull Accessories", 40, [
+                    slot(["pull_up", "chin_up", "towel_pull_up"], .pull, "4×8"),
+                    slot(["band_pull_apart", "ring_row"], .pull, "3×15"),
+                    slot(["hanging_knee_raise", "v_up"], .core, "3×12"),
+                ]),
+                day("Push Accessories", 40, [
+                    slot(["dumbbell_press", "push_press", "push_up"], .press, "4×10"),
+                    slot(["dumbbell_thruster", "goblet_squat"], .squat, "3×12"),
+                    slot(["plank", "hollow_hold"], .core, "3×45 s"),
+                ]),
+                day("Full Body Volume", 45, [
+                    slot(["goblet_squat", "front_squat"], .squat, "4×8"),
+                    slot(["kettlebell_swing", "hip_hinge"], .hinge, "4×12"),
+                    slot(["dumbbell_row", "pull_up"], .pull, "3×10"),
+                    slot(["row", "bike", "run"], .monostructural, "8 min"),
+                ]),
+                day("Rest", 0, []),
+                day("Easy Engine", 35, [
+                    slot(["run", "row", "bike"], .monostructural, "25 min easy"),
+                    slot(["v_up", "plank"], .core, "3×12"),
+                ]),
+            ]
+        case .power:
+            return [
+                day("Lower Power", 45, [
+                    slot(["back_squat", "box_squat", "front_squat"], .squat, "5×3 @ RPE 8"),
+                    slot(["romanian_deadlift", "deadlift"], .hinge, "3×5"),
+                    slot(["box_jump", "burpee", "jump_rope"], .monostructural, "4×5"),
+                ]),
+                day("Upper Power", 40, [
+                    slot(["push_press", "strict_press", "dumbbell_press"], .press, "5×3"),
+                    slot(["pull_up", "barbell_row"], .pull, "4×5"),
+                    slot(["plank", "hollow_hold"], .core, "3×40 s"),
+                ]),
+                day("Explosive Mix", 40, [
+                    slot(["box_jump", "jump_rope", "burpee"], .monostructural, "6×4"),
+                    slot(["kettlebell_swing", "hip_hinge"], .hinge, "5×6"),
+                    slot(["dumbbell_thruster", "goblet_squat"], .squat, "4×6"),
+                ]),
+                day("Quality Strength", 45, [
+                    slot(["front_squat", "back_squat"], .squat, "4×4"),
+                    slot(["strict_press", "bench_press"], .press, "4×4"),
+                    slot(["chin_up", "pull_up"], .pull, "4×5"),
+                ]),
+                day("Engine Light", 30, [
+                    slot(["row", "bike", "run"], .monostructural, "12 min easy"),
+                    slot(["band_pull_apart", "push_up"], .pull, "3×12"),
+                ]),
+                day("Rest", 0, []),
+                day("Easy Aerobic", 35, [
+                    slot(["run", "row"], .monostructural, "25 min easy"),
+                    slot(["v_up", "plank"], .core, "3×10"),
+                ]),
+            ]
+        case .generalConditioning:
+            return [
+                day("Full Body Mix", 40, [
+                    slot(["goblet_squat", "front_squat", "air_squat"], .squat, "4×8"),
+                    slot(["kettlebell_swing", "romanian_deadlift"], .hinge, "4×12"),
+                    slot(["push_up", "dumbbell_press"], .press, "3×12"),
+                    slot(["row", "run", "bike"], .monostructural, "500 m / 4 min"),
+                ]),
+                day("Upper Push", 40, [
+                    slot(["strict_press", "dumbbell_press", "push_up"], .press, "5×5"),
+                    slot(["ring_dip", "push_up"], .press, "3×8"),
+                    slot(["pull_up", "ring_row"], .pull, "3×8"),
+                ]),
+                day("Engine", 35, [
+                    slot(["row", "bike", "ski", "run"], .monostructural, "2000 m / 12 min"),
+                    slot(["run", "burpee", "jump_rope"], .monostructural, "1 mile / 8 min"),
+                ]),
+                day("Full Body", 45, [
+                    slot(["goblet_squat", "back_squat"], .squat, "4×8"),
+                    slot(["dumbbell_press", "strict_press"], .press, "4×8"),
+                    slot(["pull_up", "dumbbell_row"], .pull, "4×6"),
+                ]),
+                day("Pull Focus", 40, [
+                    slot(["pull_up", "chin_up", "towel_pull_up"], .pull, "5×5"),
+                    slot(["barbell_row", "dumbbell_row", "ring_row"], .pull, "4×8"),
+                    slot(["romanian_deadlift", "kettlebell_swing"], .hinge, "3×8"),
+                ]),
+                day("Rest", 0, []),
+                day("Easy Aerobic", 40, [
+                    slot(["run", "row", "bike"], .monostructural, "30 min easy"),
+                    slot(["plank", "v_up"], .core, "3×12"),
+                ]),
+            ]
+        case .endurance:
+            return [
+                day("Long Aerobic", 55, [
+                    slot(["run", "row", "bike", "ski"], .monostructural, "35 min easy"),
+                    slot(["plank", "hollow_hold"], .core, "3×40 s"),
+                ]),
+                day("Strength Support", 40, [
+                    slot(["goblet_squat", "air_squat", "lunges"], .squat, "3×10"),
+                    slot(["dumbbell_press", "push_up"], .press, "3×10"),
+                    slot(["dumbbell_row", "ring_row", "band_pull_apart"], .pull, "3×10"),
+                ]),
+                day("Threshold Mix", 45, [
+                    slot(["row", "bike", "ski"], .monostructural, "5×4 min hard / 2 min easy"),
+                    slot(["run", "burpee"], .monostructural, "10 min easy"),
+                ]),
+                day("Aerobic + Core", 40, [
+                    slot(["bike", "row", "run"], .monostructural, "25 min"),
+                    slot(["v_up", "hanging_knee_raise", "ab_mat_sit_up"], .core, "3×15"),
+                ]),
+                day("Easy Engine", 35, [
+                    slot(["run", "row"], .monostructural, "30 min easy"),
+                ]),
+                day("Rest", 0, []),
+                day("Long Easy", 50, [
+                    slot(["run", "row", "bike"], .monostructural, "40 min easy"),
+                    slot(["hip_hinge", "band_pull_apart"], .hinge, "2×12"),
+                ]),
+            ]
+        case .hiitFatLoss:
+            return [
+                day("Density Intervals", 35, [
+                    slot(["burpee", "jump_rope", "box_jump"], .monostructural, "8×30 s on / 30 s off"),
+                    slot(["kettlebell_swing", "hip_hinge"], .hinge, "8×20"),
+                    slot(["box_jump", "burpee"], .monostructural, "6×8"),
+                ]),
+                day("Mixed Density", 35, [
+                    slot(["dumbbell_thruster", "goblet_squat"], .squat, "6×8"),
+                    slot(["push_up", "dumbbell_press"], .press, "6×10"),
+                    slot(["jump_rope", "row", "bike"], .monostructural, "5×45 s"),
+                ]),
+                day("Engine Intervals", 30, [
+                    slot(["bike", "row", "ski", "run"], .monostructural, "10×1 min hard / 1 min easy"),
+                    slot(["plank", "v_up"], .core, "3×30 s"),
+                ]),
+                day("Simple Strength", 40, [
+                    slot(["goblet_squat", "air_squat"], .squat, "4×8"),
+                    slot(["dumbbell_row", "ring_row"], .pull, "4×8"),
+                    slot(["push_up", "dumbbell_press"], .press, "3×10"),
+                ]),
+                day("Density Finisher", 30, [
+                    slot(["burpee", "jump_rope"], .monostructural, "5 rounds for time"),
+                    slot(["kettlebell_swing", "hip_hinge"], .hinge, "5×15"),
+                    slot(["v_up", "ab_mat_sit_up"], .core, "5×12"),
+                ]),
+                day("Rest", 0, []),
+                day("Easy Aerobic", 30, [
+                    slot(["run", "row", "bike"], .monostructural, "25 min easy"),
+                ]),
+            ]
+        }
+    }
+
+    private static func day(_ title: String, _ minutes: Int, _ slots: [SlotBlueprint]) -> DayBlueprint {
+        DayBlueprint(title: title, estimatedMinutes: minutes, slots: slots)
+    }
+
+    private static func slot(
+        _ preferredKeys: [String],
+        _ pattern: MovementPattern,
+        _ prescription: String
+    ) -> SlotBlueprint {
+        SlotBlueprint(preferredKeys: preferredKeys, pattern: pattern, prescription: prescription)
+    }
+
+    // MARK: - Persist
+
+    private static func insert(
+        plan: DayPlan,
+        on day: Date,
+        methodology: TrainingMethodology,
+        movements: [String: Movement],
+        context: ModelContext
+    ) throws {
+        let workout = Workout(
+            title: plan.title,
+            scheduledDate: day,
+            estimatedMinutes: plan.estimatedMinutes,
+            methodologyKey: methodology.rawValue
+        )
+
+        for (index, slotSpec) in plan.slots.enumerated() {
+            guard let movement = movements[slotSpec.movementKey] else { continue }
+            let slot = WorkoutSlot(
+                position: index + 1,
+                movementKey: movement.key,
+                movementName: movement.name,
+                pattern: movement.movementPattern,
+                prescription: slotSpec.prescription
+            )
+            slot.workout = workout
+            workout.slots.append(slot)
+            context.insert(slot)
+        }
+
+        context.insert(workout)
+    }
+
+    private static func fetchSettings(context: ModelContext) throws -> UserSettings {
+        let descriptor = FetchDescriptor<UserSettings>(
+            predicate: #Predicate { $0.id == "default" }
+        )
+        if let existing = try context.fetch(descriptor).first {
+            return existing
+        }
+        let created = UserSettings()
+        context.insert(created)
+        return created
+    }
+
+    private static func fetchWorkout(on day: Date, context: ModelContext) throws -> Workout? {
+        let start = Calendar.current.startOfDay(for: day)
+        guard let end = Calendar.current.date(byAdding: .day, value: 1, to: start) else { return nil }
+        let descriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate { workout in
+                workout.scheduledDate >= start && workout.scheduledDate < end
+            }
+        )
+        return try context.fetch(descriptor).first
+    }
+
+    private static func mondayStart(containing date: Date, calendar: Calendar) -> Date? {
+        let start = calendar.startOfDay(for: date)
+        let weekday = calendar.component(.weekday, from: start)
+        let daysFromMonday = (weekday + 5) % 7
+        return calendar.date(byAdding: .day, value: -daysFromMonday, to: start)
+    }
+}
