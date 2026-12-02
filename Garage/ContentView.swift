@@ -1,31 +1,76 @@
 import SwiftUI
 
 struct ContentView: View {
+    @State private var selectedTab = ScreenshotLaunch.initialTab
+
     var body: some View {
-        TabView {
+        TabView(selection: $selectedTab) {
             TodayView()
                 .tabItem {
                     Label("Today", systemImage: "scope")
                 }
+                .tag(0)
 
             WeekView()
                 .tabItem {
                     Label("Week", systemImage: "calendar")
                 }
+                .tag(1)
 
             GymsView()
                 .tabItem {
                     Label("Gyms", systemImage: "dumbbell.fill")
                 }
+                .tag(2)
 
             MoreView()
                 .tabItem {
                     Label("More", systemImage: "ellipsis")
                 }
+                .tag(3)
         }
         .tint(GarageTheme.steelBright)
         .toolbarBackground(GarageTheme.charcoal.opacity(0.95), for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+    }
+}
+
+/// Optional screenshot / demo routing via launch args or UserDefaults.
+enum ScreenshotLaunch {
+    static var initialTab: Int {
+        if let arg = intArg("-GarageTab") { return arg }
+        if UserDefaults.standard.object(forKey: "GarageTab") != nil {
+            let defaults = UserDefaults.standard.integer(forKey: "GarageTab")
+            if (0...3).contains(defaults) { return defaults }
+        }
+        return 0
+    }
+
+    static var openFirstGym: Bool {
+        ProcessInfo.processInfo.arguments.contains("-GarageOpenFirstGym")
+            || UserDefaults.standard.bool(forKey: "GarageOpenFirstGym")
+    }
+
+    static var focusEquipmentKey: String? {
+        if let key = stringArg("-GarageFocusEquipment") { return key }
+        let key = UserDefaults.standard.string(forKey: "GarageFocusEquipment") ?? ""
+        return key.isEmpty ? nil : key
+    }
+
+    private static func intArg(_ flag: String) -> Int? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: flag),
+              args.indices.contains(idx + 1),
+              let value = Int(args[idx + 1]),
+              (0...3).contains(value) else { return nil }
+        return value
+    }
+
+    private static func stringArg(_ flag: String) -> String? {
+        let args = ProcessInfo.processInfo.arguments
+        guard let idx = args.firstIndex(of: flag),
+              args.indices.contains(idx + 1) else { return nil }
+        return args[idx + 1]
     }
 }
 

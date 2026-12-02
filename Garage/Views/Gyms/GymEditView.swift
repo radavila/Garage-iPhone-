@@ -25,68 +25,77 @@ struct GymEditView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 24) {
-                VStack(alignment: .leading, spacing: 8) {
-                    TextField("Gym name", text: $gym.name)
-                        .font(.title2.weight(.bold))
-                        .foregroundStyle(.white)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        TextField("Gym name", text: $gym.name)
+                            .font(.title2.weight(.bold))
+                            .foregroundStyle(.white)
 
-                    Text(gym.template?.label ?? "Custom inventory")
-                        .font(.subheadline)
-                        .foregroundStyle(GarageTheme.secondaryText)
-                }
+                        Text(gym.template?.label ?? "Custom inventory")
+                            .font(.subheadline)
+                            .foregroundStyle(GarageTheme.secondaryText)
+                    }
 
-                actionButtons
+                    actionButtons
 
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Inventory")
-                        .font(.headline)
-                        .foregroundStyle(.white)
-                    Text("Toggle gear, set quantity, and list the weights or heights this gym actually has. Programming uses those values when generating and adapting sessions.")
-                        .font(.footnote)
-                        .foregroundStyle(GarageTheme.secondaryText)
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Inventory")
+                            .font(.headline)
+                            .foregroundStyle(.white)
+                        Text("Toggle gear, set quantity, and list the weights or heights this gym actually has. Programming uses those values when generating and adapting sessions.")
+                            .font(.footnote)
+                            .foregroundStyle(GarageTheme.secondaryText)
 
-                    VStack(spacing: 0) {
-                        ForEach(sortedEquipment, id: \.id) { row in
-                            equipmentRow(row)
-                            if row.id != sortedEquipment.last?.id {
-                                Divider().overlay(GarageTheme.divider)
+                        VStack(spacing: 0) {
+                            ForEach(sortedEquipment, id: \.id) { row in
+                                equipmentRow(row)
+                                    .id(row.equipmentKey)
+                                if row.id != sortedEquipment.last?.id {
+                                    Divider().overlay(GarageTheme.divider)
+                                }
                             }
                         }
                     }
-                }
 
-                Button(role: .destructive) {
-                    showDeleteConfirm = true
-                } label: {
-                    Text("Delete gym")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.red.opacity(0.9))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                        .background(
-                            RoundedRectangle(cornerRadius: 12, style: .continuous)
-                                .stroke(Color.red.opacity(0.35), lineWidth: 1)
-                        )
+                    Button(role: .destructive) {
+                        showDeleteConfirm = true
+                    } label: {
+                        Text("Delete gym")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(.red.opacity(0.9))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(Color.red.opacity(0.35), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                .garageScrollContent()
             }
-            .garageScrollContent()
-        }
-        .scrollDismissesKeyboard(.interactively)
-        .garageScreen()
-        .navigationTitle("Edit gym")
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbarBackground(GarageTheme.charcoal.opacity(0.95), for: .navigationBar)
-        .toolbarBackground(.visible, for: .navigationBar)
-        .task {
-            GymFactory.ensureFullCatalogCoverage(
-                gym: gym,
-                catalogKeys: catalog.map(\.key),
-                context: modelContext
-            )
-            try? modelContext.save()
+            .scrollDismissesKeyboard(.interactively)
+            .garageScreen()
+            .navigationTitle("Edit gym")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(GarageTheme.charcoal.opacity(0.95), for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
+            .task {
+                GymFactory.ensureFullCatalogCoverage(
+                    gym: gym,
+                    catalogKeys: catalog.map(\.key),
+                    context: modelContext
+                )
+                try? modelContext.save()
+                if let key = ScreenshotLaunch.focusEquipmentKey {
+                    try? await Task.sleep(nanoseconds: 450_000_000)
+                    withAnimation(.easeInOut(duration: 0.25)) {
+                        proxy.scrollTo(key, anchor: .top)
+                    }
+                }
+            }
         }
         .onChange(of: gym.name) { _, _ in
             gym.updatedAt = .now

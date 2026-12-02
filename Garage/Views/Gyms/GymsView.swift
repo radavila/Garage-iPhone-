@@ -21,6 +21,17 @@ struct GymsView: View {
     }
 
     var body: some View {
+        // Screenshot shortcut: present the first gym editor without relying on NavigationPath timing.
+        if ScreenshotLaunch.openFirstGym, let gym = orderedGyms.first {
+            NavigationStack {
+                GymEditView(gym: gym)
+            }
+        } else {
+            gymsList
+        }
+    }
+
+    private var gymsList: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
