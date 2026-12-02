@@ -363,6 +363,8 @@
 				A10000000000000000000021 /* CreateGymSheet.swift in Sources */,
 				A10000000000000000000022 /* GymEditView.swift in Sources */,
 				A10000000000000000000023 /* ActiveGymSwitcherSheet.swift in Sources */,
+				A10000000000000000000024 /* HealthKitService.swift in Sources */,
+				A10000000000000000000025 /* AppleHealthView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
