@@ -11,7 +11,7 @@ GarageApp
             ├─ TodayView      → AdaptationEngine + LogResultsView
             ├─ WeekView       → week plan query
             ├─ GymsView       → create / edit / default / delete
-            └─ MoreView       → methodology + iCloud Sync + Apple Health + catalog
+            └─ MoreView       → methodology + iCloud Sync + Coach import + Apple Health + catalog
 ```
 
 ## SwiftData models (high level)
@@ -37,6 +37,18 @@ CloudKit forbids `@Attribute(.unique)`. Stable string ids/keys are still used; s
 5. Slots are **never omitted** — equipped keep → substitution table → same-pattern fallback → last-resort same-pattern movement.
 
 Helpers: `GymFactory` (templates, active/default gym), `WorkoutAdaptation` (context convenience), `WeekPlanSeeder` / `TodaySessionSeeder` / `GymSeedData` / `SeedData`.
+
+## Coach import
+
+`CoachImportService` + `CoachImportPayload` parse portable JSON (`format: garage.coach.import`, version `1`):
+
+1. **Entry** — More → Coach import: paste JSON or `.fileImporter` a `.json` file.
+2. **Preview** — lists insert / skip / replace outcomes for workouts and optional gyms without mutating the store until confirm.
+3. **Conflicts** — workout: same `id` or same calendar day; gym: same `id` or same name. Default policy **skip**; optional **replace**. Never wipe-all.
+4. **Apply** — inserts `Workout` / `WorkoutSlot` (and optional `Gym` / `GymEquipment`) into SwiftData. Unknown movement keys use file `movementName`/`pattern` when provided; otherwise the slot is skipped with a warning.
+5. **Not imported** — session results, HealthKit samples, accounts / live coach push.
+
+Schema + sample: `docs/coach-import-schema.md`, `docs/examples/coach-import-sample.json`.
 
 ## iCloud Sync (CloudKit)
 
@@ -66,7 +78,7 @@ Charcoal / steel theme (`GarageTheme`). Brand-forward **Garage** wordmark on pri
 
 ## Out of scope (current tree)
 
-- Custom accounts / multiplayer / coach import
+- Custom accounts / multiplayer / live coach push
 - Location-based gym detection
 - Health background delivery / clinical records
 - Cross-user shared CloudKit databases

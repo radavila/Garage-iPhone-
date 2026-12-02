@@ -1,0 +1,71 @@
+{
+  "format": "garage.coach.import",
+  "version": 1,
+  "exportedAt": "2026-12-01T18:00:00Z",
+  "sourceLabel": "Sample coach week",
+  "workouts": [
+    {
+      "id": "sample-2026-12-02-lower-power",
+      "title": "Lower Power",
+      "scheduledDate": "2026-12-02",
+      "estimatedMinutes": 45,
+      "methodologyKey": "power",
+      "slots": [
+        {
+          "position": 1,
+          "movementKey": "back_squat",
+          "prescription": "5×3 @ RPE 8"
+        },
+        {
+          "position": 2,
+          "movementKey": "romanian_deadlift",
+          "prescription": "3×8"
+        },
+        {
+          "position": 3,
+          "movementKey": "row",
+          "prescription": "1000 m"
+        }
+      ]
+    },
+    {
+      "title": "Engine",
+      "scheduledDate": "2026-12-03",
+      "estimatedMinutes": 35,
+      "methodologyKey": "endurance",
+      "slots": [
+        {
+          "position": 1,
+          "movementKey": "row",
+          "prescription": "2000 m"
+        },
+        {
+          "position": 2,
+          "movementKey": "bike",
+          "prescription": "10 min"
+        },
+        {
+          "position": 3,
+          "movementKey": "run",
+          "prescription": "1 mile"
+        }
+      ]
+    }
+  ],
+  "gyms": [
+    {
+      "name": "Coach Travel Box",
+      "templateKey": "hotel_gym",
+      "isDefault": false
+    },
+    {
+      "name": "Minimal Floor",
+      "templateKey": "bodyweight_only",
+      "equipment": [
+        { "equipmentKey": "floor_space", "quantity": 1, "enabled": true },
+        { "equipmentKey": "pull_up_bar", "quantity": 1, "enabled": true },
+        { "equipmentKey": "bands", "quantity": 1, "enabled": true }
+      ]
+    }
+  ]
+}

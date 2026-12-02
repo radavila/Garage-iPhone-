@@ -24,6 +24,8 @@ struct MoreView: View {
 
                 CloudSyncView(sync: cloudSync)
 
+                CoachImportView()
+
                 AppleHealthView(
                     healthKit: healthKit,
                     syncEnabled: Binding(

@@ -10,16 +10,19 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **4. Gyms + adaptation** | Multi-gym templates, inventory edit, AdaptationEngine, visible Adapted marks, `gymId` on results | Shipped (4a engine + 4b UI) |
 | **5a. Apple Health** | HealthKit entitlements + usage strings; write workout after log/skip; read recent activity in More; deny/unavailable UX | Shipped |
 | **5b. iCloud Sync** | SwiftData + private CloudKit; More status/toggle/last sync/errors; gyms, settings, workouts, results; Health stays on-device | Shipped |
-| **5. Later** | Coach import, richer generative programming, multiplayer | Not started |
+| **5c. Coach import** | Portable JSON (`garage.coach.import` v1); paste/file in More; preview + skip/replace conflicts; workouts + optional gyms; no wipe-by-default | Shipped |
+| **5. Later** | Richer generative programming, multiplayer / live coach push | Not started |
 
 ## Stack invariant
 
-Native iPhone, SwiftUI + SwiftData, local-first. Optional iCloud Sync via CloudKit. Methodology-agnostic copy (no branded gym-company names).
+Native iPhone, SwiftUI + SwiftData, local-first. Optional iCloud Sync via CloudKit. Portable coach import is file/paste only. Methodology-agnostic copy (no branded gym-company names).
 
 ## Design references
 
 Phase 0 mockups: [mockups.md](./mockups.md) · [screenshots/](./screenshots/) · also embedded in the root [README](../README.md).
 
+Coach import schema: [coach-import-schema.md](./coach-import-schema.md) · [examples/coach-import-sample.json](./examples/coach-import-sample.json).
+
 ## How to merge to `main`
 
-Phases 1–4 landed via tip→`main` PR **#7** (`cursor/garage-v1-main-152d`). **HealthKit (5a)** merged as PR **#8**. **iCloud Sync (5b)** opens directly against `main`.
+Phases 1–4 landed via tip→`main` PR **#7**. **HealthKit (5a)** = PR **#8**. **iCloud Sync (5b)** = PR **#9**. **Coach import (5c)** opens directly against `main`.
