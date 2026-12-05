@@ -1,0 +1,53 @@
+# Apple Watch companion
+
+Garage ships a **watchOS 10+** companion (`GarageWatch`) paired with the iPhone app. The phone remains the SwiftData source of truth; the Watch mirrors today’s adapted session over **WatchConnectivity**.
+
+## What the Watch shows
+
+| Surface | Behavior |
+|---|---|
+| **Today** | Session title, adapted slot list (movement + prescription), pattern / Adapted marks |
+| **Active gym** | Name from phone `UserSettings.activeGymId` |
+| **Start** | Local “in progress” state + notify phone (no separate phone persistence) |
+| **Complete** | Wrist score (Digital Crown / steppers) → phone marks workout complete + `SessionResult` score |
+| **Full log on iPhone** | Asks phone to open the full Log results sheet for per-slot loads/notes |
+
+Non-goals (v1): gym inventory editing, coach import, iCloud toggle, Health connect UI, complications.
+
+## How to run (Xcode)
+
+1. Open `Garage.xcodeproj`.
+2. Select the **GarageWatch** scheme.
+3. Choose a **Watch** destination (paired Watch simulator, or a physical Watch paired to a device that has Garage installed).
+4. Set your **Development Team** on both **Garage** and **GarageWatch** targets if needed.
+5. Run (⌘R). Prefer launching **Garage** on the paired iPhone first so today’s session seeds and mirrors.
+
+Bundle IDs:
+
+- iPhone: `com.garage.Garage`
+- Watch: `com.garage.Garage.watchkitapp`
+
+The **Garage** scheme embeds `GarageWatch.app` under the iPhone app’s Watch content. Building Garage also builds the companion.
+
+> Cloud agents cannot compile or run watchOS. Use a Mac with Xcode 16+.
+
+## Architecture sketch
+
+```
+iPhone Garage                          Apple Watch
+─────────────                          ───────────
+SwiftData + AdaptationEngine
+        │
+WatchSessionBuilder ──► WatchTodayPayload
+        │
+PhoneWatchBridge ── WCSession.updateApplicationContext ──► WatchSessionStore
+        ▲                                                      │
+        └── WCSession messages (start / complete / openLog) ◄──┘
+```
+
+Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). Pattern/equipment language only — no branded methodology company names.
+
+## Offline / unpaired
+
+- If the phone is unreachable, Start/Complete queue via `transferUserInfo` when possible.
+- DEBUG builds show a small preview session when no application context has arrived yet so UI can be reviewed in Simulator alone.

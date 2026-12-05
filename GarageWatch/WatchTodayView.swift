@@ -1,0 +1,178 @@
+import SwiftUI
+
+struct WatchTodayView: View {
+    @EnvironmentObject private var store: WatchSessionStore
+    @Binding var path: NavigationPath
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 10) {
+                header
+
+                if let workout = store.payload.workout {
+                    sessionBlock(workout)
+                } else {
+                    emptyState
+                }
+
+                if let status = store.statusMessage {
+                    Text(status)
+                        .font(.caption2)
+                        .foregroundStyle(WatchTheme.secondaryText)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                if let error = store.lastError {
+                    Text(error)
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .padding(.horizontal, 4)
+            .padding(.bottom, 8)
+        }
+        .background(WatchTheme.background)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("GARAGE")
+                .font(.system(size: 13, weight: .heavy, design: .rounded))
+                .tracking(1.4)
+                .foregroundStyle(WatchTheme.steelBright)
+
+            if let gym = store.payload.activeGymName {
+                Label(gym, systemImage: "mappin.and.ellipse")
+                    .font(.caption2.weight(.medium))
+                    .foregroundStyle(WatchTheme.secondaryText)
+                    .labelStyle(.titleAndIcon)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("Garage\(store.payload.activeGymName.map { ", \($0)" } ?? "")")
+    }
+
+    @ViewBuilder
+    private func sessionBlock(_ workout: WatchWorkoutPayload) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(workout.title)
+                .font(.headline.weight(.bold))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text(workout.summaryLine)
+                .font(.caption2)
+                .foregroundStyle(WatchTheme.secondaryText)
+        }
+
+        if workout.isRestDay {
+            Label("Rest day", systemImage: "moon.zzz")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(WatchTheme.steelBright)
+        } else {
+            VStack(alignment: .leading, spacing: 8) {
+                ForEach(workout.slots) { slot in
+                    slotRow(slot)
+                }
+            }
+
+            actions(for: workout)
+        }
+    }
+
+    private func slotRow(_ slot: WatchSlotPayload) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(slot.position). \(slot.movementName)")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 4)
+                Text(slot.prescription)
+                    .font(.caption.weight(.medium).monospacedDigit())
+                    .foregroundStyle(WatchTheme.steelBright)
+            }
+            if let adapted = slot.adaptedLabel {
+                Text(adapted)
+                    .font(.caption2)
+                    .foregroundStyle(WatchTheme.steel)
+            } else {
+                Text(slot.pattern)
+                    .font(.caption2)
+                    .foregroundStyle(WatchTheme.mutedText)
+            }
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func actions(for workout: WatchWorkoutPayload) -> some View {
+        if workout.isCompleted {
+            VStack(alignment: .leading, spacing: 4) {
+                Label("Completed", systemImage: "checkmark.circle.fill")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(WatchTheme.steelBright)
+                if let score = workout.loggedScore {
+                    Text("Score \(score)")
+                        .font(.caption2)
+                        .foregroundStyle(WatchTheme.secondaryText)
+                }
+            }
+            .padding(.top, 4)
+        } else {
+            if !store.isSessionStarted {
+                Button {
+                    store.startSession()
+                } label: {
+                    Text("Start")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(WatchTheme.steelAccent)
+                .accessibilityLabel("Start session")
+            } else {
+                Label("In progress", systemImage: "figure.strengthtraining.traditional")
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(WatchTheme.steelBright)
+            }
+
+            Button {
+                path.append(WatchRoute.logScore)
+            } label: {
+                Text("Complete")
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.bordered)
+            .tint(WatchTheme.steelBright)
+            .accessibilityLabel("Complete session")
+
+            Button {
+                store.openFullLogOnPhone()
+            } label: {
+                Text("Full log on iPhone")
+                    .frame(maxWidth: .infinity)
+            }
+            .font(.caption2)
+            .buttonStyle(.plain)
+            .foregroundStyle(WatchTheme.secondaryText)
+            .accessibilityLabel("Open full log on iPhone")
+            .accessibilityHint("Hands off to the phone Log screen for per-slot details.")
+        }
+    }
+
+    private var emptyState: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("No session yet")
+                .font(.headline)
+                .foregroundStyle(.white)
+            Text("Open Garage on iPhone to sync today’s plan.")
+                .font(.caption2)
+                .foregroundStyle(WatchTheme.secondaryText)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 8)
+    }
+}

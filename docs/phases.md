@@ -12,11 +12,12 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **5b. iCloud Sync** | SwiftData + private CloudKit; More status/toggle/last sync/errors; gyms, settings, workouts, results; Health stays on-device | Shipped |
 | **5c. Coach import** | Portable JSON (`garage.coach.import` v1); paste/file in More; preview + skip/replace conflicts; workouts + optional gyms; no wipe-by-default | Shipped |
 | **5d. Generative programming** | `WeekPlanGenerator` from methodology + active gym + recent results; Generate week on Week/More with confirm; keep completed; AdaptationEngine still render-time | Shipped |
+| **5e. Apple Watch companion** | watchOS target; WatchConnectivity mirror of today + active gym; Start/Complete + simple score; handoff to phone Log | Shipped |
 | **5. Later** | Multiplayer / live coach push | Not started |
 
 ## Stack invariant
 
-Native iPhone, SwiftUI + SwiftData, local-first. Optional iCloud Sync via CloudKit. Portable coach import is file/paste only. Generative week plans stay on-device. Methodology-agnostic copy (no branded gym-company names).
+Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Watch mirrors via WatchConnectivity (no SwiftData on wrist). Optional iCloud Sync via CloudKit. Portable coach import is file/paste only. Generative week plans stay on-device. Methodology-agnostic copy (no branded gym-company names).
 
 ## Design references
 
@@ -24,6 +25,8 @@ Phase 0 mockups: [mockups.md](./mockups.md) · [screenshots/](./screenshots/) ·
 
 Coach import schema: [coach-import-schema.md](./coach-import-schema.md) · [examples/coach-import-sample.json](./examples/coach-import-sample.json).
 
+Watch companion: [watch-companion.md](./watch-companion.md).
+
 ## How to merge to `main`
 
-Phases 1–4 → PR **#7**. HealthKit **#8**. iCloud Sync **#9**. Coach import **#10**. Generative programming opens directly against `main`.
+Phases 1–4 → PR **#7**. HealthKit **#8**. iCloud Sync **#9**. Coach import **#10**. Generative programming + equipment attributes on `main`. Watch companion opens against `main`.

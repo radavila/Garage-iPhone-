@@ -58,6 +58,22 @@
 		A10000000000000000000032 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000032 /* RootView.swift */; };
 		A10000000000000000000033 /* EquipmentAttributeKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000033 /* EquipmentAttributeKind.swift */; };
 		A10000000000000000000034 /* GymInventoryProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000034 /* GymInventoryProfile.swift */; };
+
+		A10000000000000000000035 /* WatchSessionPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* WatchSessionPayload.swift */; };
+		A10000000000000000000036 /* PhoneWatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* PhoneWatchBridge.swift */; };
+		A10000000000000000000037 /* WatchSessionBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* WatchSessionBuilder.swift */; };
+		A10000000000000000000038 /* SessionCompletionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000038 /* SessionCompletionService.swift */; };
+		A10000000000000000000039 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* WatchConnectivity.framework */; };
+		B10000000000000000000001 /* GarageWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* GarageWatchApp.swift */; };
+		B10000000000000000000002 /* WatchSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* WatchSessionStore.swift */; };
+		B10000000000000000000003 /* WatchRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* WatchRootView.swift */; };
+		B10000000000000000000004 /* WatchTodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* WatchTodayView.swift */; };
+		B10000000000000000000005 /* WatchLogScoreView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* WatchLogScoreView.swift */; };
+		B10000000000000000000006 /* WatchTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* WatchTheme.swift */; };
+		B10000000000000000000007 /* WatchSessionPayload.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000035 /* WatchSessionPayload.swift */; };
+		B10000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* Assets.xcassets */; };
+		B10000000000000000000009 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* WatchConnectivity.framework */; };
+		B1000000000000000000000A /* GarageWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B30000000000000000000001 /* GarageWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -114,6 +130,20 @@
 		A20000000000000000000033 /* EquipmentAttributeKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EquipmentAttributeKind.swift; sourceTree = "<group>"; };
 		A20000000000000000000034 /* GymInventoryProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GymInventoryProfile.swift; sourceTree = "<group>"; };
 		A30000000000000000000001 /* Garage.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Garage.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000000000000000000035 /* WatchSessionPayload.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionPayload.swift; sourceTree = "<group>"; };
+		A20000000000000000000036 /* PhoneWatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWatchBridge.swift; sourceTree = "<group>"; };
+		A20000000000000000000037 /* WatchSessionBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionBuilder.swift; sourceTree = "<group>"; };
+		A20000000000000000000038 /* SessionCompletionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCompletionService.swift; sourceTree = "<group>"; };
+		A20000000000000000000039 /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = System/Library/Frameworks/WatchConnectivity.framework; sourceTree = SDKROOT; };
+		B20000000000000000000001 /* GarageWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageWatchApp.swift; sourceTree = "<group>"; };
+		B20000000000000000000002 /* WatchSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionStore.swift; sourceTree = "<group>"; };
+		B20000000000000000000003 /* WatchRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchRootView.swift; sourceTree = "<group>"; };
+		B20000000000000000000004 /* WatchTodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTodayView.swift; sourceTree = "<group>"; };
+		B20000000000000000000005 /* WatchLogScoreView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchLogScoreView.swift; sourceTree = "<group>"; };
+		B20000000000000000000006 /* WatchTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTheme.swift; sourceTree = "<group>"; };
+		B20000000000000000000007 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B20000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B30000000000000000000001 /* GarageWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GarageWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -123,6 +153,15 @@
 			files = (
 				A10000000000000000000026 /* HealthKit.framework in Frameworks */,
 				A1000000000000000000002B /* CloudKit.framework in Frameworks */,
+				A10000000000000000000039 /* WatchConnectivity.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B40000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000009 /* WatchConnectivity.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -133,6 +172,8 @@
 			isa = PBXGroup;
 			children = (
 				A50000000000000000000002 /* Garage */,
+				B50000000000000000000001 /* GarageShared */,
+				B50000000000000000000002 /* GarageWatch */,
 				A50000000000000000000003 /* Products */,
 				A5000000000000000000000F /* Frameworks */,
 			);
@@ -158,6 +199,7 @@
 			isa = PBXGroup;
 			children = (
 				A30000000000000000000001 /* Garage.app */,
+				B30000000000000000000001 /* GarageWatch.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -287,6 +329,9 @@
 				A2000000000000000000002C /* CoachImportPayload.swift */,
 				A2000000000000000000002D /* CoachImportService.swift */,
 				A2000000000000000000002F /* WeekPlanGenerator.swift */,
+				A20000000000000000000036 /* PhoneWatchBridge.swift */,
+				A20000000000000000000037 /* WatchSessionBuilder.swift */,
+				A20000000000000000000038 /* SessionCompletionService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -296,11 +341,68 @@
 			children = (
 				A20000000000000000000026 /* HealthKit.framework */,
 				A2000000000000000000002B /* CloudKit.framework */,
+				A20000000000000000000039 /* WatchConnectivity.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		B50000000000000000000001 /* GarageShared */ = {
+			isa = PBXGroup;
+			children = (
+				A20000000000000000000035 /* WatchSessionPayload.swift */,
+			);
+			path = GarageShared;
+			sourceTree = "<group>";
+		};
+		B50000000000000000000002 /* GarageWatch */ = {
+			isa = PBXGroup;
+			children = (
+				B20000000000000000000001 /* GarageWatchApp.swift */,
+				B20000000000000000000002 /* WatchSessionStore.swift */,
+				B20000000000000000000003 /* WatchRootView.swift */,
+				B20000000000000000000004 /* WatchTodayView.swift */,
+				B20000000000000000000005 /* WatchLogScoreView.swift */,
+				B20000000000000000000006 /* WatchTheme.swift */,
+				B20000000000000000000008 /* Info.plist */,
+				B20000000000000000000007 /* Assets.xcassets */,
+			);
+			path = GarageWatch;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
+
+
+/* Begin PBXContainerItemProxy section */
+		B90000000000000000000001 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A90000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = B60000000000000000000001;
+			remoteInfo = GarageWatch;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		B70000000000000000000003 /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				B1000000000000000000000A /* GarageWatch.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		B90000000000000000000002 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = B60000000000000000000001 /* GarageWatch */;
+			targetProxy = B90000000000000000000001 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin PBXNativeTarget section */
 		A60000000000000000000001 /* Garage */ = {
@@ -310,14 +412,33 @@
 				A70000000000000000000001 /* Sources */,
 				A40000000000000000000001 /* Frameworks */,
 				A70000000000000000000002 /* Resources */,
+				B70000000000000000000003 /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B90000000000000000000002 /* PBXTargetDependency */,
+			);
+			name = Garage;
+			productName = Garage;
+			productReference = A30000000000000000000001 /* Garage.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B60000000000000000000001 /* GarageWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B80000000000000000000003 /* Build configuration list for PBXNativeTarget "GarageWatch" */;
+			buildPhases = (
+				B70000000000000000000001 /* Sources */,
+				B40000000000000000000001 /* Frameworks */,
+				B70000000000000000000002 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
-			name = Garage;
-			productName = Garage;
-			productReference = A30000000000000000000001 /* Garage.app */;
+			name = GarageWatch;
+			productName = GarageWatch;
+			productReference = B30000000000000000000001 /* GarageWatch.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -331,6 +452,9 @@
 				LastUpgradeCheck = 1600;
 				TargetAttributes = {
 					A60000000000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					B60000000000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
 					};
 				};
@@ -349,6 +473,7 @@
 			projectRoot = "";
 			targets = (
 				A60000000000000000000001 /* Garage */,
+				B60000000000000000000001 /* GarageWatch */,
 			);
 		};
 /* End PBXProject section */
@@ -359,6 +484,14 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000010 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B70000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000008 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -417,6 +550,24 @@
 				A10000000000000000000032 /* RootView.swift in Sources */,
 				A10000000000000000000033 /* EquipmentAttributeKind.swift in Sources */,
 				A10000000000000000000034 /* GymInventoryProfile.swift in Sources */,
+				A10000000000000000000035 /* WatchSessionPayload.swift in Sources */,
+				A10000000000000000000036 /* PhoneWatchBridge.swift in Sources */,
+				A10000000000000000000037 /* WatchSessionBuilder.swift in Sources */,
+				A10000000000000000000038 /* SessionCompletionService.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B70000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000000000001 /* GarageWatchApp.swift in Sources */,
+				B10000000000000000000002 /* WatchSessionStore.swift in Sources */,
+				B10000000000000000000003 /* WatchRootView.swift in Sources */,
+				B10000000000000000000004 /* WatchTodayView.swift in Sources */,
+				B10000000000000000000005 /* WatchLogScoreView.swift in Sources */,
+				B10000000000000000000006 /* WatchTheme.swift in Sources */,
+				B10000000000000000000007 /* WatchSessionPayload.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -478,6 +629,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = iphoneos;
@@ -535,6 +687,7 @@
 				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
 				MTL_FAST_MATH = YES;
 				SDKROOT = iphoneos;
 				SWIFT_COMPILATION_MODE = wholemodule;
@@ -612,6 +765,68 @@
 			};
 			name = Release;
 		};
+
+		B80000000000000000000004 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GarageWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Garage;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.garage.Garage;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.garage.Garage.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Debug;
+		};
+		B80000000000000000000005 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = GarageWatch/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Garage;
+				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.garage.Garage;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.garage.Garage.watchkitapp;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "watchos watchsimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 4;
+				VALIDATE_PRODUCT = YES;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -629,6 +844,16 @@
 			buildConfigurations = (
 				A80000000000000000000006 /* Debug */,
 				A80000000000000000000007 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+
+		B80000000000000000000003 /* Build configuration list for PBXNativeTarget "GarageWatch" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B80000000000000000000004 /* Debug */,
+				B80000000000000000000005 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
