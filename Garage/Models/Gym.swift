@@ -46,4 +46,9 @@ final class Gym {
     var enabledPieceCount: Int {
         equipment.filter(\.enabled).count
     }
+
+    /// Enabled keys plus discrete weight/height sets for programming.
+    var inventoryProfile: GymInventoryProfile {
+        GymInventoryProfile.from(gym: self)
+    }
 }

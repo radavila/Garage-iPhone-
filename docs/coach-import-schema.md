@@ -61,6 +61,10 @@ Unknown `movementKey` without `movementName` → slot skipped (warned). With `mo
 | `equipmentKey` | string | yes | Catalog key (`barbell`, `dumbbells`, …) |
 | `quantity` | int | no | Default `1` |
 | `enabled` | bool | no | Default `true` |
+| `attributeUnit` | string | no | `lb` \| `kg` \| `inch` \| `cm` — unit for weight/height sets |
+| `attributeValues` | number[] | no | Discrete available weights or heights (e.g. `[10,15,20,25]`) |
+
+Catalog keys with `weightSet` / `heightSet` (dumbbells, kettlebells, box, …) use these values when generating and adapting prescriptions. If omitted on an enabled row, Garage may fill a typical starter set.
 
 If `equipment` is omitted, Garage applies `templateKey` (or `bodyweight_only` when the template is missing/unknown).
 

@@ -30,6 +30,7 @@ enum GymFactory {
         gym.equipment.removeAll()
         for key in template.equipmentKeys {
             let row = GymEquipment(equipmentKey: key, quantity: 1, enabled: true)
+            row.ensureDefaultAttributesIfNeeded()
             row.gym = gym
             gym.equipment.append(row)
             context?.insert(row)
@@ -50,6 +51,9 @@ enum GymFactory {
             row.gym = gym
             gym.equipment.append(row)
             context.insert(row)
+        }
+        for row in gym.equipment where row.enabled {
+            row.ensureDefaultAttributesIfNeeded()
         }
         gym.updatedAt = .now
     }

@@ -52,10 +52,9 @@ struct LogResultsView: View {
                     .padding(.top, 4)
                     .accessibilityLabel("Skip logging details")
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 40)
+                .garageScrollContent()
             }
+            .scrollDismissesKeyboard(.interactively)
             .garageScreen()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -230,6 +229,21 @@ struct LogResultsView: View {
     }
 
     private func suggestedEntry(for slot: WorkoutSlot) -> (load: String, notes: String) {
+        if let gym = try? GymFactory.activeGym(context: modelContext) {
+            let profile = gym.inventoryProfile
+            let tuned = PrescriptionTuning.apply(
+                base: slot.prescription,
+                requiredEquipmentKeys: movementEquipmentKeys(for: slot.movementKey),
+                profile: profile
+            )
+            if tuned != slot.prescription {
+                return (tuned, "")
+            }
+            if let summary = attributeHint(for: slot.movementKey, profile: profile) {
+                return (summary, "")
+            }
+        }
+
         switch slot.movementKey {
         case "back_squat": return ("225 lb", "RPE 8 · clean depth")
         case "romanian_deadlift": return ("185 lb", "solid")
@@ -238,6 +252,31 @@ struct LogResultsView: View {
         default:
             return (slot.prescription, "")
         }
+    }
+
+    private func movementEquipmentKeys(for movementKey: String) -> [String] {
+        switch movementKey {
+        case "goblet_squat", "dumbbell_thruster", "dumbbell_press", "dumbbell_row":
+            return ["dumbbells"]
+        case "kettlebell_swing":
+            return ["kettlebells"]
+        case "wall_ball":
+            return ["wall_ball"]
+        case "box_jump", "box_squat":
+            return ["box"]
+        default:
+            return []
+        }
+    }
+
+    private func attributeHint(for movementKey: String, profile: GymInventoryProfile) -> String? {
+        let keys = movementEquipmentKeys(for: movementKey)
+        guard let key = keys.first(where: { profile.hasDetailedAttributes(for: $0) }),
+              let preferred = profile.preferredValue(for: key) else {
+            return nil
+        }
+        let unit = profile.unit(for: key)
+        return "\(EquipmentAttributeDefaults.formatValue(preferred)) \(unit.shortLabel)"
     }
 }
 

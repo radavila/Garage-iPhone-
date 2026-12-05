@@ -21,6 +21,17 @@ struct GymsView: View {
     }
 
     var body: some View {
+        // Screenshot shortcut: present the first gym editor without relying on NavigationPath timing.
+        if ScreenshotLaunch.openFirstGym, let gym = orderedGyms.first {
+            NavigationStack {
+                GymEditView(gym: gym)
+            }
+        } else {
+            gymsList
+        }
+    }
+
+    private var gymsList: some View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
@@ -65,9 +76,7 @@ struct GymsView: View {
                     .buttonStyle(.plain)
                     .padding(.top, 4)
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 12)
-                .padding(.bottom, 32)
+                .garageScrollContent()
             }
             .garageScreen()
             .navigationDestination(for: String.self) { gymId in
@@ -76,6 +85,7 @@ struct GymsView: View {
                 } else {
                     Text("Gym not found")
                         .foregroundStyle(GarageTheme.secondaryText)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
                         .garageScreen()
                 }
             }
