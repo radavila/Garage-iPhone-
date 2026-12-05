@@ -1,0 +1,155 @@
+import Foundation
+
+/// Codable mirror of today’s adapted session for WatchConnectivity.
+/// Phone is source of truth; Watch renders this snapshot (no SwiftData on watch).
+struct WatchTodayPayload: Codable, Equatable, Sendable {
+    static let applicationContextKey = "garage.today"
+    static let payloadVersion = 1
+
+    var version: Int
+    var updatedAt: Date
+    var activeGymName: String?
+    var activeGymId: String?
+    var workout: WatchWorkoutPayload?
+
+    static var empty: WatchTodayPayload {
+        WatchTodayPayload(
+            version: payloadVersion,
+            updatedAt: .now,
+            activeGymName: nil,
+            activeGymId: nil,
+            workout: nil
+        )
+    }
+}
+
+struct WatchWorkoutPayload: Codable, Equatable, Sendable, Identifiable {
+    var id: String
+    var title: String
+    var estimatedMinutes: Int
+    var isCompleted: Bool
+    var isRestDay: Bool
+    var loggedScore: Int?
+    var slots: [WatchSlotPayload]
+
+    var summaryLine: String {
+        if isRestDay { return "Rest day" }
+        return "\(slots.count) slots · ~\(estimatedMinutes) min"
+    }
+}
+
+struct WatchSlotPayload: Codable, Equatable, Sendable, Identifiable {
+    var id: String
+    var position: Int
+    var movementName: String
+    var prescription: String
+    var pattern: String
+    var adaptedLabel: String?
+}
+
+/// Commands Watch → Phone over WatchConnectivity messages / userInfo.
+enum WatchPhoneCommand: String, Codable, Sendable {
+    /// Watch began the session (UI state); phone acknowledges.
+    case startSession
+    /// Simple wrist log: mark complete + session score (no per-slot details).
+    case completeSimple
+    /// Ask phone to open full Log results UI.
+    case openFullLog
+}
+
+struct WatchPhoneMessage: Codable, Sendable {
+    var command: WatchPhoneCommand
+    var workoutId: String
+    var score: Int?
+    var skipDetails: Bool?
+
+    static func start(workoutId: String) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .startSession, workoutId: workoutId, score: nil, skipDetails: nil)
+    }
+
+    static func completeSimple(workoutId: String, score: Int) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .completeSimple, workoutId: workoutId, score: score, skipDetails: true)
+    }
+
+    static func openFullLog(workoutId: String) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .openFullLog, workoutId: workoutId, score: nil, skipDetails: nil)
+    }
+
+    func asDictionary() throws -> [String: Any] {
+        let data = try JSONEncoder.watch.encode(self)
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw WatchPayloadError.encodingFailed
+        }
+        // WCSession requires property-list types; drop JSON nulls.
+        return object.compactMapValues { value in
+            value is NSNull ? nil : value
+        }
+    }
+
+    static func decode(from dictionary: [String: Any]) throws -> WatchPhoneMessage {
+        let data = try JSONSerialization.data(withJSONObject: dictionary)
+        return try JSONDecoder.watch.decode(WatchPhoneMessage.self, from: data)
+    }
+}
+
+enum WatchPayloadError: Error {
+    case encodingFailed
+    case missingPayload
+}
+
+extension JSONEncoder {
+    static let watch: JSONEncoder = {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        return encoder
+    }()
+}
+
+extension JSONDecoder {
+    static let watch: JSONDecoder = {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
+    }()
+}
+
+extension WatchTodayPayload {
+    func asApplicationContext() throws -> [String: Any] {
+        let data = try JSONEncoder.watch.encode(self)
+        guard let object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            throw WatchPayloadError.encodingFailed
+        }
+        return [Self.applicationContextKey: object.removingNSNulls()]
+    }
+
+    static func decode(fromApplicationContext context: [String: Any]) throws -> WatchTodayPayload {
+        guard let object = context[applicationContextKey] else {
+            throw WatchPayloadError.missingPayload
+        }
+        let data = try JSONSerialization.data(withJSONObject: object)
+        return try JSONDecoder.watch.decode(WatchTodayPayload.self, from: data)
+    }
+}
+
+private extension Dictionary where Key == String, Value == Any {
+    func removingNSNulls() -> [String: Any] {
+        var result: [String: Any] = [:]
+        for (key, value) in self {
+            if value is NSNull { continue }
+            if let nested = value as? [String: Any] {
+                result[key] = nested.removingNSNulls()
+            } else if let array = value as? [Any] {
+                result[key] = array.compactMap { item -> Any? in
+                    if item is NSNull { return nil }
+                    if let nested = item as? [String: Any] {
+                        return nested.removingNSNulls()
+                    }
+                    return item
+                }
+            } else {
+                result[key] = value
+            }
+        }
+        return result
+    }
+}

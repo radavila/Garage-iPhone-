@@ -160,72 +160,26 @@ struct LogResultsView: View {
     private func save(skipDetails: Bool) {
         let score = Int(scoreText.filter(\.isNumber)) ?? (skipDetails ? 0 : 87)
 
-        workout.isCompleted = true
-        workout.completedAt = .now
-
-        let activeGymId = (try? GymFactory.activeGym(context: modelContext))?.id
-        let result = SessionResult(
-            workoutId: workout.id,
-            score: skipDetails ? max(score, 0) : score,
-            gymId: activeGymId
+        SessionCompletionService.complete(
+            workout: workout,
+            score: score,
+            skipDetails: skipDetails,
+            slotDrafts: skipDetails ? [] : slotDrafts.map {
+                SessionCompletionService.SlotDraft(
+                    position: $0.position,
+                    movementKey: $0.movementKey,
+                    movementName: $0.movementName,
+                    pattern: $0.pattern,
+                    loadText: $0.loadText,
+                    notes: $0.notes
+                )
+            },
+            context: modelContext
         )
 
-        if !skipDetails {
-            for draft in slotDrafts {
-                let slotResult = SlotResult(
-                    position: draft.position,
-                    movementKey: draft.movementKey,
-                    movementName: draft.movementName,
-                    pattern: draft.pattern,
-                    loadText: draft.loadText.trimmingCharacters(in: .whitespacesAndNewlines),
-                    notes: draft.notes.trimmingCharacters(in: .whitespacesAndNewlines)
-                )
-                slotResult.sessionResult = result
-                result.slotResults.append(slotResult)
-                modelContext.insert(slotResult)
-            }
-        }
-
-        modelContext.insert(result)
-        try? modelContext.save()
-
-        syncToAppleHealthIfNeeded(result: result)
+        PhoneWatchBridge.shared.publishTodayIfPossible()
         onFinished?()
         dismiss()
-    }
-
-    /// Best-effort HealthKit write — never blocks local logging if denied/unavailable.
-    private func syncToAppleHealthIfNeeded(result: SessionResult) {
-        let settings = (try? modelContext.fetch(FetchDescriptor<UserSettings>()))?.first
-        guard settings?.appleHealthSyncEnabled == true else { return }
-
-        let title = workout.title
-        let methodology = workout.methodology
-        let minutes = workout.estimatedMinutes
-        let completedAt = workout.completedAt ?? .now
-        let resultId = result.id
-        let existingUUID = result.healthKitWorkoutUUID
-
-        Task { @MainActor in
-            let uuid = await HealthKitService.shared.saveCompletedSession(
-                workoutTitle: title,
-                methodology: methodology,
-                estimatedMinutes: minutes,
-                completedAt: completedAt,
-                sessionResultId: resultId,
-                existingHealthKitUUID: existingUUID
-            )
-            guard let uuid else { return }
-
-            var descriptor = FetchDescriptor<SessionResult>(
-                predicate: #Predicate { $0.id == resultId }
-            )
-            descriptor.fetchLimit = 1
-            if let stored = try? modelContext.fetch(descriptor).first {
-                stored.healthKitWorkoutUUID = uuid
-                try? modelContext.save()
-            }
-        }
     }
 
     private func suggestedEntry(for slot: WorkoutSlot) -> (load: String, notes: String) {

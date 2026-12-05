@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var loggingWorkout: Workout?
     @State private var showGymSwitcher = false
     @State private var adaptedSlots: [AdaptedSlot] = []
+    @ObservedObject private var watchBridge = PhoneWatchBridge.shared
 
     private var methodology: TrainingMethodology {
         settings.first?.methodology ?? .default
@@ -84,13 +85,26 @@ struct TodayView: View {
         }
         .sheet(isPresented: $showLogSheet) {
             if let loggingWorkout {
-                LogResultsView(workout: loggingWorkout)
+                LogResultsView(workout: loggingWorkout) {
+                    PhoneWatchBridge.shared.publishTodayIfPossible()
+                }
             }
         }
         .sheet(isPresented: $showGymSwitcher) {
             ActiveGymSwitcherSheet {
                 refreshAdaptation()
             }
+        }
+        .onChange(of: watchBridge.pendingOpenLogWorkoutId) { _, workoutId in
+            guard let workoutId,
+                  let workout = workouts.first(where: { $0.id == workoutId }),
+                  !workout.isCompleted else {
+                watchBridge.pendingOpenLogWorkoutId = nil
+                return
+            }
+            loggingWorkout = workout
+            showLogSheet = true
+            watchBridge.pendingOpenLogWorkoutId = nil
         }
     }
 
@@ -284,10 +298,12 @@ struct TodayView: View {
     private func refreshAdaptation() {
         guard let workout = todayWorkout, !workout.isRestDay else {
             adaptedSlots = []
+            PhoneWatchBridge.shared.publishTodayIfPossible()
             return
         }
         guard let gym = activeGym else {
             adaptedSlots = workout.orderedSlots.map(passthroughSlot)
+            PhoneWatchBridge.shared.publishTodayIfPossible()
             return
         }
         adaptedSlots = AdaptationEngine.render(
@@ -296,6 +312,7 @@ struct TodayView: View {
             movements: Array(movements),
             substitutions: Array(substitutions)
         )
+        PhoneWatchBridge.shared.publishTodayIfPossible()
     }
 
     private func passthroughSlot(_ slot: WorkoutSlot) -> AdaptedSlot {

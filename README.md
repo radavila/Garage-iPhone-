@@ -2,28 +2,35 @@
 
 On-device iPhone app for personal strength and conditioning: plan the week, train today, log results, and adapt workouts to whatever gym you are in.
 
-**Stack:** SwiftUI + SwiftData, local-first with optional **iCloud / CloudKit** sync  
+**Stack:** SwiftUI + SwiftData (iPhone), **watchOS** companion via WatchConnectivity, local-first with optional **iCloud / CloudKit** sync  
+
 **Brand:** Garage — stimulus language is movement patterns and equipment only. **No CrossFit or other branded methodology company names** in UI, copy, or seed data.
 
 ## Requirements
 
-- macOS with **Xcode 16+** (iOS 17 deployment target)
-- iPhone Simulator or a physical iPhone
+- macOS with **Xcode 16+** (iOS 17 + **watchOS 10** deployment targets)
+- iPhone Simulator or a physical iPhone; optional **Watch** simulator / paired Apple Watch for the companion
 - **Apple Health / HealthKit:** physical device preferred. Enable the **HealthKit** capability (entitlements ship in-repo). On first connect, grant read/write in the system sheet. Some simulators report Health as unavailable — the More tab shows a clear unavailable state.
 - **iCloud Sync (CloudKit):** sign in to iCloud on the device/simulator. Enable the **iCloud → CloudKit** capability (entitlements ship in-repo; container `iCloud.com.garage.Garage`). Sync is **off by default**; turn it on in **More**. Changing the toggle requires quitting and reopening Garage so the SwiftData store can open with or without CloudKit.
 
-> **Cloud agents cannot compile or run this iOS app.** Build and preview locally in Xcode / Simulator only.
+> **Cloud agents cannot compile or run this iOS / watchOS app.** Build and preview locally in Xcode / Simulator only.
 
 ## Open & run
 
 1. Clone the repo and open `Garage.xcodeproj` in Xcode.
 2. Select the **Garage** scheme and an iPhone simulator (or device).
-3. Set your Apple **Development Team** (Signing & Capabilities) before running on a device. Confirm **HealthKit** and **iCloud (CloudKit)** are listed under Signing & Capabilities.
+3. Set your Apple **Development Team** (Signing & Capabilities) on **Garage** and **GarageWatch** before running on device. Confirm **HealthKit** and **iCloud (CloudKit)** are listed under the iPhone target.
 4. Press **Run** (⌘R).
 
-Bundle ID default: `com.garage.Garage`. CloudKit container: `iCloud.com.garage.Garage`.
+### Apple Watch companion
 
-On first launch the app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Garage wordmark + short progress) shows briefly at startup, then fades into the Today tabs.
+1. Prefer launching **Garage** on the paired iPhone first (seeds today + starts WatchConnectivity).
+2. Select the **GarageWatch** scheme and a **Watch** destination (simulator or device).
+3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist.
+
+Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
+
+On first launch the iPhone app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Garage wordmark + short progress) shows briefly at startup, then fades into the Today tabs.
 
 ## Tabs
 
@@ -127,16 +134,18 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 ## Project layout
 
 ```
-Garage/
-  GarageApp.swift       # @main + SwiftData container
+Garage/                 # iPhone app
+  GarageApp.swift       # @main + SwiftData container + Watch bridge activate
   ContentView.swift     # Tab shell: Today | Week | Gyms | More
   Garage.entitlements   # HealthKit + iCloud CloudKit
   Theme/                # Charcoal / steel visual language
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
-  Services/             # AdaptationEngine, WeekPlanGenerator, HealthKit, CloudSync, CoachImport, …
-  Views/                # Today, Week, Gyms, More (+ Generate week, Sync, Coach import, Health), Log
-docs/                   # Phases, coach import schema, mockups
+  Services/             # AdaptationEngine, Watch bridge/builder, HealthKit, CloudSync, …
+  Views/                # Today, Week, Gyms, More, Log
+GarageShared/           # Codable WatchConnectivity payload (both targets)
+GarageWatch/            # watchOS companion (Today + simple log)
+docs/                   # Phases, Watch setup, coach import schema, mockups
 docs/examples/          # Sample coach import JSON
 docs/screenshots/       # Phase 0 mockup PNGs
 ARCHITECTURE.md         # Stack & data flow
@@ -154,7 +163,8 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 5a. Apple Health / HealthKit (read + write) | Shipped |
 | 5b. iCloud Sync (SwiftData + CloudKit) | Shipped |
 | 5c. Coach import (JSON paste/file → SwiftData) | Shipped |
-| 5d. Generative programming (methodology + gym + results → week) | Shipped (this PR) |
+| 5d. Generative programming (methodology + gym + results → week) | Shipped |
+| 5e. Apple Watch companion (WatchConnectivity today + simple log) | Shipped (this PR) |
 | 5. Later | Multiplayer / live coach push |
 
 ## Phase 0 mockups
@@ -172,14 +182,15 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 ## Docs
 
-- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation, generative week, HealthKit, iCloud Sync, coach import
+- [ARCHITECTURE.md](./ARCHITECTURE.md) — stack, models, adaptation, generative week, HealthKit, iCloud Sync, coach import, Watch
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
+- [docs/watch-companion.md](./docs/watch-companion.md) — Watch scheme, destinations, WatchConnectivity
 - [docs/coach-import-schema.md](./docs/coach-import-schema.md) — portable coach JSON schema
 - [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
 
 ## Notes
 
-- Local-first: SwiftData on device is always authoritative for training. Optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut).
+- Local-first: SwiftData on the iPhone is always authoritative for training. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut).
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** Through 5c Coach import already landed. This PR adds **5d Generative programming**.
+- **On `main`:** Through gym equipment attributes (#13). This PR adds the **Apple Watch companion**.
