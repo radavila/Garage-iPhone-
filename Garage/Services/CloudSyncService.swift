@@ -37,20 +37,45 @@ final class CloudSyncService: ObservableObject {
     /// Preference mirror — source of truth is `CloudSyncPreferences`.
     @Published private(set) var isEnabled: Bool = CloudSyncPreferences.isEnabled
 
-    private let container: CKContainer
+    /// Nil when the binary lacks the iCloud/CloudKit entitlement (e.g. free Personal Team builds).
+    /// Constructing `CKContainer` without that entitlement traps on device (`SIGTRAP`).
+    private let container: CKContainer?
     private let pathMonitor = NWPathMonitor()
     private let monitorQueue = DispatchQueue(label: "com.garage.CloudSync.path")
     private var observers: [NSObjectProtocol] = []
     private var syncingResetTask: Task<Void, Never>?
 
     private init() {
-        container = CKContainer(identifier: CloudSyncPreferences.containerIdentifier)
+        container = Self.makeContainerIfEntitled()
         lastSyncAt = CloudSyncPreferences.lastSyncAt
         lastErrorMessage = CloudSyncPreferences.lastErrorMessage
         refreshFromPreferences()
         startPathMonitor()
         startNotificationObservers()
         Task { await refreshAccountStatus() }
+    }
+
+    private static func makeContainerIfEntitled() -> CKContainer? {
+        guard hasCloudKitEntitlement else { return nil }
+        return CKContainer(identifier: CloudSyncPreferences.containerIdentifier)
+    }
+
+    /// Best-effort probe: the embedded provisioning profile contains entitlement strings in plaintext.
+    private static var hasCloudKitEntitlement: Bool {
+        guard
+            let url = Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"),
+            let data = try? Data(contentsOf: url),
+            let ascii = String(data: data, encoding: .isoLatin1)
+        else {
+            // Simulator / ad-hoc builds may lack a profile — allow CloudKit there.
+            #if targetEnvironment(simulator)
+            return true
+            #else
+            return false
+            #endif
+        }
+        return ascii.contains("com.apple.developer.icloud-services")
+            && ascii.contains("CloudKit")
     }
 
     // MARK: - Public API
@@ -84,6 +109,17 @@ final class CloudSyncService: ObservableObject {
 
     func refreshAccountStatus() async {
         accountState = .checking
+        guard let container else {
+            // No CloudKit entitlement in this build — local-only is fine.
+            accountState = .restricted
+            let message = "iCloud sync is unavailable in this build (CloudKit entitlement not present)."
+            if CloudSyncPreferences.isEnabled {
+                CloudSyncPreferences.lastErrorMessage = message
+                lastErrorMessage = message
+            }
+            recomputePhase()
+            return
+        }
         do {
             let status = try await container.accountStatus()
             accountState = Self.mapAccountStatus(status)

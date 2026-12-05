@@ -7,11 +7,13 @@ Garage is a single-target SwiftUI iOS app. Persistence is **SwiftData** on devic
 ```
 GarageApp
   └─ ModelContainer (seed on launch; CloudKit when sync enabled)
-       └─ ContentView (TabView)
-            ├─ TodayView      → AdaptationEngine + LogResultsView
-            ├─ WeekView       → week plan query + Generate week
-            ├─ GymsView       → create / edit / default / delete
-            └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
+       └─ RootView
+            ├─ GarageLoadingView (brief brand-forward startup)
+            └─ ContentView (TabView)
+                 ├─ TodayView      → AdaptationEngine + LogResultsView
+                 ├─ WeekView       → week plan query + Generate week
+                 ├─ GymsView       → create / edit / default / delete
+                 └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 ```
 
 ## SwiftData models (high level)
@@ -66,7 +68,7 @@ Schema + sample: `docs/coach-import-schema.md`, `docs/examples/coach-import-samp
 
 `CloudSyncPreferences` (UserDefaults) + `CloudSyncService` + `ModelConfiguration.cloudKitDatabase`:
 
-1. **Default off** — local-only `ModelConfiguration` so simulators and first launches stay simple.
+1. **Default off** — local-only `ModelConfiguration` so simulators and first launches stay simple. `CloudSyncService` only constructs `CKContainer` when the CloudKit entitlement is present (avoids device `SIGTRAP` on free Personal Team builds).
 2. **Enable in More** — sets the preference and shows a **restart required** banner. On next launch, `GarageModelContainer.make` opens with `.private(iCloud.com.garage.Garage)`.
 3. **Synced entities** — gyms/inventory, settings, workouts/slots, session/slot results (and seed catalog rows that share the store).
 4. **Not synced** — HealthKit samples. `HealthKitService` talks only to the on-device Health store. Optional `healthKitWorkoutUUID` on a result is just a string marker.
