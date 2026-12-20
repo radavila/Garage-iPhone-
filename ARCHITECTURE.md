@@ -1,19 +1,24 @@
 # Architecture
 
-Garage is a single-target SwiftUI iOS app. Persistence is **SwiftData** on device (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend.
+Garage is a SwiftUI **iPhone** app with a paired **watchOS** companion. Persistence is **SwiftData** on the phone (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend. The Watch does **not** open SwiftData; it mirrors a Codable today-session snapshot over **WatchConnectivity**.
 
 ## Runtime shape
 
 ```
-GarageApp
+GarageApp (iPhone)
   └─ ModelContainer (seed on launch; CloudKit when sync enabled)
+       ├─ PhoneWatchBridge (WCSession) ←→ GarageWatch
        └─ RootView
             ├─ GarageLoadingView (brief brand-forward startup)
             └─ ContentView (TabView)
-                 ├─ TodayView      → AdaptationEngine + LogResultsView
+                 ├─ TodayView      → AdaptationEngine + LogResultsView + Watch publish
                  ├─ WeekView       → week plan query + Generate week
                  ├─ GymsView       → create / edit / default / delete
                  └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
+
+GarageWatchApp (watchOS)
+  └─ WatchSessionStore (WCSession applicationContext + messages)
+       └─ WatchTodayView → Start / Complete (simple score) / Full log on iPhone
 ```
 
 ## SwiftData models (high level)
@@ -86,9 +91,18 @@ Entitlements: `Garage/Garage.entitlements` (`CloudKit` + container id). Capabili
 3. **Write** — after Log **Save** / **Skip**, if `appleHealthSyncEnabled` and write auth granted, save an `HKWorkout` (duration = estimated minutes; activity type from methodology). Persist `healthKitWorkoutUUID` on `SessionResult`. Failures never roll back the local result.
 4. **Read** — More shows today’s exercise minutes / active energy (when Health returns them) and a short recent-workouts list. Apple does not expose read-grant status; empty lists are treated as no visible data.
 
+## Apple Watch companion
+
+Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. Watch is glanceable:
+
+1. **Publish** — `WatchSessionBuilder` builds `WatchTodayPayload` (active gym name + adapted slots) after Today refreshes; `PhoneWatchBridge` calls `WCSession.updateApplicationContext`.
+2. **Shared types** — `GarageShared/WatchSessionPayload.swift` is compiled into both targets.
+3. **Commands** — Watch sends `startSession`, `completeSimple` (score only), or `openFullLog`. Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView`.
+4. **Non-goals** — Watch inventory editing, coach import, iCloud/Health settings, complications (see [docs/watch-companion.md](./docs/watch-companion.md)).
+
 ## Visual language
 
-Charcoal / steel theme (`GarageTheme`). Brand-forward **Garage** wordmark on primary screens. No branded methodology company names in UI or seeds.
+Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-forward **Garage** wordmark on primary phone screens; compact **GARAGE** mark on Watch. No branded methodology company names in UI or seeds.
 
 ## Out of scope (current tree)
 
@@ -97,3 +111,4 @@ Charcoal / steel theme (`GarageTheme`). Brand-forward **Garage** wordmark on pri
 - Location-based gym detection
 - Health background delivery / clinical records
 - Cross-user shared CloudKit databases
+- Watch complications / full per-slot logging on wrist

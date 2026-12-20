@@ -14,6 +14,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "B60000000000000000000001"
+               BuildableName = "GarageWatch.app"
+               BlueprintName = "GarageWatch"
+               ReferencedContainer = "container:Garage.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "A60000000000000000000001"
                BuildableName = "Garage.app"
                BlueprintName = "Garage"

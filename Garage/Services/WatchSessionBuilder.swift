@@ -1,0 +1,87 @@
+import Foundation
+import SwiftData
+
+/// Builds the WatchConnectivity today snapshot from SwiftData + AdaptationEngine.
+enum WatchSessionBuilder {
+    @MainActor
+    static func makeTodayPayload(context: ModelContext) -> WatchTodayPayload {
+        let settings = (try? context.fetch(FetchDescriptor<UserSettings>()))?.first
+        let gyms = (try? context.fetch(FetchDescriptor<Gym>())) ?? []
+        let movements = (try? context.fetch(FetchDescriptor<Movement>())) ?? []
+        let substitutions = (try? context.fetch(FetchDescriptor<MovementSubstitution>())) ?? []
+
+        let activeGym: Gym? = {
+            if let activeId = settings?.activeGymId,
+               let match = gyms.first(where: { $0.id == activeId }) {
+                return match
+            }
+            return gyms.first(where: \.isDefault) ?? gyms.first
+        }()
+
+        let start = Calendar.current.startOfDay(for: .now)
+        var workoutDescriptor = FetchDescriptor<Workout>(
+            sortBy: [SortDescriptor(\.scheduledDate, order: .reverse)]
+        )
+        let workouts = (try? context.fetch(workoutDescriptor)) ?? []
+        let today = workouts.first { Calendar.current.isDate($0.scheduledDate, inSameDayAs: start) }
+
+        var resultDescriptor = FetchDescriptor<SessionResult>()
+        let results = (try? context.fetch(resultDescriptor)) ?? []
+        let todayResult = today.flatMap { workout in
+            results.first { $0.workoutId == workout.id }
+        }
+
+        let workoutPayload: WatchWorkoutPayload? = today.map { workout in
+            let slots: [WatchSlotPayload]
+            if workout.isRestDay {
+                slots = []
+            } else if let gym = activeGym {
+                let adapted = AdaptationEngine.render(
+                    slots: workout.orderedSlots,
+                    gym: gym,
+                    movements: movements,
+                    substitutions: substitutions
+                )
+                slots = adapted.map { slot in
+                    WatchSlotPayload(
+                        id: slot.id,
+                        position: slot.position,
+                        movementName: slot.renderedMovementName,
+                        prescription: slot.prescription,
+                        pattern: slot.pattern,
+                        adaptedLabel: slot.adaptedLabel
+                    )
+                }
+            } else {
+                slots = workout.orderedSlots.map { slot in
+                    WatchSlotPayload(
+                        id: "\(slot.position)-\(slot.movementKey)",
+                        position: slot.position,
+                        movementName: slot.movementName,
+                        prescription: slot.prescription,
+                        pattern: slot.pattern,
+                        adaptedLabel: nil
+                    )
+                }
+            }
+
+            return WatchWorkoutPayload(
+                id: workout.id,
+                title: workout.title,
+                estimatedMinutes: workout.estimatedMinutes,
+                isCompleted: workout.isCompleted,
+                isRestDay: workout.isRestDay,
+                loggedScore: todayResult?.score,
+                slots: slots
+            )
+        }
+
+        return WatchTodayPayload(
+            version: WatchTodayPayload.payloadVersion,
+            updatedAt: .now,
+            activeGymName: activeGym?.name,
+            activeGymId: activeGym?.id,
+            workout: workoutPayload
+        )
+    }
+}
