@@ -35,12 +35,12 @@ struct GymsView: View {
         NavigationStack(path: $path) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 24) {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        GarageWordmark(size: 36)
+                    VStack(alignment: .leading, spacing: 18) {
+                        GarageWordmark()
+                            .frame(maxWidth: .infinity)
                         Text("Gyms")
                             .font(.title2.weight(.semibold))
                             .foregroundStyle(.white)
-                        Spacer()
                     }
 
                     if orderedGyms.isEmpty {

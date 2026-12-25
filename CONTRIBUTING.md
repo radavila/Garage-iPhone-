@@ -7,6 +7,7 @@
 ## Conventions
 
 - **Stack:** iPhone is SwiftUI + SwiftData, local-first. Android is Kotlin + Compose + Room under `android/`. Optional iCloud Sync uses SwiftData + private CloudKit (no custom backend unless the product plan adds one). Android has no CloudKit equivalent in v1.
+- **Brand:** user-facing name is **Sweat Buddy**. Keep internal identifiers (`Garage` targets, bundle IDs, CloudKit container) unless a visible string needs the product name.
 - **Language:** movement patterns + equipment only. Never add CrossFit or other branded methodology company names to UI, copy, seeds, or docs.
 - **Methodology:** Settings / More only — not on Today or Week.
 - **Adaptation:** never silently drop a slot; mark substitutions with **Adapted · was …**; stamp `gymId` on logged results.

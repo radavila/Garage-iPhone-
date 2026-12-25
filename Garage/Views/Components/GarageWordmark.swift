@@ -4,11 +4,14 @@ struct GarageWordmark: View {
     var size: CGFloat = 44
 
     var body: some View {
-        Text("Garage")
+        Text("Sweat Buddy")
             .font(.system(size: size, weight: .black, design: .rounded))
             .foregroundStyle(.white)
-            .tracking(-1.5)
+            .tracking(-1.0)
+            .minimumScaleFactor(0.55)
+            .lineLimit(1)
             .shadow(color: .black.opacity(0.45), radius: 2, y: 1)
+            .accessibilityLabel("Sweat Buddy")
             .accessibilityAddTraits(.isHeader)
     }
 }

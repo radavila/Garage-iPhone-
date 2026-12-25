@@ -258,7 +258,7 @@ final class CloudSyncService: ObservableObject {
         case .checking, .available:
             return nil
         case .noAccount:
-            return "Sign in to iCloud in Settings to sync Garage across your devices."
+            return "Sign in to iCloud in Settings to sync Sweat Buddy across your devices."
         case .restricted:
             return "iCloud is restricted on this device. Local training still works."
         case .couldNotDetermine:

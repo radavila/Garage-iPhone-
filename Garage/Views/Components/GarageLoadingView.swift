@@ -13,10 +13,10 @@ struct GarageLoadingView: View {
             VStack(spacing: 28) {
                 Spacer()
 
-                GarageWordmark(size: 56)
+                GarageWordmark(size: 44)
                     .opacity(wordmarkVisible ? 1 : 0)
                     .scaleEffect(wordmarkVisible ? 1 : 0.92)
-                    .accessibilityLabel("Garage")
+                    .accessibilityLabel("Sweat Buddy")
 
                 Text("Loading your training")
                     .font(.subheadline)

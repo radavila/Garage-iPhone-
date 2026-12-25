@@ -1,6 +1,6 @@
 # Screenshots
 
-Phase 0 mockup PNGs embedded from the README and [`../mockups.md`](../mockups.md).
+Phase 0 mockup PNGs embedded from the README and [`../mockups.md`](../mockups.md). These images predate the Sweat Buddy rename and still show the former Garage wordmark. Live app screens use **Sweat Buddy**.
 
 | File | Screen |
 |---|---|
