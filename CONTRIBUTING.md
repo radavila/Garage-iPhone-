@@ -6,7 +6,7 @@
 
 ## Conventions
 
-- **Stack:** SwiftUI + SwiftData, local-first. Optional iCloud Sync uses SwiftData + private CloudKit (no custom backend unless the product plan adds one).
+- **Stack:** iPhone is SwiftUI + SwiftData, local-first. Android is Kotlin + Compose + Room under `android/`. Optional iCloud Sync uses SwiftData + private CloudKit (no custom backend unless the product plan adds one). Android has no CloudKit equivalent in v1.
 - **Brand:** user-facing name is **Sweat Buddy**. Keep internal identifiers (`Garage` targets, bundle IDs, CloudKit container) unless a visible string needs the product name.
 - **Language:** movement patterns + equipment only. Never add CrossFit or other branded methodology company names to UI, copy, seeds, or docs.
 - **Methodology:** Settings / More only — not on Today or Week.
@@ -22,5 +22,7 @@
 2. Confirm **HealthKit** and **iCloud (CloudKit)** under Signing & Capabilities; set a Development Team.
 3. Run the **Garage** scheme on a simulator or device.
 4. Cloud agents cannot compile iOS — verify on a Mac.
+5. Android: from `android/`, run `./gradlew :app:assembleDebug :app:testDebugUnitTest`. See [docs/android-setup.md](./docs/android-setup.md).
+6. A training-rule, catalog, or coach-import change should keep iPhone and Android behavior aligned, or the docs should name the platform gap.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md), and [docs/mockups.md](./docs/mockups.md) (Phase 0 screenshots under `docs/screenshots/`) for structure and design references.

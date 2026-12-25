@@ -1,6 +1,6 @@
 # Coach import schema (v1)
 
-Portable JSON for bringing a coach’s planned sessions (and optional gym profiles) into Sweat Buddy. Import is **local-first**: paste or open a file in **More → Coach import**, preview conflicts, then confirm. The store is **never wiped** by default. The on-disk format key remains `garage.coach.import`.
+Portable JSON for bringing a coach’s planned sessions (and optional gym profiles) into the iPhone Sweat Buddy app or the Android Sweat Buddy app. Import is **local-first**: paste or open a file in **More → Coach import**, preview conflicts, then confirm. The store is **never wiped** by default. The on-disk format key remains `garage.coach.import` on both phones. Logged results and Health samples are not imported.
 
 ## Document
 

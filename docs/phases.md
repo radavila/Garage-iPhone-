@@ -13,11 +13,12 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **5c. Coach import** | Portable JSON (`garage.coach.import` v1); paste/file in More; preview + skip/replace conflicts; workouts + optional gyms; no wipe-by-default | Shipped |
 | **5d. Generative programming** | `WeekPlanGenerator` from methodology + active gym + recent results; Generate week on Week/More with confirm; keep completed; AdaptationEngine still render-time | Shipped |
 | **5e. Apple Watch companion** | watchOS target; WatchConnectivity mirror of today + active gym; Start/Complete + simple score; handoff to phone Log | Shipped |
-| **5. Later** | Multiplayer / live coach push | Not started |
+| **6. Android phone** | Sweat Buddy Compose app; Room store; Today / Week / Log / Gyms / Settings; coach import; Health Connect workout write | Shipped |
+| **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant
 
-Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Watch mirrors via WatchConnectivity (no SwiftData on wrist). Optional iCloud Sync via CloudKit. Portable coach import is file/paste only. Generative week plans stay on-device. User-facing brand is **Sweat Buddy**. Methodology-agnostic copy (no branded gym-company names).
+Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Android is a separate Compose + Room phone app. Watch mirrors via WatchConnectivity (no SwiftData on wrist). Optional iCloud Sync via CloudKit stays iPhone-only. Portable coach import is file/paste only and is shared with Android. Generative week plans stay on-device. User-facing brand is **Sweat Buddy** on iPhone, Watch, and Android. Methodology-agnostic copy (no branded gym-company names).
 
 ## Design references
 
