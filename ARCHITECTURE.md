@@ -2,6 +2,8 @@
 
 Garage is a SwiftUI **iPhone** app with a paired **watchOS** companion. Persistence is **SwiftData** on the phone (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend. The Watch does **not** open SwiftData; it mirrors a Codable today-session snapshot over **WatchConnectivity**.
 
+The Android phone app is **Sweat Buddy** (`com.sweatbuddy.app`) under `android/`. It uses Jetpack Compose and a local Room store. It ports the same training rules, seed catalog, adaptation, week generation, and `garage.coach.import` v1 contract. Android does not join CloudKit, and it has no Wear OS companion in v1. The Android health write uses Health Connect. The two phone databases are separate files.
+
 ## Runtime shape
 
 ```
@@ -104,6 +106,17 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-forward **Garage** wordmark on primary phone screens; compact **GARAGE** mark on Watch. No branded methodology company names in UI or seeds.
 
+## Android
+
+`SweatBuddyApp` opens Room, seeds on first launch, and hosts one Compose activity with Today, Week, Gyms, and More.
+
+- `AdaptationEngine`, `WeekPlanGenerator` rules, and coach import follow the iPhone behavior on `main`.
+- Log **Save** and **Skip** persist the Room result first. If **Save sessions to Health** is on and exercise write permission is granted, `HealthConnectService` inserts one exercise session and stores the record id on the result.
+- More shows Health Connect as **Not available**, **Not connected**, **Access denied**, or the connected toggle and light readout.
+- The finish moment matches iPhone `main`: a short **Session logged** card.
+
+See [docs/android-setup.md](./docs/android-setup.md).
+
 ## Out of scope (current tree)
 
 - Custom accounts / multiplayer / live coach push
@@ -112,3 +125,5 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 - Health background delivery / clinical records
 - Cross-user shared CloudKit databases
 - Watch complications / full per-slot logging on wrist
+- Wear OS, Android backup, and moving logged results between phones
+- Play Store listing

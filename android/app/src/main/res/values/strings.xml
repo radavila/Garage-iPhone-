@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sweat Buddy</string>
+    <string name="health_rationale_title">Health Connect</string>
+    <string name="health_rationale_body">Sweat Buddy saves completed training sessions as workouts in Health Connect, and reads recent workouts and activity only to show them in Settings. Sweat Buddy never needs Health Connect to train or log. Health samples stay on this device. They are not part of coach import or a later sync.</string>
+</resources>

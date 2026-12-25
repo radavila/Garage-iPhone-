@@ -1,0 +1,247 @@
+package com.sweatbuddy.app.domain
+
+data class MovementRef(
+    val key: String,
+    val name: String,
+    val pattern: String,
+    val requiredEquipmentKeys: List<String>,
+) {
+    fun isEquipped(inventory: Set<String>): Boolean =
+        requiredEquipmentKeys.all { inventory.contains(it) }
+}
+
+data class SlotRef(
+    val position: Int,
+    val movementKey: String,
+    val movementName: String,
+    val pattern: String,
+    val prescription: String,
+)
+
+data class SubstitutionRef(
+    val fromMovementKey: String,
+    val toMovementKey: String,
+    val priority: Int,
+)
+
+data class GymInventoryProfile(
+    val enabledKeys: Set<String>,
+    val valuesByKey: Map<String, List<Double>>,
+    val unitByKey: Map<String, EquipmentAttributeUnit>,
+) {
+    fun values(equipmentKey: String): List<Double> = valuesByKey[equipmentKey].orEmpty()
+
+    fun unit(equipmentKey: String): EquipmentAttributeUnit =
+        unitByKey[equipmentKey] ?: EquipmentAttributeDefaults.unit(equipmentKey)
+
+    fun hasDetailedAttributes(equipmentKey: String): Boolean =
+        values(equipmentKey).isNotEmpty()
+
+    fun preferredValue(equipmentKey: String): Double? {
+        val vals = values(equipmentKey)
+        if (vals.isEmpty()) return null
+        return vals[vals.size / 2]
+    }
+
+    companion object {
+        val EMPTY = GymInventoryProfile(emptySet(), emptyMap(), emptyMap())
+    }
+}
+
+data class AdaptedSlot(
+    val position: Int,
+    val prescription: String,
+    val originalMovementKey: String,
+    val originalMovementName: String,
+    val renderedMovementKey: String,
+    val renderedMovementName: String,
+    val pattern: String,
+) {
+    val id: String get() = "$position-$originalMovementKey-$renderedMovementKey"
+    val wasAdapted: Boolean get() = originalMovementKey != renderedMovementKey
+    val adaptedLabel: String?
+        get() = if (wasAdapted) "Adapted · was $originalMovementName" else null
+}
+
+object PrescriptionTuning {
+    private val attributePreference = listOf(
+        "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box", "plates", "bumper_plates",
+    )
+
+    fun apply(
+        base: String,
+        requiredEquipmentKeys: List<String>,
+        profile: GymInventoryProfile,
+    ): String {
+        val trimmed = base.trim()
+        if (trimmed.isEmpty()) return base
+
+        val key = attributePreference.firstOrNull {
+            requiredEquipmentKeys.contains(it) && profile.hasDetailedAttributes(it)
+        } ?: return trimmed
+
+        val available = profile.values(key)
+        val unit = profile.unit(key)
+        val unitNeedle = " ${unit.shortLabel}"
+
+        val parsed = parseTrailingMeasure(trimmed, unit.shortLabel)
+        val nearest = parsed?.let { nearest(it, available) }
+        if (parsed != null && nearest != null) {
+            val stamp = "${EquipmentAttributeDefaults.formatValue(nearest)} ${unit.shortLabel}"
+            if (kotlin.math.abs(nearest - parsed) < 0.01) return trimmed
+            val formatted = "${EquipmentAttributeDefaults.formatValue(parsed)}$unitNeedle"
+            val intForm = "${parsed.toInt()}$unitNeedle"
+            val range = indexOfIgnoreCase(trimmed, formatted) ?: indexOfIgnoreCase(trimmed, intForm)
+            if (range != null) {
+                return trimmed.replaceRange(range, stamp)
+            }
+            return "$trimmed · $stamp"
+        }
+
+        val lower = trimmed.lowercase()
+        if (lower.contains(" lb") || lower.contains(" kg") || lower.contains(" in") || lower.contains(" cm")) {
+            return trimmed
+        }
+
+        val value = profile.preferredValue(key) ?: return trimmed
+        val stamp = "${EquipmentAttributeDefaults.formatValue(value)} ${unit.shortLabel}"
+        return "$trimmed · $stamp"
+    }
+
+    fun nearest(target: Double, values: List<Double>): Double? =
+        values.minByOrNull { kotlin.math.abs(it - target) }
+
+    private fun parseTrailingMeasure(text: String, unitLabel: String): Double? {
+        val pattern = Regex(
+            """(\d+(?:\.\d+)?)\s*${Regex.escape(unitLabel)}(?!\w)""",
+            RegexOption.IGNORE_CASE,
+        )
+        val match = pattern.find(text) ?: return null
+        return match.groupValues[1].toDoubleOrNull()
+    }
+
+    private fun indexOfIgnoreCase(text: String, needle: String): IntRange? {
+        val idx = text.indexOf(needle, ignoreCase = true)
+        if (idx < 0) return null
+        return idx until (idx + needle.length)
+    }
+}
+
+object AdaptationEngine {
+    val patternFallbacks: Map<MovementPattern, List<String>> = mapOf(
+        MovementPattern.SQUAT to listOf("air_squat", "lunges", "goblet_squat"),
+        MovementPattern.HINGE to listOf("hip_hinge", "kettlebell_swing"),
+        MovementPattern.PRESS to listOf("push_up", "dumbbell_press"),
+        MovementPattern.PULL to listOf("towel_pull_up", "ring_row", "band_pull_apart"),
+        MovementPattern.MONOSTRUCTURAL to listOf("run", "burpee", "jump_rope"),
+        MovementPattern.CORE to listOf("v_up", "hollow_hold", "plank", "ab_mat_sit_up"),
+    )
+
+    fun render(
+        slots: List<SlotRef>,
+        profile: GymInventoryProfile,
+        movements: List<MovementRef>,
+        substitutions: List<SubstitutionRef>,
+    ): List<AdaptedSlot> {
+        val byKey = movements.associateBy { it.key }
+        val orderedSubs = substitutions.sortedBy { it.priority }
+        return slots.sortedBy { it.position }.map { slot ->
+            adapt(slot, profile, byKey, orderedSubs)
+        }
+    }
+
+    private fun adapt(
+        slot: SlotRef,
+        profile: GymInventoryProfile,
+        movementsByKey: Map<String, MovementRef>,
+        substitutions: List<SubstitutionRef>,
+    ): AdaptedSlot {
+        val inventory = profile.enabledKeys
+        val original = movementsByKey[slot.movementKey]
+        val originalName = original?.name ?: slot.movementName
+        val pattern = original?.let { MovementPattern.from(it.pattern) }
+            ?: MovementPattern.from(slot.pattern)
+
+        if (original != null && original.isEquipped(inventory)) {
+            return makeSlot(slot, original.key, original.name, original, profile)
+        }
+
+        val candidates = substitutions.filter { it.fromMovementKey == slot.movementKey }
+        for (candidate in candidates) {
+            val toMovement = movementsByKey[candidate.toMovementKey] ?: continue
+            if (toMovement.isEquipped(inventory)) {
+                return makeSlot(slot, slot.movementKey, originalName, toMovement, profile)
+            }
+        }
+
+        firstEquippedFallback(pattern, slot.movementKey, inventory, movementsByKey)?.let { fallback ->
+            return makeSlot(slot, slot.movementKey, originalName, fallback, profile)
+        }
+
+        firstFallbackMovement(pattern, slot.movementKey, movementsByKey)?.let { lastResort ->
+            return makeSlot(slot, slot.movementKey, originalName, lastResort, profile)
+        }
+
+        return AdaptedSlot(
+            position = slot.position,
+            prescription = PrescriptionTuning.apply(
+                base = slot.prescription,
+                requiredEquipmentKeys = original?.requiredEquipmentKeys.orEmpty(),
+                profile = profile,
+            ),
+            originalMovementKey = slot.movementKey,
+            originalMovementName = originalName,
+            renderedMovementKey = slot.movementKey,
+            renderedMovementName = originalName,
+            pattern = pattern.key,
+        )
+    }
+
+    private fun firstEquippedFallback(
+        pattern: MovementPattern,
+        excluding: String,
+        inventory: Set<String>,
+        movementsByKey: Map<String, MovementRef>,
+    ): MovementRef? {
+        for (key in patternFallbacks[pattern].orEmpty()) {
+            if (key == excluding) continue
+            val movement = movementsByKey[key] ?: continue
+            if (movement.isEquipped(inventory)) return movement
+        }
+        return null
+    }
+
+    private fun firstFallbackMovement(
+        pattern: MovementPattern,
+        excluding: String,
+        movementsByKey: Map<String, MovementRef>,
+    ): MovementRef? {
+        for (key in patternFallbacks[pattern].orEmpty()) {
+            if (key == excluding) continue
+            movementsByKey[key]?.let { return it }
+        }
+        return movementsByKey.values.firstOrNull {
+            MovementPattern.from(it.pattern) == pattern && it.key != excluding
+        }
+    }
+
+    private fun makeSlot(
+        slot: SlotRef,
+        originalKey: String,
+        originalName: String,
+        rendered: MovementRef,
+        profile: GymInventoryProfile,
+    ): AdaptedSlot = AdaptedSlot(
+        position = slot.position,
+        prescription = PrescriptionTuning.apply(
+            base = slot.prescription,
+            requiredEquipmentKeys = rendered.requiredEquipmentKeys,
+            profile = profile,
+        ),
+        originalMovementKey = originalKey,
+        originalMovementName = originalName,
+        renderedMovementKey = rendered.key,
+        renderedMovementName = rendered.name,
+        pattern = rendered.pattern,
+    )
+}
