@@ -18,7 +18,7 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 
 ## Stack invariant
 
-Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Android is a separate Compose + Room phone app. Watch mirrors via WatchConnectivity (no SwiftData on wrist). Optional iCloud Sync via CloudKit stays iPhone-only. Portable coach import is file/paste only and is shared with Android. Generative week plans stay on-device. Methodology-agnostic copy (no branded gym-company names). Android user-facing brand is Sweat Buddy.
+Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Android is a separate Compose + Room phone app. Watch mirrors via WatchConnectivity (no SwiftData on wrist). Optional iCloud Sync via CloudKit stays iPhone-only. Portable coach import is file/paste only and is shared with Android. Generative week plans stay on-device. User-facing brand is **Sweat Buddy** on iPhone, Watch, and Android. Methodology-agnostic copy (no branded gym-company names).
 
 ## Design references
 

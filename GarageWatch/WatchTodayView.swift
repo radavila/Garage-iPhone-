@@ -37,10 +37,12 @@ struct WatchTodayView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("GARAGE")
-                .font(.system(size: 13, weight: .heavy, design: .rounded))
-                .tracking(1.4)
+            Text("SWEAT BUDDY")
+                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .tracking(0.8)
                 .foregroundStyle(WatchTheme.steelBright)
+                .minimumScaleFactor(0.7)
+                .lineLimit(1)
 
             if let gym = store.payload.activeGymName {
                 Label(gym, systemImage: "mappin.and.ellipse")
@@ -51,7 +53,7 @@ struct WatchTodayView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Garage\(store.payload.activeGymName.map { ", \($0)" } ?? "")")
+        .accessibilityLabel("Sweat Buddy\(store.payload.activeGymName.map { ", \($0)" } ?? "")")
     }
 
     @ViewBuilder
@@ -173,7 +175,7 @@ struct WatchTodayView: View {
             Text("No session yet")
                 .font(.headline)
                 .foregroundStyle(.white)
-            Text("Open Garage on iPhone to sync today’s plan.")
+            Text("Open Sweat Buddy on iPhone to sync today’s plan.")
                 .font(.caption2)
                 .foregroundStyle(WatchTheme.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)

@@ -1,11 +1,11 @@
 # Phase 0 mockups
 
-Approved charcoal/steel reference screens for Garage. Files live in [`screenshots/`](./screenshots/).
+Approved charcoal/steel reference screens for Sweat Buddy. Files live in [`screenshots/`](./screenshots/). Phase 0 PNGs were captured under the former Garage wordmark; live UI uses **Sweat Buddy**.
 
 ## Core flow
 
 ### Today
-Hero session (e.g. Lower Power), Garage wordmark, ordered pattern-tagged slots, Complete CTA, gym control.
+Hero session (e.g. Lower Power), Sweat Buddy wordmark, ordered pattern-tagged slots, Complete CTA, gym control. The Phase 0 PNG still shows the former Garage wordmark.
 
 ![Today](./screenshots/today.png)
 

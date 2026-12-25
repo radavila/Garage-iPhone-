@@ -10,7 +10,7 @@ struct AppleHealthView: View {
             Text("Apple Health")
                 .font(.headline)
                 .foregroundStyle(.white)
-            Text("Save completed Garage sessions as workouts, and pull recent activity for a light overview. Garage never requires Health access to train or log.")
+            Text("Save completed Sweat Buddy sessions as workouts, and pull recent activity for a light overview. Sweat Buddy never requires Health access to train or log.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
 
@@ -49,7 +49,7 @@ struct AppleHealthView: View {
             statusRow(
                 icon: "heart.text.square",
                 title: "Not connected",
-                detail: "Connect to allow Garage to save workouts and read recent activity."
+                detail: "Connect to allow Sweat Buddy to save workouts and read recent activity."
             )
             connectButton(title: "Connect Apple Health")
 
@@ -57,7 +57,7 @@ struct AppleHealthView: View {
             statusRow(
                 icon: "exclamationmark.shield",
                 title: "Access denied",
-                detail: "Enable Garage under Settings → Health → Data Access & Devices, then return here."
+                detail: "Enable Sweat Buddy under Settings → Health → Data Access & Devices, then return here."
             )
             connectButton(title: "Try again")
 

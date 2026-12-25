@@ -14,10 +14,12 @@ struct WatchCelebrationView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 6) {
-                Text("GARAGE")
+                Text("SWEAT BUDDY")
                     .font(.system(size: 12, weight: .heavy, design: .rounded))
-                    .tracking(1.4)
+                    .tracking(0.8)
                     .foregroundStyle(WatchTheme.steelBright)
+                    .minimumScaleFactor(0.7)
+                    .lineLimit(1)
 
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 24, weight: .semibold))
