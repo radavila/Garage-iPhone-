@@ -1,10 +1,12 @@
 # Garage
 
-On-device iPhone app for personal strength and conditioning: plan the week, train today, log results, and adapt workouts to whatever gym you are in.
+On-device training app for personal strength and conditioning: plan the week, train today, log results, and adapt workouts to whatever gym you are in.
 
-**Stack:** SwiftUI + SwiftData (iPhone), **watchOS** companion via WatchConnectivity, local-first with optional **iCloud / CloudKit** sync  
+**iPhone stack:** SwiftUI + SwiftData, **watchOS** companion via WatchConnectivity, local-first with optional **iCloud / CloudKit** sync.
 
-**Brand:** Garage — stimulus language is movement patterns and equipment only. **No CrossFit or other branded methodology company names** in UI, copy, or seed data.
+**Android stack:** Kotlin, Jetpack Compose, and Room. The Android app is branded **Sweat Buddy**. Application id: `com.sweatbuddy.app`. Setup: [docs/android-setup.md](./docs/android-setup.md).
+
+**Copy:** stimulus language is movement patterns and equipment only. **No CrossFit or other branded methodology company names** in UI, copy, or seed data. On iPhone `main`, the user-facing name is still Garage. Android v1 uses Sweat Buddy.
 
 ## Requirements
 
@@ -13,7 +15,7 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 - **Apple Health / HealthKit:** physical device preferred. Enable the **HealthKit** capability (entitlements ship in-repo). On first connect, grant read/write in the system sheet. Some simulators report Health as unavailable — the More tab shows a clear unavailable state.
 - **iCloud Sync (CloudKit):** sign in to iCloud on the device/simulator. Enable the **iCloud → CloudKit** capability (entitlements ship in-repo; container `iCloud.com.garage.Garage`). Sync is **off by default**; turn it on in **More**. Changing the toggle requires quitting and reopening Garage so the SwiftData store can open with or without CloudKit.
 
-> **Cloud agents cannot compile or run this iOS / watchOS app.** Build and preview locally in Xcode / Simulator only.
+> **Cloud agents cannot compile or run this iOS / watchOS app.** Build and preview locally in Xcode / Simulator only. The Android app can be built with the Gradle wrapper under `android/`.
 
 ## Open & run
 
@@ -29,6 +31,15 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist.
 
 Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
+
+### Android
+
+1. Install JDK 17+ and an Android SDK (platform 36).
+2. From `android/`, run `./gradlew :app:assembleDebug`.
+3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
+4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
+
+Android v1 covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 On first launch the iPhone app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Garage wordmark + short progress) shows briefly at startup, then fades into the Today tabs.
 
@@ -86,7 +97,7 @@ Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of 
 
 ## Coach import
 
-Portable JSON plans from a coach (or another Garage export) land in **More → Coach import**. Local-first: paste JSON or choose a `.json` file, **preview** inserts/skips/replaces, then **confirm**. The store is **never wiped** by default.
+Portable JSON plans from a coach (or another export) land in **More → Coach import** on iPhone and on Android. Local-first: paste JSON or choose a `.json` file, **preview** inserts/skips/replaces, then **confirm**. The store is **never wiped** by default. The format string stays `garage.coach.import`.
 
 | Topic | Behavior |
 |---|---|
@@ -104,6 +115,19 @@ Opt-in from **More → Apple Health**. Training and logging always work without 
 | **Write** | After you **Save result** or **Skip** on a completed session, Garage can save an `HKWorkout` (duration from estimated minutes; activity type mapped from methodology). Toggle **Save sessions to Health** after connecting. |
 | **Read** | Pulls today’s exercise minutes + active energy (when readable) and a short list of recent workouts for the More panel — no Home-tab clutter. |
 | **Permissions** | Usage strings + `Garage.entitlements` (`com.apple.developer.healthkit`). Deny / unavailable paths show status copy and never block local saves. Synced results store `SessionResult.healthKitWorkoutUUID` to avoid duplicate writes. |
+
+## Health Connect (Android)
+
+Opt-in from **More → Health Connect** on the Android app. This is the Android equivalent of the iPhone Apple Health workout write. Training and logging always work without Health Connect.
+
+| Direction | Behavior |
+|---|---|
+| **Write** | After **Save result** or **Skip**, Sweat Buddy can save one exercise session. Duration comes from estimated minutes. The toggle **Save sessions to Health** turns on after a successful connect. |
+| **Read** | More can show today’s exercise duration, today’s active calories, and a short recent-workout list when those reads are granted. |
+| **Unavailable** | Android 8, or a missing Health Connect app on Android 9–13, shows **Not available**. Local Save and Skip still succeed. |
+| **Denied** | More shows **Access denied** and **Try again**. A denied write never blocks the local log. |
+
+Health Connect records stay on the device. They are not part of coach import or iCloud Sync.
 
 ## Multi-gym + adaptation
 
@@ -134,6 +158,7 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 ## Project layout
 
 ```
+android/                # Sweat Buddy Android app (Compose + Room)
 Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
   ContentView.swift     # Tab shell: Today | Week | Gyms | More
@@ -145,7 +170,7 @@ Garage/                 # iPhone app
   Views/                # Today, Week, Gyms, More, Log
 GarageShared/           # Codable WatchConnectivity payload (both targets)
 GarageWatch/            # watchOS companion (Today + simple log)
-docs/                   # Phases, Watch setup, coach import schema, mockups
+docs/                   # Phases, Watch setup, Android setup, coach import schema, mockups
 docs/examples/          # Sample coach import JSON
 docs/screenshots/       # Phase 0 mockup PNGs
 ARCHITECTURE.md         # Stack & data flow
@@ -164,8 +189,9 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 5b. iCloud Sync (SwiftData + CloudKit) | Shipped |
 | 5c. Coach import (JSON paste/file → SwiftData) | Shipped |
 | 5d. Generative programming (methodology + gym + results → week) | Shipped |
-| 5e. Apple Watch companion (WatchConnectivity today + simple log) | Shipped (this PR) |
-| 5. Later | Multiplayer / live coach push |
+| 5e. Apple Watch companion (WatchConnectivity today + simple log) | Shipped |
+| 6. Android phone app (Sweat Buddy, Health Connect write) | Shipped |
+| 5. Later | Multiplayer / live coach push; Wear OS and Android backup |
 
 ## Phase 0 mockups
 
@@ -186,11 +212,12 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 - [CONTRIBUTING.md](./CONTRIBUTING.md) — how to contribute; README/docs must ship with every PR
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
 - [docs/watch-companion.md](./docs/watch-companion.md) — Watch scheme, destinations, WatchConnectivity
+- [docs/android-setup.md](./docs/android-setup.md) — Android build, Health Connect, and platform gaps
 - [docs/coach-import-schema.md](./docs/coach-import-schema.md) — portable coach JSON schema
 - [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
 
 ## Notes
 
-- Local-first: SwiftData on the iPhone is always authoritative for training. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut).
+- Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** Through gym equipment attributes (#13). This PR adds the **Apple Watch companion**.
+- **On `main`:** iPhone through the Apple Watch companion (#15). Android v1 adds the Sweat Buddy phone app and the Health Connect workout write.

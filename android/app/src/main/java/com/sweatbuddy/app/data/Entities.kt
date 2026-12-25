@@ -1,0 +1,208 @@
+package com.sweatbuddy.app.data
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import com.sweatbuddy.app.domain.EquipmentAttributeDefaults
+import com.sweatbuddy.app.domain.EquipmentAttributeKind
+import com.sweatbuddy.app.domain.EquipmentAttributeUnit
+import com.sweatbuddy.app.domain.GymTemplateKey
+import com.sweatbuddy.app.domain.MovementPattern
+import com.sweatbuddy.app.domain.TrainingMethodology
+import org.json.JSONArray
+
+@Entity(tableName = "equipment_catalog")
+data class EquipmentCatalogEntity(
+    @PrimaryKey val key: String,
+    val name: String,
+    val category: String,
+    val sortOrder: Int,
+    val attributeKind: String,
+    val defaultUnit: String,
+)
+
+@Entity(tableName = "movements")
+data class MovementEntity(
+    @PrimaryKey val key: String,
+    val name: String,
+    val pattern: String,
+    val requiredEquipmentKeys: String,
+    val sortOrder: Int,
+) {
+    fun equipmentList(): List<String> =
+        if (requiredEquipmentKeys.isBlank()) emptyList() else requiredEquipmentKeys.split(",")
+
+    fun isEquipped(inventory: Set<String>): Boolean =
+        equipmentList().all { inventory.contains(it) }
+}
+
+@Entity(tableName = "user_settings")
+data class UserSettingsEntity(
+    @PrimaryKey val id: String = "default",
+    val methodologyKey: String = TrainingMethodology.DEFAULT.key,
+    val activeGymId: String? = null,
+    val healthSyncEnabled: Boolean = false,
+    val updatedAt: Long = System.currentTimeMillis(),
+) {
+    val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
+}
+
+@Entity(tableName = "workouts")
+data class WorkoutEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val scheduledDate: Long,
+    val estimatedMinutes: Int,
+    val methodologyKey: String,
+    val isCompleted: Boolean = false,
+    val completedAt: Long? = null,
+    val createdAt: Long = System.currentTimeMillis(),
+) {
+    val isRestDay: Boolean get() = title.equals("Rest", ignoreCase = true)
+    val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
+}
+
+@Entity(
+    tableName = "workout_slots",
+    foreignKeys = [
+        ForeignKey(
+            entity = WorkoutEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["workoutId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("workoutId")],
+)
+data class WorkoutSlotEntity(
+    @PrimaryKey val id: String,
+    val workoutId: String,
+    val position: Int,
+    val movementKey: String,
+    val movementName: String,
+    val pattern: String,
+    val prescription: String,
+    val notes: String = "",
+)
+
+@Entity(tableName = "session_results")
+data class SessionResultEntity(
+    @PrimaryKey val id: String,
+    val workoutId: String,
+    val score: Int,
+    val loggedAt: Long,
+    val notes: String = "",
+    val gymId: String? = null,
+    val healthConnectRecordId: String? = null,
+)
+
+@Entity(
+    tableName = "slot_results",
+    foreignKeys = [
+        ForeignKey(
+            entity = SessionResultEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["sessionResultId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("sessionResultId")],
+)
+data class SlotResultEntity(
+    @PrimaryKey val id: String,
+    val sessionResultId: String,
+    val position: Int,
+    val movementKey: String,
+    val movementName: String,
+    val pattern: String,
+    val loadText: String = "",
+    val notes: String = "",
+)
+
+@Entity(tableName = "gyms")
+data class GymEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val templateKey: String? = null,
+    val isDefault: Boolean = false,
+    val createdAt: Long = System.currentTimeMillis(),
+    val updatedAt: Long = System.currentTimeMillis(),
+) {
+    val template: GymTemplateKey? get() = GymTemplateKey.from(templateKey)
+}
+
+@Entity(
+    tableName = "gym_equipment",
+    foreignKeys = [
+        ForeignKey(
+            entity = GymEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["gymId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("gymId")],
+)
+data class GymEquipmentEntity(
+    @PrimaryKey val id: String,
+    val gymId: String,
+    val equipmentKey: String,
+    val quantity: Int = 1,
+    val enabled: Boolean = true,
+    val attributeUnit: String = EquipmentAttributeUnit.LB.raw,
+    val attributeValuesJson: String = "[]",
+) {
+    val attributeKind: EquipmentAttributeKind
+        get() = EquipmentAttributeDefaults.kind(equipmentKey)
+
+    fun attributeValues(): List<Double> = decodeValues(attributeValuesJson)
+
+    fun attributeSummary(): String? =
+        EquipmentAttributeDefaults.formatSummary(
+            attributeValues(),
+            EquipmentAttributeUnit.from(attributeUnit) ?: EquipmentAttributeDefaults.unit(equipmentKey),
+        )
+
+    fun withDefaultsIfNeeded(): GymEquipmentEntity {
+        if (attributeKind == EquipmentAttributeKind.NONE || attributeValues().isNotEmpty()) return this
+        return copy(
+            attributeUnit = EquipmentAttributeDefaults.unit(equipmentKey).raw,
+            attributeValuesJson = encodeValues(EquipmentAttributeDefaults.suggestedValues(equipmentKey)),
+        )
+    }
+
+    companion object {
+        fun encodeValues(values: List<Double>): String {
+            val unique = values.filter { it > 0 }.distinct().sorted()
+            val array = JSONArray()
+            unique.forEach { array.put(it) }
+            return array.toString()
+        }
+
+        fun decodeValues(json: String): List<Double> {
+            return try {
+                val array = JSONArray(json)
+                buildList {
+                    for (i in 0 until array.length()) {
+                        val value = array.optDouble(i, Double.NaN)
+                        if (!value.isNaN() && value > 0) add(value)
+                    }
+                }.distinct().sorted()
+            } catch (_: Exception) {
+                emptyList()
+            }
+        }
+    }
+}
+
+@Entity(tableName = "substitutions")
+data class SubstitutionEntity(
+    @PrimaryKey val id: String,
+    val fromMovementKey: String,
+    val toMovementKey: String,
+    val priority: Int,
+    val notes: String,
+)
+
+fun MovementPattern.stored(): String = key
