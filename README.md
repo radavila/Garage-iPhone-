@@ -36,7 +36,7 @@ On first launch the iPhone app seeds equipment, movements, sample gyms, substitu
 
 | Tab | What it does |
 |---|---|
-| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. |
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. After a successful save, a short **Session logged** animation plays. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. **Generate week** rebuilds incomplete days. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
 | **More** | **Settings** — methodology, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
@@ -129,7 +129,7 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 ## Week + Log
 
 - **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
-- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled.
+- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled. A successful save or skip then shows a short **Session logged** celebration on Today.
 
 ## Project layout
 

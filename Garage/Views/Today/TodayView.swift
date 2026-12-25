@@ -10,10 +10,9 @@ struct TodayView: View {
     @Query private var movements: [Movement]
     @Query private var substitutions: [MovementSubstitution]
 
-    @State private var showLogSheet = false
-    @State private var loggingWorkout: Workout?
-    @State private var showGymSwitcher = false
+    @State private var presentedSheet: TodayPresentedSheet?
     @State private var adaptedSlots: [AdaptedSlot] = []
+    @State private var showLoggedCelebration = false
     @ObservedObject private var watchBridge = PhoneWatchBridge.shared
 
     private var methodology: TrainingMethodology {
@@ -83,16 +82,24 @@ struct TodayView: View {
         .onAppear {
             refreshAdaptation()
         }
-        .sheet(isPresented: $showLogSheet) {
-            if let loggingWorkout {
-                LogResultsView(workout: loggingWorkout) {
+        .sheet(item: $presentedSheet) { sheet in
+            switch sheet {
+            case .log(let workout):
+                LogResultsView(workout: workout) {
                     PhoneWatchBridge.shared.publishTodayIfPossible()
+                    showLoggedCelebration = true
+                }
+            case .gymSwitcher:
+                ActiveGymSwitcherSheet {
+                    refreshAdaptation()
                 }
             }
         }
-        .sheet(isPresented: $showGymSwitcher) {
-            ActiveGymSwitcherSheet {
-                refreshAdaptation()
+        .overlay {
+            if showLoggedCelebration {
+                WorkoutLoggedCelebrationView {
+                    showLoggedCelebration = false
+                }
             }
         }
         .onChange(of: watchBridge.pendingOpenLogWorkoutId) { _, workoutId in
@@ -102,8 +109,7 @@ struct TodayView: View {
                 watchBridge.pendingOpenLogWorkoutId = nil
                 return
             }
-            loggingWorkout = workout
-            showLogSheet = true
+            presentedSheet = .log(workout)
             watchBridge.pendingOpenLogWorkoutId = nil
         }
     }
@@ -127,7 +133,7 @@ struct TodayView: View {
 
     private var gymSwitcherButton: some View {
         Button {
-            showGymSwitcher = true
+            presentedSheet = .gymSwitcher
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: "mappin.and.ellipse")
@@ -196,8 +202,7 @@ struct TodayView: View {
                 completedBanner(workout)
             } else {
                 GaragePrimaryButton(title: "Complete") {
-                    loggingWorkout = workout
-                    showLogSheet = true
+                    presentedSheet = .log(workout)
                 }
                 .accessibilityLabel("Complete session")
             }
@@ -325,6 +330,21 @@ struct TodayView: View {
             renderedMovementName: slot.movementName,
             pattern: slot.pattern
         )
+    }
+}
+
+/// One sheet identity so Complete always presents Log with the workout attached.
+private enum TodayPresentedSheet: Identifiable {
+    case log(Workout)
+    case gymSwitcher
+
+    var id: String {
+        switch self {
+        case .log(let workout):
+            return "log-\(workout.id)"
+        case .gymSwitcher:
+            return "gym-switcher"
+        }
     }
 }
 

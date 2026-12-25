@@ -11,7 +11,7 @@ GarageApp (iPhone)
        └─ RootView
             ├─ GarageLoadingView (brief brand-forward startup)
             └─ ContentView (TabView)
-                 ├─ TodayView      → AdaptationEngine + LogResultsView + Watch publish
+                 ├─ TodayView      → AdaptationEngine + LogResultsView + save celebration + Watch publish
                  ├─ WeekView       → week plan query + Generate week
                  ├─ GymsView       → create / edit / default / delete
                  └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
@@ -97,7 +97,7 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 1. **Publish** — `WatchSessionBuilder` builds `WatchTodayPayload` (active gym name + adapted slots) after Today refreshes; `PhoneWatchBridge` calls `WCSession.updateApplicationContext`.
 2. **Shared types** — `GarageShared/WatchSessionPayload.swift` is compiled into both targets.
-3. **Commands** — Watch sends `startSession`, `completeSimple` (score only), or `openFullLog`. Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView`.
+3. **Commands** — Watch sends `startSession`, `completeSimple` (score only), or `openFullLog`. Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, Today shows a short logged celebration.
 4. **Non-goals** — Watch inventory editing, coach import, iCloud/Health settings, complications (see [docs/watch-companion.md](./docs/watch-companion.md)).
 
 ## Visual language
