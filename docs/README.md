@@ -1,7 +1,8 @@
 # Docs
 
-- [phases.md](./phases.md) — shipped phases vs roadmap (through 5e Watch companion and the workout celebration; multiplayer later)
+- [phases.md](./phases.md) — shipped phases vs roadmap (through 5e Watch companion, the workout celebration, and Android phase 6; multiplayer later)
 - [watch-companion.md](./watch-companion.md) — Apple Watch scheme, destinations, WatchConnectivity
+- [android-setup.md](./android-setup.md) — Android debug install, Health Connect, and iPhone-only gaps
 - [coach-import-schema.md](./coach-import-schema.md) — portable coach JSON format
 - [examples/coach-import-sample.json](./examples/coach-import-sample.json) — sample import document
 - [mockups.md](./mockups.md) — Phase 0 mockups with captions

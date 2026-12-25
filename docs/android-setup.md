@@ -1,0 +1,57 @@
+# Android setup (Sweat Buddy)
+
+The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
+
+Android v1 matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card. iPhone and Watch on this branch use the **Session complete** celebration instead.
+
+## Requirements
+
+- JDK 17 or newer
+- Android SDK with platform 36, build-tools 36, platform-tools, and an emulator or device at **API 26+**
+- First distribution is a debug install. There is no Play listing in this cut.
+
+```bash
+cd android
+./gradlew :app:assembleDebug :app:testDebugUnitTest
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n com.sweatbuddy.app/.MainActivity
+```
+
+On first launch the app seeds the same equipment, movements, sample gyms, substitutions, and current-week sessions as iPhone `main`. A short Sweat Buddy loading screen shows, then the four tabs.
+
+## Health Connect
+
+Health Connect is the Android equivalent of the iPhone Apple Health workout write. It is optional. Training and logging work when it is unavailable or denied.
+
+| Device | What More shows |
+|---|---|
+| Android 14 (API 34) and higher | Health Connect is part of the system. **Connect Health Connect** requests exercise write access. A grant turns on **Save sessions to Health**. |
+| Android 9 through 13 | Install or update the Health Connect app. If it is missing, More shows **Not available**. |
+| Android 8 (API 26–27) | More shows **Not available**. Save and Skip still store the local result. |
+
+After Log **SAVE RESULT** or **Skip**, the Room result is saved first. If the toggle is on and write permission is granted, Sweat Buddy inserts one `ExerciseSessionRecord`:
+
+- End time is the local completion time.
+- Duration is `max(estimatedMinutes, 1)`. This is the plan estimate, matching iPhone.
+- Title is the workout title.
+- Strength, Hypertrophy, Power, and General conditioning use `EXERCISE_TYPE_STRENGTH_TRAINING`. Endurance uses `EXERCISE_TYPE_OTHER_WORKOUT`. HIIT · fat loss uses `EXERCISE_TYPE_HIGH_INTENSITY_INTERVAL_TRAINING`.
+- Energy, distance, heart rate, and route are omitted.
+- The session result id is the client record id. The Health Connect record id is stored on the Android result and is not written again.
+
+**Close** writes nothing. A failed insert leaves the local result saved.
+
+More can also read recent exercise sessions, today’s exercise duration, and today’s active calories when those read permissions are granted. Read permission is separate from the write.
+
+Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_BURNED`. The privacy rationale activity is `PermissionsRationaleActivity`.
+
+## What stays on iPhone
+
+- Apple Watch companion. Wear OS is out of Android v1.
+- iCloud / CloudKit sync. The Android Room database is local and separate. An iPhone with CloudKit on does not sync to Android.
+- Logged results do not transfer from iPhone. Coach import moves plans and gyms only, through `garage.coach.import` version 1.
+
+## Parity
+
+Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, hotel-gym adaptation of Row to Run, and the coach-import sample.
+
+Stimulus language stays movement patterns and equipment. Methodology labels are Strength, Hypertrophy, Power, General conditioning, Endurance, and HIIT · fat loss.
