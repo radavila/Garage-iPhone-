@@ -17,7 +17,7 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 
 ## Stack invariant
 
-Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Watch mirrors via WatchConnectivity (no SwiftData on wrist). Optional iCloud Sync via CloudKit. Portable coach import is file/paste only. Generative week plans stay on-device. Methodology-agnostic copy (no branded gym-company names).
+Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Watch mirrors via WatchConnectivity (no SwiftData on wrist). Optional iCloud Sync via CloudKit. Portable coach import is file/paste only. Generative week plans stay on-device. User-facing brand is **Sweat Buddy**. Methodology-agnostic copy (no branded gym-company names).
 
 ## Design references
 

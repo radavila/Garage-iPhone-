@@ -710,10 +710,10 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Garage;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Garage reads recent workouts and activity so you can see them in Settings.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Garage saves completed training sessions as workouts in Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Sweat Buddy reads recent workouts and activity so you can see them in Settings.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Sweat Buddy saves completed training sessions as workouts in Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -745,10 +745,10 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_KEY_CFBundleDisplayName = Garage;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
-				INFOPLIST_KEY_NSHealthShareUsageDescription = "Garage reads recent workouts and activity so you can see them in Settings.";
-				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Garage saves completed training sessions as workouts in Apple Health.";
+				INFOPLIST_KEY_NSHealthShareUsageDescription = "Sweat Buddy reads recent workouts and activity so you can see them in Settings.";
+				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Sweat Buddy saves completed training sessions as workouts in Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -781,7 +781,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GarageWatch/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Garage;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.garage.Garage;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -811,7 +811,7 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = GarageWatch/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Garage;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_WKCompanionAppBundleIdentifier = com.garage.Garage;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

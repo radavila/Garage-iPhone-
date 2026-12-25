@@ -37,7 +37,7 @@ enum CoachImportService {
         var errorDescription: String? {
             switch self {
             case .empty:
-                return "Paste or choose a Garage coach import JSON file."
+                return "Paste or choose a Sweat Buddy coach import JSON file."
             case .invalidEncoding:
                 return "Could not read the file as UTF-8 text."
             case .invalidJSON(let detail):

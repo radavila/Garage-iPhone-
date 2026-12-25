@@ -20,7 +20,7 @@ struct CoachImportView: View {
             Text("Coach import")
                 .font(.headline)
                 .foregroundStyle(.white)
-            Text("Paste a Garage coach JSON plan or import a `.json` file. Local data is kept by default — preview conflicts, then confirm. Health data is never imported.")
+            Text("Paste a Sweat Buddy coach JSON plan or import a `.json` file. Local data is kept by default — preview conflicts, then confirm. Health data is never imported.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
 

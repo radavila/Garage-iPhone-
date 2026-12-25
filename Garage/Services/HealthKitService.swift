@@ -139,7 +139,7 @@ final class HealthKitService: ObservableObject {
         let activityType = Self.activityType(for: methodology)
 
         var metadata: [String: Any] = [
-            HKMetadataKeyWorkoutBrandName: "Garage",
+            HKMetadataKeyWorkoutBrandName: "Sweat Buddy",
             "GarageSessionResultId": sessionResultId,
             "GarageWorkoutTitle": workoutTitle,
             "GarageMethodologyKey": methodology.rawValue,

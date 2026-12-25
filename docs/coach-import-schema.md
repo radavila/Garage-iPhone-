@@ -1,6 +1,6 @@
 # Coach import schema (v1)
 
-Portable JSON for bringing a coach’s planned sessions (and optional gym profiles) into Garage. Import is **local-first**: paste or open a file in **More → Coach import**, preview conflicts, then confirm. The store is **never wiped** by default.
+Portable JSON for bringing a coach’s planned sessions (and optional gym profiles) into Sweat Buddy. Import is **local-first**: paste or open a file in **More → Coach import**, preview conflicts, then confirm. The store is **never wiped** by default. The on-disk format key remains `garage.coach.import`.
 
 ## Document
 
@@ -34,7 +34,7 @@ HealthKit / Apple Health payloads are **not** part of this format and are ignore
 |---|---|---|---|
 | `id` | string | no | Stable slot id |
 | `position` | int | no | Defaults to file order (1-based) |
-| `movementKey` | string | yes | Prefer Garage catalog keys (`back_squat`, `row`, …) |
+| `movementKey` | string | yes | Prefer Sweat Buddy catalog keys (`back_squat`, `row`, …) |
 | `movementName` | string | no | Used when the key is unknown locally |
 | `pattern` | string | no | `squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core` |
 | `prescription` | string | yes | e.g. `5×3 @ RPE 8` |
@@ -64,9 +64,9 @@ Unknown `movementKey` without `movementName` → slot skipped (warned). With `mo
 | `attributeUnit` | string | no | `lb` \| `kg` \| `inch` \| `cm` — unit for weight/height sets |
 | `attributeValues` | number[] | no | Discrete available weights or heights (e.g. `[10,15,20,25]`) |
 
-Catalog keys with `weightSet` / `heightSet` (dumbbells, kettlebells, box, …) use these values when generating and adapting prescriptions. If omitted on an enabled row, Garage may fill a typical starter set.
+Catalog keys with `weightSet` / `heightSet` (dumbbells, kettlebells, box, …) use these values when generating and adapting prescriptions. If omitted on an enabled row, Sweat Buddy may fill a typical starter set.
 
-If `equipment` is omitted, Garage applies `templateKey` (or `bodyweight_only` when the template is missing/unknown).
+If `equipment` is omitted, Sweat Buddy applies `templateKey` (or `bodyweight_only` when the template is missing/unknown).
 
 ## Conflict policies (More UI)
 

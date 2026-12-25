@@ -1,6 +1,6 @@
 # Architecture
 
-Garage is a SwiftUI **iPhone** app with a paired **watchOS** companion. Persistence is **SwiftData** on the phone (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend. The Watch does **not** open SwiftData; it mirrors a Codable today-session snapshot over **WatchConnectivity**.
+Sweat Buddy is a SwiftUI **iPhone** app with a paired **watchOS** companion. Persistence is **SwiftData** on the phone (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend. The Watch does **not** open SwiftData; it mirrors a Codable today-session snapshot over **WatchConnectivity**. Internal target, type, bundle, and CloudKit names remain `Garage` / `com.garage.Garage` / `iCloud.com.garage.Garage`.
 
 ## Runtime shape
 
@@ -78,7 +78,7 @@ Schema + sample: `docs/coach-import-schema.md`, `docs/examples/coach-import-samp
 3. **Synced entities** — gyms/inventory, settings, workouts/slots, session/slot results (and seed catalog rows that share the store).
 4. **Not synced** — HealthKit samples. `HealthKitService` talks only to the on-device Health store. Optional `healthKitWorkoutUUID` on a result is just a string marker.
 5. **Status UX** — More shows account state (`CKContainer.accountStatus`), network reachability, last remote-change time, and error copy. Offline edits continue against SwiftData.
-6. **Fallback** — if CloudKit container setup fails at launch, Garage opens a local store and surfaces the error instead of crashing.
+6. **Fallback** — if CloudKit container setup fails at launch, Sweat Buddy opens a local store and surfaces the error instead of crashing.
 
 Entitlements: `Garage/Garage.entitlements` (`CloudKit` + container id). Capability must also be enabled for the App ID in the developer portal / Xcode Signing & Capabilities.
 
@@ -102,7 +102,7 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 ## Visual language
 
-Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-forward **Garage** wordmark on primary phone screens; compact **GARAGE** mark on Watch. No branded methodology company names in UI or seeds.
+Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-forward **Sweat Buddy** wordmark on primary phone screens; compact **SWEAT BUDDY** mark on Watch. Home Screen and Watch display names are Sweat Buddy. No branded methodology company names in UI or seeds.
 
 ## Out of scope (current tree)
 

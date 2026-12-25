@@ -1,5 +1,7 @@
 # Docs
 
+User-facing product name: **Sweat Buddy**. Internal repo, Xcode, bundle, and CloudKit names remain `Garage`.
+
 - [phases.md](./phases.md) — shipped phases vs roadmap (through 5e Watch companion; multiplayer later)
 - [watch-companion.md](./watch-companion.md) — Apple Watch scheme, destinations, WatchConnectivity
 - [coach-import-schema.md](./coach-import-schema.md) — portable coach JSON format

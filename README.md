@@ -1,17 +1,19 @@
-# Garage
+# Sweat Buddy
 
 On-device iPhone app for personal strength and conditioning: plan the week, train today, log results, and adapt workouts to whatever gym you are in.
 
 **Stack:** SwiftUI + SwiftData (iPhone), **watchOS** companion via WatchConnectivity, local-first with optional **iCloud / CloudKit** sync  
 
-**Brand:** Garage — stimulus language is movement patterns and equipment only. **No CrossFit or other branded methodology company names** in UI, copy, or seed data.
+**Brand:** Sweat Buddy — stimulus language is movement patterns and equipment only. **No CrossFit or other branded methodology company names** in UI, copy, or seed data. The GitHub repo, Xcode targets, bundle IDs, and CloudKit container keep the internal `Garage` names.
+
+Internal identifiers that stay unchanged: repo `Garage-iPhone-`, schemes/targets `Garage` and `GarageWatch`, bundle IDs `com.garage.Garage` / `com.garage.Garage.watchkitapp`, CloudKit container `iCloud.com.garage.Garage`.
 
 ## Requirements
 
 - macOS with **Xcode 16+** (iOS 17 + **watchOS 10** deployment targets)
 - iPhone Simulator or a physical iPhone; optional **Watch** simulator / paired Apple Watch for the companion
 - **Apple Health / HealthKit:** physical device preferred. Enable the **HealthKit** capability (entitlements ship in-repo). On first connect, grant read/write in the system sheet. Some simulators report Health as unavailable — the More tab shows a clear unavailable state.
-- **iCloud Sync (CloudKit):** sign in to iCloud on the device/simulator. Enable the **iCloud → CloudKit** capability (entitlements ship in-repo; container `iCloud.com.garage.Garage`). Sync is **off by default**; turn it on in **More**. Changing the toggle requires quitting and reopening Garage so the SwiftData store can open with or without CloudKit.
+- **iCloud Sync (CloudKit):** sign in to iCloud on the device/simulator. Enable the **iCloud → CloudKit** capability (entitlements ship in-repo; container `iCloud.com.garage.Garage`). Sync is **off by default**; turn it on in **More**. Changing the toggle requires quitting and reopening Sweat Buddy so the SwiftData store can open with or without CloudKit.
 
 > **Cloud agents cannot compile or run this iOS / watchOS app.** Build and preview locally in Xcode / Simulator only.
 
@@ -24,13 +26,13 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 
 ### Apple Watch companion
 
-1. Prefer launching **Garage** on the paired iPhone first (seeds today + starts WatchConnectivity).
+1. Prefer launching **Sweat Buddy** (Garage scheme) on the paired iPhone first (seeds today + starts WatchConnectivity).
 2. Select the **GarageWatch** scheme and a **Watch** destination (simulator or device).
 3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist.
 
 Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
 
-On first launch the iPhone app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Garage wordmark + short progress) shows briefly at startup, then fades into the Today tabs.
+On first launch the iPhone app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Sweat Buddy wordmark + short progress) shows briefly at startup, then fades into the Today tabs. The Home Screen and Watch display name is **Sweat Buddy**.
 
 ## Tabs
 
@@ -79,14 +81,14 @@ Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of 
 | Topic | Behavior |
 |---|---|
 | **Synced** | Gyms + inventory, methodology / active-gym settings, planned workouts/sessions, session + slot results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. |
-| **Not synced** | **Apple Health / HealthKit** samples stay on-device. Garage never pushes Health data through CloudKit. |
+| **Not synced** | **Apple Health / HealthKit** samples stay on-device. Sweat Buddy never pushes Health data through CloudKit. |
 | **Offline** | Train and log as usual. Edits stay local until the network and iCloud account are available again. |
 | **UX** | More shows sync on/off, account/network status, last sync time, conflict/error copy, and a restart banner when the store configuration must change. |
 | **Setup** | `Garage.entitlements` includes CloudKit + container `iCloud.com.garage.Garage`. Models avoid `@Attribute(.unique)` (CloudKit requirement); seed/app logic keeps stable keys. |
 
 ## Coach import
 
-Portable JSON plans from a coach (or another Garage export) land in **More → Coach import**. Local-first: paste JSON or choose a `.json` file, **preview** inserts/skips/replaces, then **confirm**. The store is **never wiped** by default.
+Portable JSON plans from a coach (or another Sweat Buddy export) land in **More → Coach import**. Local-first: paste JSON or choose a `.json` file, **preview** inserts/skips/replaces, then **confirm**. The store is **never wiped** by default.
 
 | Topic | Behavior |
 |---|---|
@@ -101,7 +103,7 @@ Opt-in from **More → Apple Health**. Training and logging always work without 
 
 | Direction | Behavior |
 |---|---|
-| **Write** | After you **Save result** or **Skip** on a completed session, Garage can save an `HKWorkout` (duration from estimated minutes; activity type mapped from methodology). Toggle **Save sessions to Health** after connecting. |
+| **Write** | After you **Save result** or **Skip** on a completed session, Sweat Buddy can save an `HKWorkout` (duration from estimated minutes; activity type mapped from methodology). Toggle **Save sessions to Health** after connecting. |
 | **Read** | Pulls today’s exercise minutes + active energy (when readable) and a short list of recent workouts for the More panel — no Home-tab clutter. |
 | **Permissions** | Usage strings + `Garage.entitlements` (`com.apple.developer.healthkit`). Deny / unavailable paths show status copy and never block local saves. Synced results store `SessionResult.healthKitWorkoutUUID` to avoid duplicate writes. |
 
@@ -173,7 +175,7 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 | Screen | Preview |
 |---|---|
-| **Today** — session with Garage wordmark, slots, Complete CTA, gym control | <img src="docs/screenshots/today.png" alt="Today mockup" width="220" /> |
+| **Today** — session with Sweat Buddy wordmark, slots, Complete CTA, gym control. Phase 0 PNG still shows the former Garage wordmark. | <img src="docs/screenshots/today.png" alt="Today mockup" width="220" /> |
 | **Week** — calm Mon–Sun list with today highlighted | <img src="docs/screenshots/week.png" alt="Week mockup" width="220" /> |
 | **Log results** — session score + per-slot loads/notes | <img src="docs/screenshots/log-results.png" alt="Log results mockup" width="220" /> |
 | **Gyms management** — list, Default, create from template | <img src="docs/screenshots/gyms-management.png" alt="Gyms management mockup" width="220" /> |
@@ -193,4 +195,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone is always authoritative for training. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut).
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** Through gym equipment attributes (#13). This PR adds the **Apple Watch companion**.
+- **On `main`:** Through the short Session logged celebration (#15), including the Apple Watch companion.
+- User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

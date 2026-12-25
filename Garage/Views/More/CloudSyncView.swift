@@ -51,7 +51,7 @@ struct CloudSyncView: View {
                 statusRow(
                     icon: "arrow.clockwise.circle",
                     title: "Restart required",
-                    detail: "Quit and reopen Garage to apply the iCloud sync change."
+                    detail: "Quit and reopen Sweat Buddy to apply the iCloud sync change."
                 )
             }
 
@@ -124,7 +124,7 @@ struct CloudSyncView: View {
             statusRow(
                 icon: "wifi.slash",
                 title: "Offline",
-                detail: "No network right now. Keep training — Garage will sync when you’re back online."
+                detail: "No network right now. Keep training — Sweat Buddy will sync when you’re back online."
             )
         case .error:
             statusRow(

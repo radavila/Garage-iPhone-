@@ -1,6 +1,6 @@
 # Apple Watch companion
 
-Garage ships a **watchOS 10+** companion (`GarageWatch`) paired with the iPhone app. The phone remains the SwiftData source of truth; the Watch mirrors today’s adapted session over **WatchConnectivity**.
+Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iPhone app. The Watch display name is **Sweat Buddy**. The phone remains the SwiftData source of truth; the Watch mirrors today’s adapted session over **WatchConnectivity**. Internal scheme, target, and bundle IDs stay `Garage` / `GarageWatch` / `com.garage.Garage`.
 
 ## What the Watch shows
 
@@ -18,9 +18,9 @@ Non-goals (v1): gym inventory editing, coach import, iCloud toggle, Health conne
 
 1. Open `Garage.xcodeproj`.
 2. Select the **GarageWatch** scheme.
-3. Choose a **Watch** destination (paired Watch simulator, or a physical Watch paired to a device that has Garage installed).
+3. Choose a **Watch** destination (paired Watch simulator, or a physical Watch paired to a device that has Sweat Buddy installed).
 4. Set your **Development Team** on both **Garage** and **GarageWatch** targets if needed.
-5. Run (⌘R). Prefer launching **Garage** on the paired iPhone first so today’s session seeds and mirrors.
+5. Run (⌘R). Prefer launching **Sweat Buddy** (Garage scheme) on the paired iPhone first so today’s session seeds and mirrors.
 
 Bundle IDs:
 
@@ -34,7 +34,7 @@ The **Garage** scheme embeds `GarageWatch.app` under the iPhone app’s Watch co
 ## Architecture sketch
 
 ```
-iPhone Garage                          Apple Watch
+iPhone Sweat Buddy                     Apple Watch
 ─────────────                          ───────────
 SwiftData + AdaptationEngine
         │
