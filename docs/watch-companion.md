@@ -10,7 +10,7 @@ Garage ships a **watchOS 10+** companion (`GarageWatch`) paired with the iPhone 
 | **Active gym** | Name from phone `UserSettings.activeGymId` |
 | **Start** | Local “in progress” state + notify phone (no separate phone persistence) |
 | **Complete** | Wrist score (Digital Crown / steppers) → phone marks workout complete + `SessionResult` score |
-| **Full log on iPhone** | Asks phone to open the full Log results sheet for per-slot loads/notes |
+| **Full log on iPhone** | Asks phone to open the full Log results sheet for per-slot loads/notes. Saving on the phone shows the short logged celebration. |
 
 Non-goals (v1): gym inventory editing, coach import, iCloud toggle, Health connect UI, complications.
 
