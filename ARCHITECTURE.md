@@ -11,7 +11,7 @@ GarageApp (iPhone)
        └─ RootView
             ├─ GarageLoadingView (brief brand-forward startup)
             └─ ContentView (TabView)
-                 ├─ TodayView      → AdaptationEngine + LogResultsView + save celebration + Watch publish
+                 ├─ TodayView      → AdaptationEngine + LogResultsView + Session complete / New best + Watch publish
                  ├─ WeekView       → week plan query + Generate week
                  ├─ GymsView       → create / edit / default / delete
                  └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
@@ -28,8 +28,8 @@ GarageWatchApp (watchOS)
 | `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
 | `UserSettings` | `methodologyKey`, `activeGymId`, `appleHealthSyncEnabled` |
-| `Workout` / `WorkoutSlot` | Planned session + ordered slots |
-| `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`** |
+| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start |
+| `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`) |
 | `Gym` / `GymEquipment` | Named profile + toggleable inventory; optional discrete `attributeValues` (`weightSet` / `heightSet`) + unit |
 | `MovementSubstitution` | Priority-ordered from→to movement swaps |
 
@@ -97,7 +97,7 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 1. **Publish** — `WatchSessionBuilder` builds `WatchTodayPayload` (active gym name + adapted slots) after Today refreshes; `PhoneWatchBridge` calls `WCSession.updateApplicationContext`.
 2. **Shared types** — `GarageShared/WatchSessionPayload.swift` is compiled into both targets.
-3. **Commands** — Watch sends `startSession`, `completeSimple` (score only), or `openFullLog`. Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, Today shows a short logged celebration.
+3. **Commands** — Watch sends `startSession` (persists `Workout.startedAt`), `completeSimple` (score only), `openFullLog`, or `finishCelebration` (records time domains on **Completed**). Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, and after Watch simple Complete while Garage is in the foreground, the phone shows the full **Session complete** celebration. Watch shows the compact celebration after a wrist save and after a phone save that completes the mirrored session. **Completed** is the only exit. If that save set a new record, **New best** follows. Log **Close** shows neither screen.
 4. **Non-goals** — Watch inventory editing, coach import, iCloud/Health settings, complications (see [docs/watch-companion.md](./docs/watch-companion.md)).
 
 ## Visual language

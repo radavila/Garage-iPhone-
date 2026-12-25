@@ -12,6 +12,48 @@ enum SessionCompletionService {
         let notes: String
     }
 
+    /// Persist session start once. Phone Complete and Watch Start both call this.
+    @MainActor
+    static func markStarted(workout: Workout, context: ModelContext) {
+        guard !workout.isCompleted, !workout.isRestDay else { return }
+        guard workout.startedAt == nil else { return }
+        workout.startedAt = .now
+        try? context.save()
+    }
+
+    /// Writes duration fields onto the saved result. First successful write wins.
+    /// Does not use `estimatedMinutes`. Leaves duration empty when start is missing.
+    @MainActor
+    @discardableResult
+    static func recordCompletedTimeDomains(workoutId: String, context: ModelContext) -> SessionResult? {
+        var workoutDescriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate { $0.id == workoutId }
+        )
+        workoutDescriptor.fetchLimit = 1
+        guard let workout = try? context.fetch(workoutDescriptor).first else { return nil }
+
+        let resultDescriptor = FetchDescriptor<SessionResult>(
+            predicate: #Predicate { $0.workoutId == workoutId }
+        )
+        let matches = (try? context.fetch(resultDescriptor)) ?? []
+        guard let result = matches.max(by: { $0.loggedAt < $1.loggedAt }) else { return nil }
+
+        if result.endedAt != nil {
+            return result
+        }
+
+        let endedAt = workout.completedAt ?? result.loggedAt
+        result.endedAt = endedAt
+        result.startedAt = workout.startedAt
+        if let startedAt = workout.startedAt {
+            let seconds = max(0, Int(endedAt.timeIntervalSince(startedAt)))
+            result.durationSeconds = seconds
+            result.timeDomain = SessionTimeDomain.label(forDurationSeconds: seconds)
+        }
+        try? context.save()
+        return result
+    }
+
     @MainActor
     @discardableResult
     static func complete(

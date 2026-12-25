@@ -12,7 +12,6 @@ struct TodayView: View {
 
     @State private var presentedSheet: TodayPresentedSheet?
     @State private var adaptedSlots: [AdaptedSlot] = []
-    @State private var showLoggedCelebration = false
     @ObservedObject private var watchBridge = PhoneWatchBridge.shared
 
     private var methodology: TrainingMethodology {
@@ -85,20 +84,17 @@ struct TodayView: View {
         .sheet(item: $presentedSheet) { sheet in
             switch sheet {
             case .log(let workout):
-                LogResultsView(workout: workout) {
+                LogResultsView(workout: workout) { result in
                     PhoneWatchBridge.shared.publishTodayIfPossible()
-                    showLoggedCelebration = true
+                    SessionFinishCoordinator.shared.presentAfterPhoneSave(
+                        workout: workout,
+                        result: result,
+                        context: modelContext
+                    )
                 }
             case .gymSwitcher:
                 ActiveGymSwitcherSheet {
                     refreshAdaptation()
-                }
-            }
-        }
-        .overlay {
-            if showLoggedCelebration {
-                WorkoutLoggedCelebrationView {
-                    showLoggedCelebration = false
                 }
             }
         }
@@ -109,6 +105,7 @@ struct TodayView: View {
                 watchBridge.pendingOpenLogWorkoutId = nil
                 return
             }
+            SessionCompletionService.markStarted(workout: workout, context: modelContext)
             presentedSheet = .log(workout)
             watchBridge.pendingOpenLogWorkoutId = nil
         }
@@ -202,6 +199,7 @@ struct TodayView: View {
                 completedBanner(workout)
             } else {
                 GaragePrimaryButton(title: "Complete") {
+                    SessionCompletionService.markStarted(workout: workout, context: modelContext)
                     presentedSheet = .log(workout)
                 }
                 .accessibilityLabel("Complete session")
@@ -281,6 +279,14 @@ struct TodayView: View {
                 }
                 if let completedAt = workout.completedAt {
                     Text(completedAt, style: .time)
+                        .font(.caption)
+                        .foregroundStyle(GarageTheme.secondaryText)
+                }
+                if let durationLine = SessionDurationFormat.line(
+                    seconds: todayResult?.durationSeconds,
+                    timeDomain: todayResult?.timeDomain
+                ) {
+                    Text(durationLine)
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)
                 }

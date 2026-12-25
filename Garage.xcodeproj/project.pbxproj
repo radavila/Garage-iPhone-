@@ -63,7 +63,11 @@
 		A10000000000000000000036 /* PhoneWatchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000036 /* PhoneWatchBridge.swift */; };
 		A10000000000000000000037 /* WatchSessionBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000037 /* WatchSessionBuilder.swift */; };
 		A10000000000000000000038 /* SessionCompletionService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000038 /* SessionCompletionService.swift */; };
-		A1000000000000000000003A /* WorkoutLoggedCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003A /* WorkoutLoggedCelebrationView.swift */; };
+		A1000000000000000000003A /* WorkoutCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003A /* WorkoutCelebrationView.swift */; };
+		A1000000000000000000003B /* NewBestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003B /* NewBestView.swift */; };
+		A1000000000000000000003C /* SlotValueParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003C /* SlotValueParser.swift */; };
+		A1000000000000000000003D /* PersonalRecordService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003D /* PersonalRecordService.swift */; };
+		A1000000000000000000003E /* SessionFinishCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003E /* SessionFinishCoordinator.swift */; };
 		A10000000000000000000039 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* WatchConnectivity.framework */; };
 		B10000000000000000000001 /* GarageWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* GarageWatchApp.swift */; };
 		B10000000000000000000002 /* WatchSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* WatchSessionStore.swift */; };
@@ -75,6 +79,8 @@
 		B10000000000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* Assets.xcassets */; };
 		B10000000000000000000009 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* WatchConnectivity.framework */; };
 		B1000000000000000000000A /* GarageWatch.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = B30000000000000000000001 /* GarageWatch.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		B1000000000000000000000B /* WatchCelebrationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000B /* WatchCelebrationView.swift */; };
+		B1000000000000000000000C /* WatchNewBestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* WatchNewBestView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -135,7 +141,11 @@
 		A20000000000000000000036 /* PhoneWatchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhoneWatchBridge.swift; sourceTree = "<group>"; };
 		A20000000000000000000037 /* WatchSessionBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionBuilder.swift; sourceTree = "<group>"; };
 		A20000000000000000000038 /* SessionCompletionService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionCompletionService.swift; sourceTree = "<group>"; };
-		A2000000000000000000003A /* WorkoutLoggedCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutLoggedCelebrationView.swift; sourceTree = "<group>"; };
+		A2000000000000000000003A /* WorkoutCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutCelebrationView.swift; sourceTree = "<group>"; };
+		A2000000000000000000003B /* NewBestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NewBestView.swift; sourceTree = "<group>"; };
+		A2000000000000000000003C /* SlotValueParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotValueParser.swift; sourceTree = "<group>"; };
+		A2000000000000000000003D /* PersonalRecordService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalRecordService.swift; sourceTree = "<group>"; };
+		A2000000000000000000003E /* SessionFinishCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionFinishCoordinator.swift; sourceTree = "<group>"; };
 		A20000000000000000000039 /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = System/Library/Frameworks/WatchConnectivity.framework; sourceTree = SDKROOT; };
 		B20000000000000000000001 /* GarageWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageWatchApp.swift; sourceTree = "<group>"; };
 		B20000000000000000000002 /* WatchSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionStore.swift; sourceTree = "<group>"; };
@@ -145,6 +155,8 @@
 		B20000000000000000000006 /* WatchTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchTheme.swift; sourceTree = "<group>"; };
 		B20000000000000000000007 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		B20000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B2000000000000000000000B /* WatchCelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchCelebrationView.swift; sourceTree = "<group>"; };
+		B2000000000000000000000C /* WatchNewBestView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchNewBestView.swift; sourceTree = "<group>"; };
 		B30000000000000000000001 /* GarageWatch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GarageWatch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -313,7 +325,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000017 /* LogResultsView.swift */,
-				A2000000000000000000003A /* WorkoutLoggedCelebrationView.swift */,
+				A2000000000000000000003A /* WorkoutCelebrationView.swift */,
+				A2000000000000000000003B /* NewBestView.swift */,
 			);
 			path = Log;
 			sourceTree = "<group>";
@@ -335,6 +348,9 @@
 				A20000000000000000000036 /* PhoneWatchBridge.swift */,
 				A20000000000000000000037 /* WatchSessionBuilder.swift */,
 				A20000000000000000000038 /* SessionCompletionService.swift */,
+				A2000000000000000000003C /* SlotValueParser.swift */,
+				A2000000000000000000003D /* PersonalRecordService.swift */,
+				A2000000000000000000003E /* SessionFinishCoordinator.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -366,6 +382,8 @@
 				B20000000000000000000004 /* WatchTodayView.swift */,
 				B20000000000000000000005 /* WatchLogScoreView.swift */,
 				B20000000000000000000006 /* WatchTheme.swift */,
+				B2000000000000000000000B /* WatchCelebrationView.swift */,
+				B2000000000000000000000C /* WatchNewBestView.swift */,
 				B20000000000000000000008 /* Info.plist */,
 				B20000000000000000000007 /* Assets.xcassets */,
 			);
@@ -527,7 +545,11 @@
 				A10000000000000000000015 /* SlotResult.swift in Sources */,
 				A10000000000000000000016 /* WeekPlanSeeder.swift in Sources */,
 				A10000000000000000000017 /* LogResultsView.swift in Sources */,
-				A1000000000000000000003A /* WorkoutLoggedCelebrationView.swift in Sources */,
+				A1000000000000000000003A /* WorkoutCelebrationView.swift in Sources */,
+				A1000000000000000000003B /* NewBestView.swift in Sources */,
+				A1000000000000000000003C /* SlotValueParser.swift in Sources */,
+				A1000000000000000000003D /* PersonalRecordService.swift in Sources */,
+				A1000000000000000000003E /* SessionFinishCoordinator.swift in Sources */,
 				A10000000000000000000018 /* GymTemplateKey.swift in Sources */,
 				A10000000000000000000019 /* Gym.swift in Sources */,
 				A1000000000000000000001A /* GymEquipment.swift in Sources */,
@@ -571,6 +593,8 @@
 				B10000000000000000000004 /* WatchTodayView.swift in Sources */,
 				B10000000000000000000005 /* WatchLogScoreView.swift in Sources */,
 				B10000000000000000000006 /* WatchTheme.swift in Sources */,
+				B1000000000000000000000B /* WatchCelebrationView.swift in Sources */,
+				B1000000000000000000000C /* WatchNewBestView.swift in Sources */,
 				B10000000000000000000007 /* WatchSessionPayload.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

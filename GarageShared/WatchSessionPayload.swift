@@ -23,6 +23,14 @@ struct WatchTodayPayload: Codable, Equatable, Sendable {
     }
 }
 
+struct WatchPersonalRecord: Codable, Equatable, Sendable, Identifiable {
+    var id: String
+    var kind: String
+    var title: String
+    var newValue: String
+    var previousBest: String
+}
+
 struct WatchWorkoutPayload: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var title: String
@@ -31,6 +39,11 @@ struct WatchWorkoutPayload: Codable, Equatable, Sendable, Identifiable {
     var isRestDay: Bool
     var loggedScore: Int?
     var slots: [WatchSlotPayload]
+    var completedAt: Date? = nil
+    var loggedAt: Date? = nil
+    var durationSeconds: Int? = nil
+    var timeDomain: String? = nil
+    var newRecords: [WatchPersonalRecord]? = nil
 
     var summaryLine: String {
         if isRestDay { return "Rest day" }
@@ -55,6 +68,8 @@ enum WatchPhoneCommand: String, Codable, Sendable {
     case completeSimple
     /// Ask phone to open full Log results UI.
     case openFullLog
+    /// Watch Completed: record time domains on the saved result.
+    case finishCelebration
 }
 
 struct WatchPhoneMessage: Codable, Sendable {
@@ -73,6 +88,10 @@ struct WatchPhoneMessage: Codable, Sendable {
 
     static func openFullLog(workoutId: String) -> WatchPhoneMessage {
         WatchPhoneMessage(command: .openFullLog, workoutId: workoutId, score: nil, skipDetails: nil)
+    }
+
+    static func finishCelebration(workoutId: String) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .finishCelebration, workoutId: workoutId, score: nil, skipDetails: nil)
     }
 
     func asDictionary() throws -> [String: Any] {

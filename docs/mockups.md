@@ -15,7 +15,7 @@ Calm day list for the week (not a dense dashboard), with today highlighted.
 ![Week](./screenshots/week.png)
 
 ### Log results
-After-session logging: large session score plus per-slot loads and notes; Save result. A successful save returns to Today with a short Session logged animation.
+After-session logging: large session score plus per-slot loads and notes; Save result. A successful Save or Skip shows **Session complete** until **Completed**. Log **Close** returns with no celebration.
 
 ![Log results](./screenshots/log-results.png)
 

@@ -26,7 +26,7 @@ On-device iPhone app for personal strength and conditioning: plan the week, trai
 
 1. Prefer launching **Garage** on the paired iPhone first (seeds today + starts WatchConnectivity).
 2. Select the **GarageWatch** scheme and a **Watch** destination (simulator or device).
-3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist.
+3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist. After a wrist save, Watch shows the same **Session complete** celebration; **Completed** records the time domain.
 
 Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
 
@@ -36,7 +36,7 @@ On first launch the iPhone app seeds equipment, movements, sample gyms, substitu
 
 | Tab | What it does |
 |---|---|
-| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. After a successful save, a short **Session logged** animation plays. |
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. **Generate week** rebuilds incomplete days. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
 | **More** | **Settings** — methodology, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
@@ -129,7 +129,9 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 ## Week + Log
 
 - **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
-- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled. A successful save or skip then shows a short **Session logged** celebration on Today.
+- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled. **Close** saves nothing and shows no celebration.
+- After Save or Skip, phone and Watch show **Session complete** with **You logged today’s session.** Save recaps every logged slot. Skip and Watch simple Complete show score, gym, and time with no slot recap. Exit is **Completed** only — no swipe. **Completed** logs session duration and a time domain: `short` under 10 minutes, `medium` 10 to 20, `long` over 20. Planned `estimatedMinutes` is not the logged time domain. A shorter duration is not a personal record.
+- A **New best** screen appears after **Completed** only when score, or a parseable slot load, time, or rep value, beats prior logs. First-ever values are a baseline. Neither screen replays for a past session.
 
 ## Project layout
 
@@ -164,8 +166,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 5b. iCloud Sync (SwiftData + CloudKit) | Shipped |
 | 5c. Coach import (JSON paste/file → SwiftData) | Shipped |
 | 5d. Generative programming (methodology + gym + results → week) | Shipped |
-| 5e. Apple Watch companion (WatchConnectivity today + simple log) | Shipped (this PR) |
+| 5e. Apple Watch companion (WatchConnectivity today + simple log) | Shipped |
 | 5. Later | Multiplayer / live coach push |
+
+Workout celebration after Save / Skip is in this change: same **Session complete** screen on iPhone and Watch, **Completed** logs time domains, **New best** only when a record is set.
 
 ## Phase 0 mockups
 
@@ -193,4 +197,4 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone is always authoritative for training. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut).
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** Through gym equipment attributes (#13). This PR adds the **Apple Watch companion**.
+- **On `main`:** Through the Watch companion and blank Complete-sheet fix (#15). This change replaces the short Session logged card with the workout celebration.

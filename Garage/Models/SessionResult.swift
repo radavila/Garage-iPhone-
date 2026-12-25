@@ -14,6 +14,14 @@ final class SessionResult {
     var gymId: String?
     /// UUID string of the `HKWorkout` saved to Apple Health (nil if not synced).
     var healthKitWorkoutUUID: String?
+    /// Copied from `Workout.startedAt` when Completed is tapped.
+    var startedAt: Date? = nil
+    /// `Workout.completedAt` at save. Written when Completed is tapped, not when the button is pressed.
+    var endedAt: Date? = nil
+    /// `endedAt - startedAt` in seconds. Empty when start was never stored.
+    var durationSeconds: Int? = nil
+    /// `short` / `medium` / `long` from `durationSeconds`. Never copied from `estimatedMinutes`.
+    var timeDomain: String? = nil
 
     @Relationship(deleteRule: .cascade, inverse: \SlotResult.sessionResult)
     var slotResults: [SlotResult]
@@ -26,6 +34,10 @@ final class SessionResult {
         notes: String = "",
         gymId: String? = nil,
         healthKitWorkoutUUID: String? = nil,
+        startedAt: Date? = nil,
+        endedAt: Date? = nil,
+        durationSeconds: Int? = nil,
+        timeDomain: String? = nil,
         slotResults: [SlotResult] = []
     ) {
         self.id = id
@@ -35,6 +47,10 @@ final class SessionResult {
         self.notes = notes
         self.gymId = gymId
         self.healthKitWorkoutUUID = healthKitWorkoutUUID
+        self.startedAt = startedAt
+        self.endedAt = endedAt
+        self.durationSeconds = durationSeconds
+        self.timeDomain = timeDomain
         self.slotResults = slotResults
     }
 
