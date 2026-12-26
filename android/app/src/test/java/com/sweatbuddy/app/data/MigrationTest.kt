@@ -1,0 +1,110 @@
+package com.sweatbuddy.app.data
+
+import androidx.room.Room
+import androidx.room.testing.MigrationTestHelper
+import androidx.sqlite.db.SupportSQLiteDatabase
+import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [35])
+class MigrationTest {
+    @get:Rule
+    val helper = MigrationTestHelper(
+        InstrumentationRegistry.getInstrumentation(),
+        AppDatabase::class.java,
+        emptyList(),
+        FrameworkSQLiteOpenHelperFactory(),
+    )
+
+    @Test
+    fun migrate1To2KeepsDataAndFillsScaleColumns() {
+        helper.createDatabase(DB_NAME, 1).use { db -> insertVersion1Rows(db) }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME, 2, true, AppDatabase.MIGRATION_1_2)
+
+        db.query(
+            "SELECT methodologySource, timeBias, loadBias, baseEstimatedMinutes, fitnessLevelKey, startedAt FROM workouts WHERE id = 'w1'",
+        ).use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("settings", cursor.getString(0))
+            assertEquals("planned", cursor.getString(1))
+            assertEquals("prescribed", cursor.getString(2))
+            assertEquals(40, cursor.getInt(3))
+            assertEquals("training", cursor.getString(4))
+            assertEquals(true, cursor.isNull(5))
+        }
+        db.query("SELECT basePrescription FROM workout_slots WHERE id = 's1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("5×5 @ RPE 7", cursor.getString(0))
+        }
+        db.query("SELECT score, gymId, durationSeconds, timeFit FROM session_results WHERE id = 'r1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals(90, cursor.getInt(0))
+            assertEquals("gym-home", cursor.getString(1))
+            assertEquals(true, cursor.isNull(2))
+            assertEquals(true, cursor.isNull(3))
+        }
+        db.query("SELECT loadText FROM slot_results WHERE id = 'sr1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("3×5 @ 185 lb", cursor.getString(0))
+        }
+        db.query("SELECT methodologyKey, fitnessLevelKey FROM user_settings WHERE id = 'default'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("strength", cursor.getString(0))
+            assertEquals("training", cursor.getString(1))
+        }
+        db.close()
+    }
+
+    @Test
+    fun version1DatabaseOpensOnLatestThroughAllMigrations() {
+        helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
+
+        val database = Room.databaseBuilder(
+            ApplicationProvider.getApplicationContext(),
+            AppDatabase::class.java,
+            LATEST_DB_NAME,
+        )
+            .addMigrations(*AppDatabase.ALL_MIGRATIONS)
+            .allowMainThreadQueries()
+            .build()
+        try {
+            val dao = database.dao()
+            runBlocking {
+                val workout = dao.workout("w1")
+                assertEquals("Lower strength", workout?.title)
+                assertEquals(40, workout?.baseEstimatedMinutes)
+                assertNull(workout?.startedAt)
+                assertEquals(listOf("3×5 @ 185 lb"), dao.slotResultsFor("r1").map { it.loadText })
+                assertEquals("gym-home", dao.result("r1")?.gymId)
+                assertEquals("Home Garage", dao.gyms().single().name)
+            }
+        } finally {
+            database.close()
+        }
+    }
+
+    private fun insertVersion1Rows(db: SupportSQLiteDatabase) {
+        db.execSQL("INSERT INTO user_settings (id, methodologyKey, activeGymId, healthSyncEnabled, updatedAt) VALUES ('default', 'strength', 'gym-home', 0, 0)")
+        db.execSQL("INSERT INTO gyms (id, name, templateKey, isDefault, createdAt, updatedAt) VALUES ('gym-home', 'Home Garage', 'full_garage_gym', 1, 0, 0)")
+        db.execSQL("INSERT INTO workouts (id, title, scheduledDate, estimatedMinutes, methodologyKey, isCompleted, completedAt, createdAt) VALUES ('w1', 'Lower strength', 0, 40, 'strength', 1, 1000, 0)")
+        db.execSQL("INSERT INTO workout_slots (id, workoutId, position, movementKey, movementName, pattern, prescription, notes) VALUES ('s1', 'w1', 1, 'back_squat', 'Back squat', 'squat', '5×5 @ RPE 7', '')")
+        db.execSQL("INSERT INTO session_results (id, workoutId, score, loggedAt, notes, gymId, healthConnectRecordId) VALUES ('r1', 'w1', 90, 2000, '', 'gym-home', NULL)")
+        db.execSQL("INSERT INTO slot_results (id, sessionResultId, position, movementKey, movementName, pattern, loadText, notes) VALUES ('sr1', 'r1', 1, 'back_squat', 'Back squat', 'squat', '3×5 @ 185 lb', 'solid')")
+    }
+
+    private companion object {
+        const val DB_NAME = "migration-test.db"
+        const val LATEST_DB_NAME = "migration-latest-test.db"
+    }
+}

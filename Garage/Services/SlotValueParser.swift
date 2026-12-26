@@ -73,7 +73,7 @@ enum SlotValueParser {
         guard !trimmed.isEmpty else { return nil }
         if parseLoad(trimmed) != nil { return nil }
         if parseTime(trimmed) != nil { return nil }
-        if parseDistance(trimmed) != nil { return nil }
+        if parseDistance(trimmed) { return nil }
 
         if let match = firstMatch(#"(\d+)\s*[x×]\s*(\d+)"#, in: trimmed) {
             guard let reps = Int(match[2]) else { return nil }

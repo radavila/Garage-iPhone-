@@ -14,7 +14,8 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **5d. Generative programming** | `WeekPlanGenerator` from methodology + active gym + recent results; Generate week on Week/More with confirm; keep completed; AdaptationEngine still render-time | Shipped |
 | **5e. Apple Watch companion** | watchOS target; WatchConnectivity mirror of today + active gym; Start/Complete + simple score; handoff to phone Log | Shipped |
 | **6. Android phone** | Sweat Buddy Compose app; Room store; Today / Week / Log / Gyms / Settings; coach import; Health Connect workout write | Shipped |
-| **7. Workout scaling** | Fitness level, per-workout methodology, time/load scale, gym-constrained prescriptions, post-workout scaling check on iPhone, Watch, and Android | This change |
+| **7. Workout scaling** | Fitness level, per-workout methodology, time/load scale, gym-constrained prescriptions, post-workout scaling check on iPhone, Watch, and Android | Shipped |
+| **Test harness** | iPhone `GarageTests` target, Room schema export + Robolectric migration tests, Android screens split into per-screen files | This change |
 | **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant

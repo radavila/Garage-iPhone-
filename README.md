@@ -17,7 +17,7 @@ Internal identifiers that stay unchanged: repo `Garage-iPhone-`, schemes/targets
 - **Apple Health / HealthKit:** physical device preferred. Enable the **HealthKit** capability (entitlements ship in-repo). On first connect, grant read/write in the system sheet. Some simulators report Health as unavailable — the More tab shows a clear unavailable state.
 - **iCloud Sync (CloudKit):** sign in to iCloud on the device/simulator. Enable the **iCloud → CloudKit** capability (entitlements ship in-repo; container `iCloud.com.garage.Garage`). Sync is **off by default**; turn it on in **More**. Changing the toggle requires quitting and reopening Sweat Buddy so the SwiftData store can open with or without CloudKit.
 
-> **Cloud agents cannot compile or run this iOS / watchOS app.** Build and preview locally in Xcode / Simulator only. The Android app can be built with the Gradle wrapper under `android/`.
+> **Linux cloud agents cannot compile or run this iOS / watchOS app.** Build, test, and preview on a Mac (local or cloud) in Xcode / Simulator. The Android app builds and tests with the Gradle wrapper under `android/`, no emulator needed. See [Tests](#tests).
 
 ## Open & run
 
@@ -42,6 +42,16 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
 Android covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+
+## Tests
+
+| Platform | Command | What runs |
+|---|---|---|
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling |
+| Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug` | JVM tests: `ParityTest` plus Robolectric `MigrationTest` for Room schema upgrades; debug APK |
+
+Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
 On first launch the iPhone app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Sweat Buddy wordmark + short progress) shows briefly at startup, then fades into the Today tabs. The Home Screen and Watch display name is **Sweat Buddy**.
 
@@ -174,6 +184,9 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 
 ```
 android/                # Sweat Buddy Android app (Compose + Room)
+  app/schemas/          # Exported Room schema JSON per version (committed; migration test assets)
+  app/src/main/…/ui/    # MainShell + one folder per screen: today/, week/, log/, gyms/, more/, components/
+  app/src/test/         # ParityTest + Robolectric MigrationTest
 Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
   ContentView.swift     # Tab shell: Today | Week | Gyms | More
@@ -182,7 +195,8 @@ Garage/                 # iPhone app
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
   Services/             # AdaptationEngine, Watch bridge/builder, HealthKit, CloudSync, …
-  Views/                # Today, Week, Gyms, More, Log
+  Views/                # Today (incl. TodaySlotRow), Week, Gyms, More, Log
+GarageTests/            # XCTest unit tests hosted in Garage.app
 GarageShared/           # Codable WatchConnectivity payload (both targets)
 GarageWatch/            # watchOS companion (Today + simple log)
 docs/                   # Phases, Watch setup, Android setup, coach import schema, mockups
@@ -206,9 +220,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 5d. Generative programming (methodology + gym + results → week) | Shipped |
 | 5e. Apple Watch companion (WatchConnectivity today + simple log) | Shipped |
 | 6. Android phone app (Sweat Buddy, Health Connect write) | Shipped |
-| 5. Later | Multiplayer / live coach push; Wear OS and Android backup |
+| 7. Workout scaling (fitness level, per-workout methodology, time and load, scaling check) | Shipped |
+| Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-Workout scaling is in this change: fitness level, per-workout methodology, pre-workout time and load, gym-constrained prescriptions, and a post-workout scaling check on iPhone, Watch, and Android.
+This change adds the test harness: the `GarageTests` iPhone target, Room schema export with migration tests, and smaller Android screen files. The one behavior change is an iPhone fix the new tests found: rep counts such as `3×12` now count toward **New best** as documented (before, the rep parser never returned a value).
 
 ## Phase 0 mockups
 
@@ -230,6 +245,7 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 - [docs/phases.md](./docs/phases.md) — phase map vs product plan
 - [docs/watch-companion.md](./docs/watch-companion.md) — Watch scheme, destinations, WatchConnectivity
 - [docs/android-setup.md](./docs/android-setup.md) — Android build, Health Connect, and platform gaps
+- [docs/testing.md](./docs/testing.md) — iPhone tests, Watch build, Android JVM tests, Room and SwiftData migration rules
 - [docs/coach-import-schema.md](./docs/coach-import-schema.md) — portable coach JSON schema
 - [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
 
@@ -237,5 +253,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), and the Android phone app (#18). This change adds workout scaling on iPhone, Watch, and Android.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), and workout scaling (#19). This change adds the test harness and splits the Android screens into smaller files with no behavior change.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

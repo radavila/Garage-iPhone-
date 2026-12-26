@@ -115,9 +115,16 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 - Log **Save** and **Skip** persist the Room result first. If **Save sessions to Health** is on and exercise write permission is granted, `HealthConnectService` inserts one exercise session and stores the record id on the result.
 - More shows Health Connect as **Not available**, **Not connected**, **Access denied**, or the connected toggle and light readout.
 - The finish moment is still the short **Session logged** card, then **Scaling**. iPhone and Watch use **Session complete**, **Completed**, **New best**, then **Scaling**.
-- Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1.
+- Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1. Schemas are exported to `android/app/schemas/`; `AppDatabase.ALL_MIGRATIONS` lists every migration and `MigrationTest` checks them on the JVM.
+- Compose UI is split per screen: `ui/MainShell.kt` hosts the tabs, and `ui/today/`, `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/`, and `ui/components/` hold the screens and shared pieces.
 
 See [docs/android-setup.md](./docs/android-setup.md).
+
+## Tests
+
+- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, and `WorkoutScaler`, using `GarageModelContainer.make(inMemory: true)`.
+- **Android:** JVM tests only (`ParityTest`, Robolectric `MigrationTest`), so verification needs no emulator.
+- Shared rules use the same input tables on both platforms. See [docs/testing.md](docs/testing.md).
 
 ## Out of scope (current tree)
 
