@@ -19,11 +19,15 @@ enum WeekPlanGenerator {
     struct SlotSpec: Equatable {
         var movementKey: String
         var prescription: String
+        var blueprintPrescription: String
+        var basePrescription: String
     }
 
     struct DayPlan: Equatable {
         var title: String
         var estimatedMinutes: Int
+        var blueprintMinutes: Int
+        var methodology: TrainingMethodology
         var slots: [SlotSpec]
 
         var isRest: Bool { slots.isEmpty }
@@ -46,6 +50,7 @@ enum WeekPlanGenerator {
 
     struct Preview: Equatable {
         var methodology: TrainingMethodology
+        var fitnessLevel: FitnessLevel
         var gymName: String?
         var days: [DayOutcome]
         var plans: [DayPlan]
@@ -97,7 +102,9 @@ enum WeekPlanGenerator {
                         dayLabel: dayLabels[offset],
                         title: plan.title,
                         action: .willRefresh,
-                        detail: plan.isRest ? "Refresh incomplete → Rest" : "Refresh incomplete → \(plan.slots.count) slots"
+                        detail: plan.isRest
+                            ? "Refresh incomplete → Rest · \(plan.methodology.label)"
+                            : "Refresh incomplete → \(plan.slots.count) slots · \(plan.methodology.label)"
                     )
                 )
             } else {
@@ -108,14 +115,16 @@ enum WeekPlanGenerator {
                         dayLabel: dayLabels[offset],
                         title: plan.title,
                         action: .willInsert,
-                        detail: plan.isRest ? "Insert Rest" : "Insert \(plan.slots.count) slots"
+                        detail: plan.isRest
+                            ? "Insert Rest · \(plan.methodology.label)"
+                            : "Insert \(plan.slots.count) slots · \(plan.methodology.label)"
                     )
                 )
             }
         }
 
         var notes: [String] = [
-            "Prescribed for \(ctx.methodology.label); AdaptationEngine still adapts on Today for \(ctx.gym?.name ?? "active gym")."
+            "Prescribed from Settings \(ctx.methodology.label) and fitness \(ctx.fitness.label), with per-day methodology overrides kept. AdaptationEngine still adapts on Today for \(ctx.gym?.name ?? "active gym")."
         ]
         if !ctx.recentMovementKeys.isEmpty {
             notes.append("Variety bias avoids \(min(ctx.recentMovementKeys.count, 8)) recently logged movements when alternatives exist.")
@@ -132,6 +141,7 @@ enum WeekPlanGenerator {
 
         return Preview(
             methodology: ctx.methodology,
+            fitnessLevel: ctx.fitness,
             gymName: ctx.gym?.name,
             days: days,
             plans: plans,
@@ -158,6 +168,7 @@ enum WeekPlanGenerator {
                 continue
             }
 
+            let source: MethodologySource = existing?.methodologySourceValue == .override ? .override : .settings
             if let existing {
                 context.delete(existing)
                 refreshed += 1
@@ -165,7 +176,15 @@ enum WeekPlanGenerator {
                 inserted += 1
             }
 
-            try insert(plan: plan, on: day, methodology: ctx.methodology, movements: ctx.movementsByKey, context: context)
+            try insert(
+                plan: plan,
+                on: day,
+                methodology: plan.methodology,
+                source: source,
+                fitness: ctx.fitness,
+                movements: ctx.movementsByKey,
+                context: context
+            )
         }
 
         try context.save()
@@ -182,6 +201,7 @@ enum WeekPlanGenerator {
 
     private struct GeneratorContext {
         var methodology: TrainingMethodology
+        var fitness: FitnessLevel
         var gym: Gym?
         var inventory: Set<String>
         var inventoryProfile: GymInventoryProfile
@@ -196,6 +216,7 @@ enum WeekPlanGenerator {
     private static func loadContext(context: ModelContext) throws -> GeneratorContext {
         let settings = try fetchSettings(context: context)
         let methodology = settings.methodology
+        let fitness = settings.fitnessLevel
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
         guard let weekStart = mondayStart(containing: today, calendar: calendar) else {
@@ -242,6 +263,7 @@ enum WeekPlanGenerator {
 
         return GeneratorContext(
             methodology: methodology,
+            fitness: fitness,
             gym: gym,
             inventory: inventory,
             inventoryProfile: inventoryProfile,
@@ -268,33 +290,98 @@ enum WeekPlanGenerator {
         var slots: [SlotBlueprint]
     }
 
+    static func dayPlan(
+        offset: Int,
+        methodology: TrainingMethodology,
+        fitness: FitnessLevel,
+        timeBias: TimeBias,
+        context: ModelContext
+    ) throws -> DayPlan {
+        let ctx = try loadContext(context: context)
+        let days = blueprints(for: methodology)
+        let index = min(max(offset, 0), days.count - 1)
+        return makeDayPlan(
+            blueprint: days[index],
+            methodology: methodology,
+            fitness: fitness,
+            timeBias: timeBias,
+            ctx: ctx
+        )
+    }
+
     private static func makeWeekPlans(ctx: GeneratorContext) -> [DayPlan] {
-        blueprints(for: ctx.methodology).map { day in
-            guard !day.slots.isEmpty else {
-                return DayPlan(title: day.title, estimatedMinutes: 0, slots: [])
+        (0..<7).map { offset in
+            let day = ctx.calendar.date(byAdding: .day, value: offset, to: ctx.weekStart) ?? ctx.weekStart
+            let existing = ctx.workoutsByDay[ctx.calendar.startOfDay(for: day)]
+            let methodology: TrainingMethodology
+            if let existing, existing.methodologySourceValue == .override, !existing.isCompleted {
+                methodology = existing.methodology
+            } else {
+                methodology = ctx.methodology
             }
-            var used = Set<String>()
-            let slots: [SlotSpec] = day.slots.compactMap { slot in
-                guard let key = pickMovement(
-                    preferredKeys: slot.preferredKeys,
-                    pattern: slot.pattern,
-                    inventory: ctx.inventory,
-                    profile: ctx.inventoryProfile,
-                    recentKeys: ctx.recentMovementKeys,
-                    usedThisDay: used,
-                    movements: ctx.movements
-                ) else { return nil }
-                used.insert(key)
-                let movement = ctx.movementsByKey[key]
-                let prescription = PrescriptionTuning.apply(
-                    base: slot.prescription,
-                    movement: movement,
-                    profile: ctx.inventoryProfile
-                )
-                return SlotSpec(movementKey: key, prescription: prescription)
-            }
-            return DayPlan(title: day.title, estimatedMinutes: day.estimatedMinutes, slots: slots)
+            let days = blueprints(for: methodology)
+            return makeDayPlan(
+                blueprint: days[offset],
+                methodology: methodology,
+                fitness: ctx.fitness,
+                timeBias: .planned,
+                ctx: ctx
+            )
         }
+    }
+
+    private static func makeDayPlan(
+        blueprint: DayBlueprint,
+        methodology: TrainingMethodology,
+        fitness: FitnessLevel,
+        timeBias: TimeBias,
+        ctx: GeneratorContext
+    ) -> DayPlan {
+        guard !blueprint.slots.isEmpty else {
+            return DayPlan(
+                title: blueprint.title,
+                estimatedMinutes: 0,
+                blueprintMinutes: 0,
+                methodology: methodology,
+                slots: []
+            )
+        }
+        var used = Set<String>()
+        let slots: [SlotSpec] = blueprint.slots.compactMap { slot in
+            guard let key = pickMovement(
+                preferredKeys: slot.preferredKeys,
+                pattern: slot.pattern,
+                inventory: ctx.inventory,
+                profile: ctx.inventoryProfile,
+                recentKeys: ctx.recentMovementKeys,
+                usedThisDay: used,
+                movements: ctx.movements
+            ) else { return nil }
+            used.insert(key)
+            let movement = ctx.movementsByKey[key]
+            let fitnessText = WorkoutScaler.applyFitness(slot.prescription, fitness: fitness)
+            let stamped = PrescriptionTuning.apply(
+                base: fitnessText,
+                movement: movement,
+                profile: ctx.inventoryProfile,
+                fitness: fitness
+            )
+            let timed = WorkoutScaler.applyTimeBias(stamped, bias: timeBias)
+            return SlotSpec(
+                movementKey: key,
+                prescription: timed,
+                blueprintPrescription: slot.prescription,
+                basePrescription: stamped
+            )
+        }
+        let baseMinutes = WorkoutScaler.scaleMinutes(blueprint.estimatedMinutes, fitness: fitness)
+        return DayPlan(
+            title: blueprint.title,
+            estimatedMinutes: WorkoutScaler.applyTimeBias(minutes: baseMinutes, bias: timeBias),
+            blueprintMinutes: blueprint.estimatedMinutes,
+            methodology: methodology,
+            slots: slots
+        )
     }
 
     private static func pickMovement(
@@ -556,14 +643,22 @@ enum WeekPlanGenerator {
         plan: DayPlan,
         on day: Date,
         methodology: TrainingMethodology,
+        source: MethodologySource,
+        fitness: FitnessLevel,
         movements: [String: Movement],
         context: ModelContext
     ) throws {
+        let baseMinutes = WorkoutScaler.scaleMinutes(plan.blueprintMinutes, fitness: fitness)
         let workout = Workout(
             title: plan.title,
             scheduledDate: day,
             estimatedMinutes: plan.estimatedMinutes,
-            methodologyKey: methodology.rawValue
+            methodologyKey: methodology.rawValue,
+            methodologySource: source.rawValue,
+            timeBias: TimeBias.planned.rawValue,
+            loadBias: LoadBias.prescribed.rawValue,
+            baseEstimatedMinutes: baseMinutes,
+            fitnessLevelKey: fitness.rawValue
         )
 
         for (index, slotSpec) in plan.slots.enumerated() {
@@ -573,7 +668,8 @@ enum WeekPlanGenerator {
                 movementKey: movement.key,
                 movementName: movement.name,
                 pattern: movement.movementPattern,
-                prescription: slotSpec.prescription
+                prescription: slotSpec.prescription,
+                basePrescription: slotSpec.basePrescription
             )
             slot.workout = workout
             workout.slots.append(slot)

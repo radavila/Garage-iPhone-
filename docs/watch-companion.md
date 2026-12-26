@@ -6,10 +6,10 @@ Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iP
 
 | Surface | Behavior |
 |---|---|
-| **Today** | Session title, adapted slot list (movement + prescription), pattern / Adapted marks |
+| **Today** | Session title, scaled adapted slot list (movement + prescription), pattern / Adapted marks. Methodology, fitness, time, and load stay on the phone. |
 | **Active gym** | Name from phone `UserSettings.activeGymId` |
 | **Start** | Local “in progress” state + phone persists `Workout.startedAt` |
-| **Complete** | Wrist score (Digital Crown / steppers) → phone marks workout complete + `SessionResult` score. Watch then shows compact **Session complete**. If Sweat Buddy on iPhone is in the foreground, the phone also shows the full celebration. **Completed** on Watch records duration and time domain. |
+| **Complete** | Wrist score (Digital Crown / steppers) → phone marks workout complete + `SessionResult` score. Watch then shows compact **Session complete**. If Sweat Buddy on iPhone is in the foreground, the phone also shows the full celebration. **Completed** on Watch records duration and time domain. After that finish moment, Watch can show the one-line **Scaling** fit the phone wrote. |
 | **Full log on iPhone** | Asks phone to open the full Log results sheet for per-slot loads/notes. Saving or skipping on the phone shows the phone celebration. Watch shows the compact celebration when the completed session arrives. |
 
 Non-goals (v1): gym inventory editing, coach import, iCloud toggle, Health connect UI, complications.

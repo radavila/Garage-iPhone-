@@ -23,7 +23,7 @@ HealthKit / Apple Health payloads are **not** part of this format and are ignore
 | `title` | string | yes | Session title |
 | `scheduledDate` | string | yes | Prefer `yyyy-MM-dd`; full ISO-8601 accepted |
 | `estimatedMinutes` | int | yes | Duration estimate |
-| `methodologyKey` | string | no | One of: `strength`, `hypertrophy`, `power`, `general_conditioning`, `endurance`, `hiit_fat_loss`. Invalid/missing → `general_conditioning` |
+| `methodologyKey` | string | no | One of: `strength`, `hypertrophy`, `power`, `general_conditioning`, `endurance`, `hiit_fat_loss`. Invalid/missing → `general_conditioning`. Import keeps this key and does not change Settings. Fitness, time bias, and load bias start at the defaults until the user scales that day. |
 | `slots` | array | yes | Ordered movement slots |
 
 **Conflict rule:** same `id`, or same calendar day as an existing local workout (v1 plans one session per day).

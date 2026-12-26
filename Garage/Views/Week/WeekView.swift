@@ -5,6 +5,7 @@ struct WeekView: View {
     @Environment(\.modelContext) private var modelContext
     @Query(sort: \Workout.scheduledDate) private var workouts: [Workout]
     @Query private var settings: [UserSettings]
+    @State private var selectedWorkout: Workout?
 
     private let dayLetters = ["M", "T", "W", "T", "F", "S", "S"]
     private let dayLabels = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
@@ -54,6 +55,9 @@ struct WeekView: View {
         }
         .onChange(of: settings.first?.methodologyKey) { _, _ in
             try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
+        }
+        .sheet(item: $selectedWorkout) { workout in
+            WeekMethodologySheet(workout: workout)
         }
     }
 
@@ -137,8 +141,15 @@ struct WeekView: View {
             Spacer(minLength: 0)
         }
         .padding(.vertical, 14)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if let workout, workout.canEditScale {
+                selectedWorkout = workout
+            }
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel(day: label, workout: workout, isToday: isToday))
+        .accessibilityHint(workout?.canEditScale == true ? "Sets this workout’s methodology." : "")
     }
 
     private func accessibilityLabel(day: String, workout: Workout?, isToday: Bool) -> String {

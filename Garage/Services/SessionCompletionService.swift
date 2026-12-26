@@ -39,6 +39,9 @@ enum SessionCompletionService {
         guard let result = matches.max(by: { $0.loggedAt < $1.loggedAt }) else { return nil }
 
         if result.endedAt != nil {
+            if result.timeFit == nil {
+                ScalingEvaluator.evaluate(workoutId: workoutId, context: context)
+            }
             return result
         }
 
@@ -51,7 +54,7 @@ enum SessionCompletionService {
             result.timeDomain = SessionTimeDomain.label(forDurationSeconds: seconds)
         }
         try? context.save()
-        return result
+        return ScalingEvaluator.evaluate(workoutId: workoutId, context: context) ?? result
     }
 
     @MainActor

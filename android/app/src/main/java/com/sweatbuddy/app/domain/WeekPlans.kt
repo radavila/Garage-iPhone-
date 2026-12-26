@@ -1,6 +1,10 @@
 package com.sweatbuddy.app.domain
 
-data class SlotSpec(val movementKey: String, val prescription: String)
+data class SlotSpec(
+    val movementKey: String,
+    val prescription: String,
+    val basePrescription: String = prescription,
+)
 
 data class SessionSpec(
     val title: String,
@@ -12,6 +16,7 @@ data class DayPlan(
     val title: String,
     val estimatedMinutes: Int,
     val slots: List<SlotSpec>,
+    val blueprintMinutes: Int = estimatedMinutes,
 ) {
     val isRest: Boolean get() = slots.isEmpty()
 }
@@ -150,34 +155,65 @@ object WeekPlanBlueprints {
         profile: GymInventoryProfile,
         recentKeys: Set<String>,
         movements: List<MovementRef>,
+        fitness: FitnessLevel = FitnessLevel.TRAINING,
+        timeBias: TimeBias = TimeBias.PLANNED,
     ): List<DayPlan> {
         val byKey = movements.associateBy { it.key }
         return blueprints(methodology).map { day ->
-            if (day.slots.isEmpty()) {
-                DayPlan(day.title, 0, emptyList())
-            } else {
-                val used = mutableSetOf<String>()
-                val slots = day.slots.mapNotNull { slot ->
-                    val key = pickMovement(
-                        preferredKeys = slot.preferredKeys,
-                        pattern = slot.pattern,
-                        inventory = inventory,
-                        profile = profile,
-                        recentKeys = recentKeys,
-                        usedThisDay = used,
-                        movements = movements,
-                    ) ?: return@mapNotNull null
-                    used += key
-                    val prescription = PrescriptionTuning.apply(
-                        base = slot.prescription,
-                        requiredEquipmentKeys = byKey[key]?.requiredEquipmentKeys.orEmpty(),
-                        profile = profile,
-                    )
-                    SlotSpec(key, prescription)
-                }
-                DayPlan(day.title, day.estimatedMinutes, slots)
-            }
+            dayPlan(day, methodology, inventory, profile, recentKeys, movements, byKey, fitness, timeBias)
         }
+    }
+
+    fun dayPlan(
+        methodology: TrainingMethodology,
+        offset: Int,
+        inventory: Set<String>,
+        profile: GymInventoryProfile,
+        recentKeys: Set<String>,
+        movements: List<MovementRef>,
+        fitness: FitnessLevel,
+        timeBias: TimeBias,
+    ): DayPlan {
+        val days = blueprints(methodology)
+        val day = days[offset.coerceIn(0, days.lastIndex)]
+        return dayPlan(day, methodology, inventory, profile, recentKeys, movements, movements.associateBy { it.key }, fitness, timeBias)
+    }
+
+    private fun dayPlan(
+        day: DayBlueprint,
+        methodology: TrainingMethodology,
+        inventory: Set<String>,
+        profile: GymInventoryProfile,
+        recentKeys: Set<String>,
+        movements: List<MovementRef>,
+        byKey: Map<String, MovementRef>,
+        fitness: FitnessLevel,
+        timeBias: TimeBias,
+    ): DayPlan {
+        if (day.slots.isEmpty()) return DayPlan(day.title, 0, emptyList())
+        val used = mutableSetOf<String>()
+        val slots = day.slots.mapNotNull { slot ->
+            val key = pickMovement(
+                preferredKeys = slot.preferredKeys,
+                pattern = slot.pattern,
+                inventory = inventory,
+                profile = profile,
+                recentKeys = recentKeys,
+                usedThisDay = used,
+                movements = movements,
+            ) ?: return@mapNotNull null
+            used += key
+            val fitnessText = WorkoutScaler.applyFitness(slot.prescription, fitness)
+            val stamped = PrescriptionTuning.apply(
+                base = fitnessText,
+                requiredEquipmentKeys = byKey[key]?.requiredEquipmentKeys.orEmpty(),
+                profile = profile,
+                fitness = fitness,
+            )
+            SlotSpec(key, WorkoutScaler.applyTimeBias(stamped, timeBias), stamped)
+        }
+        val baseMinutes = WorkoutScaler.scaleMinutes(day.estimatedMinutes, fitness)
+        return DayPlan(day.title, WorkoutScaler.applyTimeBias(baseMinutes, timeBias), slots, day.estimatedMinutes)
     }
 
     private fun pickMovement(

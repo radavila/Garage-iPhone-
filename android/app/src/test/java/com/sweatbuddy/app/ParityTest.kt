@@ -9,7 +9,12 @@ import com.sweatbuddy.app.domain.MovementRef
 import com.sweatbuddy.app.domain.SeedCatalog
 import com.sweatbuddy.app.domain.SlotRef
 import com.sweatbuddy.app.domain.SubstitutionRef
+import com.sweatbuddy.app.domain.FitnessLevel
+import com.sweatbuddy.app.domain.LoadBias
+import com.sweatbuddy.app.domain.TimeBias
+import com.sweatbuddy.app.domain.TimeFit
 import com.sweatbuddy.app.domain.TrainingMethodology
+import com.sweatbuddy.app.domain.WorkoutScaler
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -93,5 +98,45 @@ class ParityTest {
         assertEquals(1, document.version)
         assertEquals(2, document.workouts.size)
         assertEquals(2, document.gyms.size)
+    }
+
+    @Test
+    fun fitnessLevelsAreTheFourApprovedLabels() {
+        assertEquals(
+            listOf("Starting", "Building", "Training", "Advanced"),
+            FitnessLevel.entries.map { it.label },
+        )
+        assertEquals(FitnessLevel.TRAINING, FitnessLevel.DEFAULT)
+    }
+
+    @Test
+    fun trainingKeepsBlueprintMinutesAndStartingShortensThem() {
+        assertEquals(40, WorkoutScaler.scaleMinutes(40, FitnessLevel.TRAINING))
+        assertEquals(32, WorkoutScaler.scaleMinutes(40, FitnessLevel.STARTING))
+        assertEquals("4×5", WorkoutScaler.applyFitness("5×5 @ RPE 7", FitnessLevel.STARTING).substringBefore(" @"))
+        assertTrue(WorkoutScaler.applyFitness("5×5 @ RPE 7", FitnessLevel.STARTING).contains("RPE 6"))
+    }
+
+    @Test
+    fun timeBiasIsOneBoundedStepAndSeparateFromLoggedDomain() {
+        assertEquals(32, WorkoutScaler.applyTimeBias(40, TimeBias.SHORTER))
+        assertEquals(48, WorkoutScaler.applyTimeBias(40, TimeBias.LONGER))
+        assertEquals("12 min easy", WorkoutScaler.applyTimeBias("15 min easy", TimeBias.SHORTER))
+        assertEquals(TimeFit.MATCHED, WorkoutScaler.timeFit(40, 40 * 60))
+        assertEquals(TimeFit.UNKNOWN, WorkoutScaler.timeFit(40, null))
+    }
+
+    @Test
+    fun heavierLoadSnapsToStoredGymValueAndDoesNotInventGear() {
+        val profile = GymInventoryProfile(
+            enabledKeys = setOf("dumbbells"),
+            valuesByKey = mapOf("dumbbells" to listOf(10.0, 15.0, 20.0, 25.0)),
+            unitByKey = mapOf("dumbbells" to com.sweatbuddy.app.domain.EquipmentAttributeUnit.LB),
+        )
+        val heavier = WorkoutScaler.applyLoadBias("4×8 · 20 lb", LoadBias.HEAVIER, profile, listOf("dumbbells"))
+        assertEquals("4×8 · 25 lb", heavier)
+        val noGear = WorkoutScaler.applyLoadBias("4×8", LoadBias.HEAVIER, GymInventoryProfile.EMPTY, listOf("dumbbells"))
+        assertEquals("4×8", noGear)
+        assertFalse(noGear.contains("lb"))
     }
 }

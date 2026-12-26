@@ -2,6 +2,12 @@ package com.sweatbuddy.app.data
 
 import com.sweatbuddy.app.domain.AdaptedSlot
 import com.sweatbuddy.app.domain.AdaptationEngine
+import com.sweatbuddy.app.domain.FitnessLevel
+import com.sweatbuddy.app.domain.LoadBias
+import com.sweatbuddy.app.domain.LoadFit
+import com.sweatbuddy.app.domain.MethodologySource
+import com.sweatbuddy.app.domain.TimeBias
+import com.sweatbuddy.app.domain.WorkoutScaler
 import com.sweatbuddy.app.domain.CoachImportDocument
 import com.sweatbuddy.app.domain.CoachImportEquipment
 import com.sweatbuddy.app.domain.CoachImportException
@@ -23,6 +29,7 @@ import com.sweatbuddy.app.domain.MovementRef
 import com.sweatbuddy.app.domain.PrescriptionTuning
 import com.sweatbuddy.app.domain.SeedCatalog
 import com.sweatbuddy.app.domain.SessionSpec
+import com.sweatbuddy.app.domain.SlotSpec
 import com.sweatbuddy.app.domain.SlotRef
 import com.sweatbuddy.app.domain.SubstitutionRef
 import com.sweatbuddy.app.domain.TodaySessionSpecs
@@ -222,19 +229,21 @@ class TrainingRepository(
             val day = weekStart.plusDays(offset.toLong())
             val existing = workoutOn(day)
             if (day == today) {
-                val spec = TodaySessionSpecs.spec(methodology)
                 if (existing != null) {
-                    if (!existing.workout.isCompleted && existing.workout.methodologyKey != methodology.key) {
-                        deleteWorkout(existing.workout.id)
-                        insertSession(spec, day, methodology.key, movements)
-                    }
+                    retuneTodayIfNeeded(existing, settings, movements)
                 } else {
-                    insertSession(spec, day, methodology.key, movements)
+                    insertSession(
+                        TodaySessionSpecs.spec(methodology),
+                        day,
+                        methodology.key,
+                        settings.fitnessLevel,
+                        movements,
+                    )
                 }
                 continue
             }
             if (existing != null) continue
-            insertSession(WeekTemplate.days[offset], day, methodology.key, movements)
+            insertSession(WeekTemplate.days[offset], day, methodology.key, settings.fitnessLevel, movements)
         }
     }
 
@@ -250,13 +259,19 @@ class TrainingRepository(
         } else if (active == null) {
             workout.orderedSlots.map { passthrough(it) }
         } else {
-            AdaptationEngine.render(
-                slots = workout.orderedSlots.map { it.toRef() },
+            val movements = dao.movements().map { it.toRef() }
+            WorkoutScaler.applyRenderScale(
+                slots = AdaptationEngine.render(
+                    slots = workout.orderedSlots.map { it.toRef() },
+                    profile = active.profile(),
+                    movements = movements,
+                    substitutions = dao.substitutions().map {
+                        SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority)
+                    },
+                ),
+                loadBias = workout.workout.loadBiasValue,
                 profile = active.profile(),
-                movements = dao.movements().map { it.toRef() },
-                substitutions = dao.substitutions().map {
-                    SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority)
-                },
+                movements = movements,
             )
         }
         return TodayState(settings, workout, result, gymSnapshots, active, adapted, dao.movements())
@@ -282,6 +297,78 @@ class TrainingRepository(
         val settings = requireSettings()
         dao.upsertSettings(settings.copy(methodologyKey = methodology.key, updatedAt = now()))
         ensureCurrentWeek()
+    }
+
+    suspend fun setFitnessLevel(level: FitnessLevel) {
+        val settings = requireSettings()
+        dao.upsertSettings(settings.copy(fitnessLevelKey = level.key, updatedAt = now()))
+        ensureCurrentWeek()
+    }
+
+    suspend fun markStarted(workoutId: String) {
+        val workout = dao.workout(workoutId) ?: return
+        if (workout.isCompleted || workout.isRestDay || workout.startedAt != null) return
+        dao.updateWorkout(workout.copy(startedAt = now()))
+    }
+
+    suspend fun setTimeBias(workoutId: String, bias: TimeBias) {
+        val snapshot = workoutSnapshot(workoutId) ?: return
+        if (!snapshot.workout.canEditScale) return
+        val baseMinutes = if (snapshot.workout.baseEstimatedMinutes > 0) {
+            snapshot.workout.baseEstimatedMinutes
+        } else {
+            snapshot.workout.estimatedMinutes
+        }
+        dao.updateWorkout(
+            snapshot.workout.copy(
+                timeBias = bias.key,
+                estimatedMinutes = WorkoutScaler.applyTimeBias(baseMinutes, bias),
+            ),
+        )
+        snapshot.orderedSlots.forEach { slot ->
+            val base = slot.basePrescription.ifBlank { slot.prescription }
+            dao.updateSlot(slot.copy(prescription = WorkoutScaler.applyTimeBias(base, bias)))
+        }
+    }
+
+    suspend fun setLoadBias(workoutId: String, bias: LoadBias) {
+        val workout = dao.workout(workoutId) ?: return
+        if (!workout.canEditScale) return
+        dao.updateWorkout(workout.copy(loadBias = bias.key))
+    }
+
+    suspend fun setMethodologyOverride(workoutId: String, methodology: TrainingMethodology?) {
+        val snapshot = workoutSnapshot(workoutId) ?: return
+        if (!snapshot.workout.canEditScale) return
+        val settings = requireSettings()
+        val day = Dates.localDate(snapshot.workout.scheduledDate)
+        val source = if (methodology == null) MethodologySource.SETTINGS else MethodologySource.OVERRIDE
+        val resolved = methodology ?: settings.methodology
+        deleteWorkout(workoutId)
+        val movements = dao.movements().associateBy { it.key }
+        if (source == MethodologySource.SETTINGS && day == Dates.today()) {
+            insertSession(
+                TodaySessionSpecs.spec(resolved),
+                day,
+                resolved.key,
+                settings.fitnessLevel,
+                movements,
+                source,
+            )
+        } else {
+            val ctx = generatorContext()
+            val plan = WeekPlanBlueprints.dayPlan(
+                methodology = resolved,
+                offset = Dates.dayIndexMonday(day),
+                inventory = ctx.inventory,
+                profile = ctx.profile,
+                recentKeys = ctx.recentKeys,
+                movements = ctx.movements,
+                fitness = settings.fitnessLevel,
+                timeBias = TimeBias.PLANNED,
+            )
+            insertPlan(plan, day, resolved.key, settings.fitnessLevel, movements, source)
+        }
     }
 
     suspend fun setHealthSync(enabled: Boolean) {
@@ -382,11 +469,13 @@ class TrainingRepository(
 
     suspend fun logDrafts(workoutId: String): List<SlotDraft> {
         val workout = workoutSnapshot(workoutId) ?: return emptyList()
+        val today = todayState()
         val gym = activeGym(requireSettings(), gymSnapshots())
         val profile = gym?.profile() ?: GymInventoryProfile.EMPTY
         val movements = dao.movements().associateBy { it.key }
         return workout.orderedSlots.map { slot ->
-            val suggestion = suggestedEntry(slot, profile, movements)
+            val adapted = today.adaptedSlots.firstOrNull { it.position == slot.position }?.prescription
+            val suggestion = if (!adapted.isNullOrBlank()) adapted to "" else suggestedEntry(slot, profile, movements)
             SlotDraft(
                 id = slot.id,
                 position = slot.position,
@@ -407,14 +496,32 @@ class TrainingRepository(
     ): Pair<SessionResultEntity, String?> {
         val workout = dao.workout(workoutId) ?: error("Workout missing")
         val completedAt = now()
+        val startedAt = workout.startedAt
         dao.updateWorkout(workout.copy(isCompleted = true, completedAt = completedAt))
         val gymId = activeGym(requireSettings(), gymSnapshots())?.gym?.id
+        val durationSeconds = startedAt?.let { maxOf(0, ((completedAt - it) / 1000).toInt()) }
+        val timeDomain = durationSeconds?.let { seconds ->
+            when {
+                seconds < 10 * 60 -> "short"
+                seconds <= 20 * 60 -> "medium"
+                else -> "long"
+            }
+        }
         val result = SessionResultEntity(
             id = UUID.randomUUID().toString(),
             workoutId = workout.id,
             score = maxOf(score, 0),
             loggedAt = completedAt,
             gymId = gymId,
+            startedAt = startedAt,
+            endedAt = completedAt,
+            durationSeconds = durationSeconds,
+            timeDomain = timeDomain,
+            plannedMinutes = workout.estimatedMinutes,
+            timeBias = workout.timeBias,
+            loadBias = workout.loadBias,
+            fitnessLevelKey = workout.fitnessLevelKey,
+            methodologyKey = workout.methodologyKey,
         )
         dao.upsertResult(result)
         if (!skipDetails) {
@@ -449,20 +556,66 @@ class TrainingRepository(
                 dao.updateResult(result.copy(healthConnectRecordId = recordId))
             }
         }
-        val stored = dao.result(result.id) ?: result
+        val evaluated = evaluateScaling(workout.id)
+        val stored = evaluated ?: dao.result(result.id) ?: result
         return stored to healthError
+    }
+
+    private suspend fun evaluateScaling(workoutId: String): SessionResultEntity? {
+        val workout = workoutSnapshot(workoutId) ?: return null
+        val result = dao.results().firstOrNull { it.workoutId == workoutId } ?: return null
+        val gyms = gymSnapshots()
+        val gym = gyms.firstOrNull { it.gym.id == result.gymId } ?: activeGym(requireSettings(), gyms)
+        val movements = dao.movements().map { it.toRef() }
+        val adapted = if (gym == null) {
+            workout.orderedSlots.map { passthrough(it) }
+        } else {
+            WorkoutScaler.applyRenderScale(
+                AdaptationEngine.render(
+                    workout.orderedSlots.map { it.toRef() },
+                    gym.profile(),
+                    movements,
+                    dao.substitutions().map { SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority) },
+                ),
+                workout.workout.loadBiasValue,
+                gym.profile(),
+                movements,
+            )
+        }
+        val ratios = mutableListOf<Double>()
+        if (!skipHasNoLoads(result.id)) {
+            dao.slotResultsFor(result.id).forEach { logged ->
+                val loggedLoad = parseLoadPounds(logged.loadText) ?: return@forEach
+                val plan = adapted.firstOrNull { it.position == logged.position } ?: return@forEach
+                if (parseLoadPounds(plan.prescription) == null) return@forEach
+                val planned = parseLoadPounds(plan.prescription) ?: return@forEach
+                if (planned <= 0) return@forEach
+                ratios += loggedLoad / planned
+            }
+        }
+        val updated = result.copy(
+            plannedMinutes = workout.workout.estimatedMinutes,
+            timeFit = WorkoutScaler.timeFit(workout.workout.estimatedMinutes, result.durationSeconds).key,
+            loadFit = WorkoutScaler.loadFit(ratios).key,
+        )
+        dao.updateResult(updated)
+        return updated
+    }
+
+    private suspend fun skipHasNoLoads(resultId: String): Boolean =
+        dao.slotResultsFor(resultId).isEmpty()
+
+    private fun parseLoadPounds(text: String): Double? {
+        val match = Regex("""(\d+(?:\.\d+)?)\s*(lb|lbs|kg|kgs|#)\b""", RegexOption.IGNORE_CASE).find(text.trim())
+            ?: return null
+        val value = match.groupValues[1].toDoubleOrNull() ?: return null
+        val unit = match.groupValues[2].lowercase()
+        return if (unit.startsWith("kg")) value * 2.2046226218 else value
     }
 
     suspend fun previewGenerate(): GeneratePreview {
         ensureCurrentWeek()
         val ctx = generatorContext()
-        val plans = WeekPlanBlueprints.plans(
-            methodology = ctx.methodology,
-            inventory = ctx.inventory,
-            profile = ctx.profile,
-            recentKeys = ctx.recentKeys,
-            movements = ctx.movements,
-        )
         val days = mutableListOf<GenerateDayOutcome>()
         var refresh = 0
         var keep = 0
@@ -470,8 +623,22 @@ class TrainingRepository(
         val labels = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
         for (offset in 0 until 7) {
             val day = ctx.weekStart.plusDays(offset.toLong())
-            val plan = plans[offset]
             val existing = workoutOn(day)
+            val methodology = if (existing?.workout?.methodologySourceValue == MethodologySource.OVERRIDE && existing.workout.isCompleted.not()) {
+                existing.workout.methodology
+            } else {
+                ctx.methodology
+            }
+            val plan = WeekPlanBlueprints.dayPlan(
+                methodology = methodology,
+                offset = offset,
+                inventory = ctx.inventory,
+                profile = ctx.profile,
+                recentKeys = ctx.recentKeys,
+                movements = ctx.movements,
+                fitness = ctx.fitness,
+                timeBias = TimeBias.PLANNED,
+            )
             when {
                 existing?.workout?.isCompleted == true -> {
                     keep++
@@ -479,18 +646,22 @@ class TrainingRepository(
                 }
                 existing != null -> {
                     refresh++
-                    val detail = if (plan.isRest) "Refresh incomplete → Rest" else "Refresh incomplete → ${plan.slots.size} slots"
+                    val detail = if (plan.isRest) {
+                        "Refresh incomplete → Rest · ${methodology.label}"
+                    } else {
+                        "Refresh incomplete → ${plan.slots.size} slots · ${methodology.label}"
+                    }
                     days += GenerateDayOutcome(labels[offset], plan.title, detail)
                 }
                 else -> {
                     insert++
-                    val detail = if (plan.isRest) "Insert Rest" else "Insert ${plan.slots.size} slots"
+                    val detail = if (plan.isRest) "Insert Rest · ${methodology.label}" else "Insert ${plan.slots.size} slots · ${methodology.label}"
                     days += GenerateDayOutcome(labels[offset], plan.title, detail)
                 }
             }
         }
         val notes = mutableListOf(
-            "Prescribed for ${ctx.methodology.label}; adaptation still adapts on Today for ${ctx.gymName ?: "active gym"}.",
+            "Prescribed from Settings ${ctx.methodology.label} and fitness ${ctx.fitness.label}, with per-day methodology overrides kept. Adaptation still happens on Today for ${ctx.gymName ?: "active gym"}.",
         )
         if (ctx.recentKeys.isNotEmpty()) {
             notes += "Variety bias avoids ${minOf(ctx.recentKeys.size, 8)} recently logged movements when alternatives exist."
@@ -503,32 +674,36 @@ class TrainingRepository(
 
     suspend fun generateCurrentWeek(): GenerateApplyResult {
         val ctx = generatorContext()
-        val plans = WeekPlanBlueprints.plans(
-            methodology = ctx.methodology,
-            inventory = ctx.inventory,
-            profile = ctx.profile,
-            recentKeys = ctx.recentKeys,
-            movements = ctx.movements,
-        )
         val movements = dao.movements().associateBy { it.key }
         var refreshed = 0
         var inserted = 0
         var kept = 0
         for (offset in 0 until 7) {
             val day = ctx.weekStart.plusDays(offset.toLong())
-            val plan = plans[offset]
             val existing = workoutOn(day)
             if (existing?.workout?.isCompleted == true) {
                 kept++
                 continue
             }
+            val source = existing?.workout?.methodologySourceValue ?: MethodologySource.SETTINGS
+            val methodology = if (source == MethodologySource.OVERRIDE) existing!!.workout.methodology else ctx.methodology
+            val plan = WeekPlanBlueprints.dayPlan(
+                methodology = methodology,
+                offset = offset,
+                inventory = ctx.inventory,
+                profile = ctx.profile,
+                recentKeys = ctx.recentKeys,
+                movements = ctx.movements,
+                fitness = ctx.fitness,
+                timeBias = TimeBias.PLANNED,
+            )
             if (existing != null) {
                 deleteWorkout(existing.workout.id)
                 refreshed++
             } else {
                 inserted++
             }
-            insertPlan(plan, day, ctx.methodology.key, movements)
+            insertPlan(plan, day, methodology.key, ctx.fitness, movements, source)
         }
         return GenerateApplyResult(refreshed, inserted, kept, ctx.methodology.label, ctx.gymName)
     }
@@ -663,23 +838,66 @@ class TrainingRepository(
         spec: SessionSpec,
         day: LocalDate,
         methodologyKey: String,
+        fitness: FitnessLevel,
         movements: Map<String, MovementEntity>,
+        source: MethodologySource = MethodologySource.SETTINGS,
+        timeBias: TimeBias = TimeBias.PLANNED,
+        loadBias: LoadBias = LoadBias.PRESCRIBED,
     ) {
-        insertPlan(DayPlan(spec.title, spec.estimatedMinutes, spec.slots), day, methodologyKey, movements)
+        val gym = activeGym(requireSettings(), gymSnapshots())
+        val profile = gym?.profile() ?: GymInventoryProfile.EMPTY
+        val scaledSlots = spec.slots.map { slot ->
+            val movement = movements[slot.movementKey]
+            val fitnessText = WorkoutScaler.applyFitness(slot.prescription, fitness)
+            val stamped = PrescriptionTuning.apply(
+                fitnessText,
+                movement?.equipmentList().orEmpty(),
+                profile,
+                fitness,
+            )
+            SlotSpec(slot.movementKey, WorkoutScaler.applyTimeBias(stamped, timeBias), stamped)
+        }
+        val baseMinutes = WorkoutScaler.scaleMinutes(spec.estimatedMinutes, fitness)
+        insertPlan(
+            DayPlan(spec.title, WorkoutScaler.applyTimeBias(baseMinutes, timeBias), scaledSlots, spec.estimatedMinutes),
+            day,
+            methodologyKey,
+            fitness,
+            movements,
+            source,
+            timeBias,
+            loadBias,
+            alreadyScaled = true,
+        )
     }
 
     private suspend fun insertPlan(
         plan: DayPlan,
         day: LocalDate,
         methodologyKey: String,
+        fitness: FitnessLevel,
         movements: Map<String, MovementEntity>,
+        source: MethodologySource = MethodologySource.SETTINGS,
+        timeBias: TimeBias = TimeBias.PLANNED,
+        loadBias: LoadBias = LoadBias.PRESCRIBED,
+        alreadyScaled: Boolean = false,
     ) {
+        val baseMinutes = if (alreadyScaled) {
+            WorkoutScaler.scaleMinutes(plan.blueprintMinutes, fitness)
+        } else {
+            WorkoutScaler.scaleMinutes(plan.blueprintMinutes, fitness)
+        }
         val workout = WorkoutEntity(
             id = UUID.randomUUID().toString(),
             title = plan.title,
             scheduledDate = Dates.startOfDayMillis(day),
             estimatedMinutes = plan.estimatedMinutes,
             methodologyKey = methodologyKey,
+            methodologySource = source.key,
+            timeBias = timeBias.key,
+            loadBias = loadBias.key,
+            baseEstimatedMinutes = if (plan.estimatedMinutes == 0) 0 else baseMinutes,
+            fitnessLevelKey = fitness.key,
         )
         dao.upsertWorkout(workout)
         dao.insertSlots(
@@ -693,9 +911,53 @@ class TrainingRepository(
                     movementName = movement.name,
                     pattern = movement.pattern,
                     prescription = slot.prescription,
+                    basePrescription = slot.basePrescription.ifBlank { slot.prescription },
                 )
             },
         )
+    }
+
+    private suspend fun retuneTodayIfNeeded(
+        existing: WorkoutSnapshot,
+        settings: UserSettingsEntity,
+        movements: Map<String, MovementEntity>,
+    ) {
+        if (existing.workout.isCompleted || existing.workout.startedAt != null) return
+        val followsSettings = existing.workout.methodologySourceValue == MethodologySource.SETTINGS
+        val methodologyChanged = followsSettings && existing.workout.methodologyKey != settings.methodologyKey
+        val fitnessChanged = existing.workout.fitnessLevelKey != settings.fitnessLevelKey
+        if (!methodologyChanged && !fitnessChanged) return
+        val keepScale = fitnessChanged && !methodologyChanged
+        val timeBias = if (keepScale) existing.workout.timeBiasValue else TimeBias.PLANNED
+        val loadBias = if (keepScale) existing.workout.loadBiasValue else LoadBias.PRESCRIBED
+        val methodology = if (followsSettings) settings.methodology else existing.workout.methodology
+        val source = existing.workout.methodologySourceValue
+        deleteWorkout(existing.workout.id)
+        if (source == MethodologySource.SETTINGS) {
+            insertSession(
+                TodaySessionSpecs.spec(methodology),
+                Dates.today(),
+                methodology.key,
+                settings.fitnessLevel,
+                movements,
+                source,
+                timeBias,
+                loadBias,
+            )
+        } else {
+            val ctx = generatorContext()
+            val plan = WeekPlanBlueprints.dayPlan(
+                methodology = methodology,
+                offset = Dates.dayIndexMonday(),
+                inventory = ctx.inventory,
+                profile = ctx.profile,
+                recentKeys = ctx.recentKeys,
+                movements = ctx.movements,
+                fitness = settings.fitnessLevel,
+                timeBias = timeBias,
+            )
+            insertPlan(plan, Dates.today(), methodology.key, settings.fitnessLevel, movements, source, timeBias, loadBias)
+        }
     }
 
     private suspend fun deleteWorkout(id: String) {
@@ -751,6 +1013,7 @@ class TrainingRepository(
         }
         return GeneratorContext(
             methodology = settings.methodology,
+            fitness = settings.fitnessLevel,
             gymName = refreshed?.gym?.name,
             inventory = profile.enabledKeys,
             profile = profile,
@@ -762,6 +1025,7 @@ class TrainingRepository(
 
     private data class GeneratorContext(
         val methodology: TrainingMethodology,
+        val fitness: FitnessLevel,
         val gymName: String?,
         val inventory: Set<String>,
         val profile: GymInventoryProfile,
@@ -824,12 +1088,17 @@ class TrainingRepository(
         warnings: MutableList<String>,
     ) {
         val methodology = TrainingMethodology.from(incoming.methodologyKey)
+        val settings = requireSettings()
+        val source = if (settings.methodologyKey == methodology.key) MethodologySource.SETTINGS else MethodologySource.OVERRIDE
         val workout = WorkoutEntity(
             id = incoming.id ?: UUID.randomUUID().toString(),
             title = incoming.title,
             scheduledDate = Dates.startOfDayMillis(day),
             estimatedMinutes = maxOf(incoming.estimatedMinutes, 1),
             methodologyKey = methodology.key,
+            methodologySource = source.key,
+            baseEstimatedMinutes = maxOf(incoming.estimatedMinutes, 1),
+            fitnessLevelKey = settings.fitnessLevelKey,
         )
         dao.upsertWorkout(workout)
         val ordered = incoming.slots.mapIndexed { offset, slot ->
@@ -848,6 +1117,7 @@ class TrainingRepository(
                     movementName = fileName ?: catalog.name,
                     pattern = MovementPattern.from(slot.pattern ?: catalog.pattern).key,
                     prescription = slot.prescription,
+                    basePrescription = slot.prescription,
                     notes = slot.notes.orEmpty(),
                 )
                 fileName != null -> {
@@ -859,6 +1129,7 @@ class TrainingRepository(
                         movementName = fileName,
                         pattern = MovementPattern.from(slot.pattern).key,
                         prescription = slot.prescription,
+                        basePrescription = slot.prescription,
                         notes = slot.notes.orEmpty(),
                     )
                     warnings += "Used file metadata for unknown movement “${slot.movementKey}” in “${incoming.title}”."

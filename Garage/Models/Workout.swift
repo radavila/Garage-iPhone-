@@ -10,6 +10,16 @@ final class Workout {
     var scheduledDate: Date
     var estimatedMinutes: Int
     var methodologyKey: String
+    /// `settings` or `override`. Existing rows read as settings.
+    var methodologySource: String = MethodologySource.settings.rawValue
+    /// `shorter` / `planned` / `longer`. Separate from logged time domain.
+    var timeBias: String = TimeBias.planned.rawValue
+    /// `lighter` / `prescribed` / `heavier`.
+    var loadBias: String = LoadBias.prescribed.rawValue
+    /// Minutes after methodology and fitness, before the time adjustment.
+    var baseEstimatedMinutes: Int = 0
+    /// Fitness level used when this session was generated.
+    var fitnessLevelKey: String = FitnessLevel.default.rawValue
     var isCompleted: Bool
     var completedAt: Date?
     /// When the session began. Set by phone Complete or Watch Start. Not a time domain.
@@ -25,6 +35,11 @@ final class Workout {
         scheduledDate: Date,
         estimatedMinutes: Int,
         methodologyKey: String,
+        methodologySource: String = MethodologySource.settings.rawValue,
+        timeBias: String = TimeBias.planned.rawValue,
+        loadBias: String = LoadBias.prescribed.rawValue,
+        baseEstimatedMinutes: Int = 0,
+        fitnessLevelKey: String = FitnessLevel.default.rawValue,
         isCompleted: Bool = false,
         completedAt: Date? = nil,
         startedAt: Date? = nil,
@@ -36,6 +51,11 @@ final class Workout {
         self.scheduledDate = Calendar.current.startOfDay(for: scheduledDate)
         self.estimatedMinutes = estimatedMinutes
         self.methodologyKey = methodologyKey
+        self.methodologySource = methodologySource
+        self.timeBias = timeBias
+        self.loadBias = loadBias
+        self.baseEstimatedMinutes = baseEstimatedMinutes == 0 ? estimatedMinutes : baseEstimatedMinutes
+        self.fitnessLevelKey = fitnessLevelKey
         self.isCompleted = isCompleted
         self.completedAt = completedAt
         self.startedAt = startedAt
@@ -69,5 +89,25 @@ final class Workout {
 
     var methodology: TrainingMethodology {
         TrainingMethodology(rawValue: methodologyKey) ?? .default
+    }
+
+    var methodologySourceValue: MethodologySource {
+        MethodologySource(rawValue: methodologySource) ?? .settings
+    }
+
+    var timeBiasValue: TimeBias {
+        TimeBias(rawValue: timeBias) ?? .planned
+    }
+
+    var loadBiasValue: LoadBias {
+        LoadBias(rawValue: loadBias) ?? .prescribed
+    }
+
+    var fitnessLevel: FitnessLevel {
+        FitnessLevel(rawValue: fitnessLevelKey) ?? .default
+    }
+
+    var canEditScale: Bool {
+        !isCompleted && !isRestDay && startedAt == nil
     }
 }

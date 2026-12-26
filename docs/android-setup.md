@@ -2,7 +2,7 @@
 
 The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
 
-Android v1 matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card. iPhone and Watch on this branch use the **Session complete** celebration instead.
+Android matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room schema version 2 migrates from version 1 so gyms and logs survive the upgrade. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
 
 ## Requirements
 
@@ -52,6 +52,6 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 
 ## Parity
 
-Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, hotel-gym adaptation of Row to Run, and the coach-import sample.
+Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, the four fitness-level labels, hotel-gym adaptation of Row to Run, bounded time and load scaling, and the coach-import sample.
 
 Stimulus language stays movement patterns and equipment. Methodology labels are Strength, Hypertrophy, Power, General conditioning, Endurance, and HIIT · fat loss.

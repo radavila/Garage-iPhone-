@@ -66,6 +66,10 @@ import com.sweatbuddy.app.domain.EquipmentAttributeKind
 import com.sweatbuddy.app.domain.EquipmentAttributeUnit
 import com.sweatbuddy.app.domain.GymTemplateKey
 import com.sweatbuddy.app.domain.MovementPattern
+import com.sweatbuddy.app.domain.FitnessLevel
+import com.sweatbuddy.app.domain.LoadBias
+import com.sweatbuddy.app.domain.MethodologySource
+import com.sweatbuddy.app.domain.TimeBias
 import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.health.HealthAvailability
 import com.sweatbuddy.app.health.HealthWritePhase
@@ -147,11 +151,18 @@ private fun MainShell(viewModel: AppViewModel, state: AppUiState, healthPermissi
                 when {
                     state.logWorkout != null -> LogScreen(viewModel, state)
                     gymEditorId != null -> GymEditScreen(viewModel, state, gymEditorId!!) { gymEditorId = null }
-                    tab == 0 -> TodayScreen(state, onComplete = { viewModel.openLog(it) }, onSwitchGym = { showGymSwitcher = true })
+                    tab == 0 -> TodayScreen(
+                        state,
+                        onComplete = { viewModel.openLog(it) },
+                        onSwitchGym = { showGymSwitcher = true },
+                        onTimeBias = { id, bias -> viewModel.setTimeBias(id, bias) },
+                        onLoadBias = { id, bias -> viewModel.setLoadBias(id, bias) },
+                        onMethodology = { id, methodology -> viewModel.setMethodologyOverride(id, methodology) },
+                    )
                     tab == 1 -> WeekScreen(state, onGenerate = {
                         viewModel.previewGenerate()
                         confirmGenerate = true
-                    })
+                    }, onMethodology = { id, methodology -> viewModel.setMethodologyOverride(id, methodology) })
                     tab == 2 -> GymsScreen(state, onOpen = { gymEditorId = it }, onCreate = { showCreateGym = true })
                     else -> MoreScreen(
                         viewModel = viewModel,
@@ -206,6 +217,9 @@ private fun MainShell(viewModel: AppViewModel, state: AppUiState, healthPermissi
         if (state.showLoggedCard) {
             LoggedCard(onFinished = { viewModel.dismissLoggedCard() })
         }
+        if (state.showScalingResult) {
+            ScalingResultCard(state.scalingLine ?: "", onFinished = { viewModel.dismissScalingResult() })
+        }
     }
 }
 
@@ -236,8 +250,17 @@ private fun PrimaryButton(title: String, tag: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun TodayScreen(state: AppUiState, onComplete: (String) -> Unit, onSwitchGym: () -> Unit) {
+private fun TodayScreen(
+    state: AppUiState,
+    onComplete: (String) -> Unit,
+    onSwitchGym: () -> Unit,
+    onTimeBias: (String, TimeBias) -> Unit,
+    onLoadBias: (String, LoadBias) -> Unit,
+    onMethodology: (String, TrainingMethodology?) -> Unit,
+) {
     val today = state.today ?: return
+    var confirmMethodology by remember { mutableStateOf<TrainingMethodology?>(null) }
+    var confirmDefault by remember { mutableStateOf(false) }
     Column(
         Modifier
             .fillMaxSize()
@@ -268,6 +291,40 @@ private fun TodayScreen(state: AppUiState, onComplete: (String) -> Unit, onSwitc
             Text(workout.workout.title, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
             val slotCount = if (today.adaptedSlots.isEmpty()) workout.orderedSlots.size else today.adaptedSlots.size
             Text("$slotCount slots · ~${workout.workout.estimatedMinutes} min", color = SweatColors.secondaryText)
+            if (!workout.workout.isRestDay && !workout.workout.isCompleted) {
+                Text("This workout", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (workout.workout.methodologySourceValue == MethodologySource.OVERRIDE) {
+                        "Methodology override for this day. Settings stays the default."
+                    } else {
+                        "Using Settings default · ${today.settings.methodology.label}."
+                    },
+                    color = SweatColors.secondaryText,
+                    fontSize = 12.sp,
+                )
+                if (workout.workout.canEditScale) {
+                    Text(
+                        if (workout.workout.methodologySourceValue == MethodologySource.OVERRIDE) workout.workout.methodology.label else "Use Settings default",
+                        color = SweatColors.steelBright,
+                        modifier = Modifier.clickable { confirmDefault = true }.testTag("workout-methodology"),
+                    )
+                    TrainingMethodology.entries.forEach { option ->
+                        Text(
+                            option.label,
+                            color = Color.White,
+                            modifier = Modifier.clickable { confirmMethodology = option }.padding(vertical = 4.dp).testTag("override-${option.key}"),
+                        )
+                    }
+                    ScaleRow("Time", "~${workout.workout.estimatedMinutes} min planned", TimeBias.entries.map { it.key to it.label }, workout.workout.timeBias) {
+                        onTimeBias(workout.workout.id, TimeBias.from(it))
+                    }
+                    ScaleRow("Load", "Snaps to this gym’s stored weights and heights", LoadBias.entries.map { it.key to it.label }, workout.workout.loadBias) {
+                        onLoadBias(workout.workout.id, LoadBias.from(it))
+                    }
+                } else {
+                    Text("Started sessions keep their plan. Scale and methodology stay put.", color = SweatColors.mutedText, fontSize = 12.sp)
+                }
+            }
             if (workout.workout.isRestDay) {
                 Text("Rest day", color = Color.White, fontWeight = FontWeight.SemiBold)
                 Text("No slots planned. Recover and check the Week tab for what’s next.", color = SweatColors.secondaryText)
@@ -294,6 +351,10 @@ private fun TodayScreen(state: AppUiState, onComplete: (String) -> Unit, onSwitc
                         val gymName = today.gyms.firstOrNull { it.gym.id == result?.gymId }?.gym?.name
                         if (gymName != null) Text(gymName, color = SweatColors.secondaryText, fontSize = 12.sp)
                         workout.workout.completedAt?.let { Text(Dates.timeLabel(it), color = SweatColors.secondaryText, fontSize = 12.sp) }
+                        result?.durationSeconds?.let { seconds ->
+                            Text("${seconds / 60} min · ${result.timeDomain ?: ""}".trim(), color = SweatColors.secondaryText, fontSize = 12.sp)
+                        }
+                        result?.timeFit?.let { Text(result.scalingLine, color = SweatColors.secondaryText, fontSize = 12.sp) }
                     }
                 } else {
                     PrimaryButton("Complete", "complete-session") { onComplete(workout.workout.id) }
@@ -302,12 +363,89 @@ private fun TodayScreen(state: AppUiState, onComplete: (String) -> Unit, onSwitc
         }
         Spacer(Modifier.height(24.dp))
     }
+    val workoutId = today.workout?.workout?.id
+    if (workoutId != null && (confirmMethodology != null || confirmDefault)) {
+        AlertDialog(
+            onDismissRequest = {
+                confirmMethodology = null
+                confirmDefault = false
+            },
+            title = { Text("Replace today’s slots?") },
+            text = { Text("This rebuilds today’s incomplete session for the chosen methodology, fitness level, and active gym.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onMethodology(workoutId, if (confirmDefault) null else confirmMethodology)
+                    confirmMethodology = null
+                    confirmDefault = false
+                }) { Text("Replace today’s session") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    confirmMethodology = null
+                    confirmDefault = false
+                }) { Text("Cancel") }
+            },
+        )
+    }
 }
 
 @Composable
-private fun WeekScreen(state: AppUiState, onGenerate: () -> Unit) {
+private fun ScaleRow(
+    title: String,
+    subtitle: String,
+    options: List<Pair<String, String>>,
+    selection: String,
+    onSelect: (String) -> Unit,
+) {
+    Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+    Text(subtitle, color = SweatColors.mutedText, fontSize = 12.sp)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { (key, label) ->
+            val selected = selection == key
+            Box(
+                Modifier
+                    .weight(1f)
+                    .background(if (selected) SweatColors.steelAccent else SweatColors.charcoalMid, RoundedCornerShape(10.dp))
+                    .clickable { onSelect(key) }
+                    .padding(vertical = 8.dp)
+                    .testTag("scale-$title-$key"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ScalingResultCard(line: String, onFinished: () -> Unit) {
+    Box(
+        Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)).clickable(onClick = onFinished).testTag("scaling-result"),
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            Modifier.background(SweatColors.charcoalMid, RoundedCornerShape(22.dp)).padding(28.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text("Scaling", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(8.dp))
+            Text(line, color = SweatColors.secondaryText, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text("Fitness level and the next workout stay as they are.", color = SweatColors.mutedText, fontSize = 12.sp, textAlign = TextAlign.Center)
+            TextButton(onClick = onFinished) { Text("Completed") }
+        }
+    }
+}
+
+@Composable
+private fun WeekScreen(
+    state: AppUiState,
+    onGenerate: () -> Unit,
+    onMethodology: (String, TrainingMethodology?) -> Unit,
+) {
     val letters = listOf("M", "T", "W", "T", "F", "S", "S")
     val todayIndex = Dates.dayIndexMonday()
+    var weekWorkoutId by remember { mutableStateOf<String?>(null) }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).testTag("screen-week"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -328,7 +466,16 @@ private fun WeekScreen(state: AppUiState, onGenerate: () -> Unit) {
             Text("Updated ${it.refreshed + it.inserted} day(s) for ${it.methodologyLabel}${it.gymName?.let { name -> " · $name" } ?: ""}. Kept ${it.keptCompleted} completed.", color = SweatColors.secondaryText, fontSize = 12.sp)
         }
         state.week.forEach { day ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 12.dp)
+                    .clickable {
+                        val workout = day.workout
+                        if (workout?.workout?.canEditScale == true) weekWorkoutId = workout.workout.id
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Box(Modifier.width(3.dp).height(28.dp).background(if (day.isToday) SweatColors.steelAccent else Color.Transparent))
                 Spacer(Modifier.width(10.dp))
                 Text(day.label, color = if (day.isToday) SweatColors.steelBright else SweatColors.steel, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(40.dp))
@@ -346,6 +493,27 @@ private fun WeekScreen(state: AppUiState, onGenerate: () -> Unit) {
                 }
             }
         }
+    }
+    weekWorkoutId?.let { id ->
+        AlertDialog(
+            onDismissRequest = { weekWorkoutId = null },
+            title = { Text("This workout") },
+            text = {
+                Column {
+                    Text("Use Settings default", modifier = Modifier.clickable {
+                        onMethodology(id, null)
+                        weekWorkoutId = null
+                    }.padding(vertical = 8.dp))
+                    TrainingMethodology.entries.forEach { option ->
+                        Text(option.label, modifier = Modifier.clickable {
+                            onMethodology(id, option)
+                            weekWorkoutId = null
+                        }.padding(vertical = 8.dp))
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { weekWorkoutId = null }) { Text("Cancel") } },
+        )
     }
 }
 
@@ -656,6 +824,7 @@ private fun MoreScreen(
     onConfirmGenerate: () -> Unit,
 ) {
     val methodology = state.today?.settings?.methodology ?: TrainingMethodology.DEFAULT
+    val fitness = state.today?.settings?.fitnessLevel ?: FitnessLevel.DEFAULT
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).testTag("screen-more"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -664,7 +833,7 @@ private fun MoreScreen(
         Text("More", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
         Text("Settings & catalog", color = SweatColors.secondaryText)
         Text("Training methodology", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-        Text("Chosen only here — drives how future sessions are designed. Changing it does not rewrite past results.", color = SweatColors.secondaryText, fontSize = 13.sp)
+        Text("Settings default for new seeds and Generate week. Today and Week can override one incomplete workout. Changing it does not rewrite past results.", color = SweatColors.secondaryText, fontSize = 13.sp)
         TrainingMethodology.entries.forEach { option ->
             val selected = option == methodology
             Column(
@@ -681,8 +850,26 @@ private fun MoreScreen(
             }
         }
 
+        Text("Fitness level", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text("You choose this preference. Sweat Buddy does not test or infer a medical category. Changing it retunes today’s incomplete unstarted session. Other days wait for Generate week.", color = SweatColors.secondaryText, fontSize = 13.sp)
+        FitnessLevel.entries.forEach { option ->
+            val selected = option == fitness
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(if (selected) SweatColors.steelAccent.copy(alpha = 0.22f) else SweatColors.charcoalMid.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                    .border(1.dp, if (selected) SweatColors.steelAccent else SweatColors.divider, RoundedCornerShape(12.dp))
+                    .clickable { viewModel.setFitnessLevel(option) }
+                    .padding(14.dp)
+                    .testTag("fitness-${option.key}"),
+            ) {
+                Text(option.label, color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(option.detail, color = SweatColors.secondaryText, fontSize = 12.sp)
+            }
+        }
+
         Text("Generate week", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
-        Text("Build this week’s prescribed sessions from your active methodology, active gym equipment, and recent logged results. Completed days stay put. Adaptation still happens on Today.", color = SweatColors.secondaryText, fontSize = 13.sp)
+        Text("Build this week’s prescribed sessions from Settings methodology, fitness level, active gym equipment, and recent logged results. Per-day methodology overrides stay. Completed days stay put. Adaptation still happens on Today.", color = SweatColors.secondaryText, fontSize = 13.sp)
         PrimaryButton("Preview generation", "preview-generation", onGenerate)
         state.generatePreview?.let { preview ->
             Text("${preview.methodologyLabel}${preview.gymName?.let { " · $it" } ?: ""}", color = SweatColors.steelBright, fontWeight = FontWeight.SemiBold)

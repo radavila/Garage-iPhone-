@@ -36,6 +36,14 @@ struct WatchRootView: View {
                 ) {
                     store.dismissNewBest()
                 }
+            case .scaling:
+                WatchScalingView(
+                    line: store.finishScalingLine
+                        ?? store.payload.workout?.scalingLine
+                        ?? "Time: Not enough time data · Load: Not enough load data"
+                ) {
+                    store.dismissScaling()
+                }
             }
         }
         .onAppear {

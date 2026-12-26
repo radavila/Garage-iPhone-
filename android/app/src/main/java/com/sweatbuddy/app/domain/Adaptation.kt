@@ -72,6 +72,7 @@ object PrescriptionTuning {
         base: String,
         requiredEquipmentKeys: List<String>,
         profile: GymInventoryProfile,
+        fitness: FitnessLevel = FitnessLevel.TRAINING,
     ): String {
         val trimmed = base.trim()
         if (trimmed.isEmpty()) return base
@@ -103,7 +104,7 @@ object PrescriptionTuning {
             return trimmed
         }
 
-        val value = profile.preferredValue(key) ?: return trimmed
+        val value = profile.preferredValue(key, fitness) ?: return trimmed
         val stamp = "${EquipmentAttributeDefaults.formatValue(value)} ${unit.shortLabel}"
         return "$trimmed · $stamp"
     }

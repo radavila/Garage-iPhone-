@@ -57,7 +57,11 @@ struct ContentView: View {
                     durationSeconds: durationSeconds,
                     timeDomain: timeDomain
                 ) {
-                    finishCoordinator.dismissNewBest()
+                    finishCoordinator.dismissNewBest(context: modelContext)
+                }
+            case .scaling(let snapshot):
+                ScalingResultView(snapshot: snapshot) {
+                    finishCoordinator.dismissScaling()
                 }
             }
         }

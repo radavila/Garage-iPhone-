@@ -18,7 +18,7 @@ struct GenerateWeekSection: View {
                 Text("Generate week")
                     .font(.headline)
                     .foregroundStyle(.white)
-                Text("Build this week’s prescribed sessions from your active methodology, active gym equipment, and recent logged results. Completed days stay put. Adaptation still happens on Today.")
+                Text("Build this week’s prescribed sessions from Settings methodology, fitness level, active gym equipment, and recent logged results. Per-day methodology overrides stay. Completed days stay put. Adaptation still happens on Today.")
                     .font(.footnote)
                     .foregroundStyle(GarageTheme.secondaryText)
             }
@@ -88,7 +88,7 @@ struct GenerateWeekSection: View {
     @ViewBuilder
     private func previewBlock(_ preview: WeekPlanGenerator.Preview) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("\(preview.methodology.label)\(preview.gymName.map { " · \($0)" } ?? "")")
+            Text("\(preview.methodology.label) · \(preview.fitnessLevel.label)\(preview.gymName.map { " · \($0)" } ?? "")")
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(GarageTheme.steelBright)
 

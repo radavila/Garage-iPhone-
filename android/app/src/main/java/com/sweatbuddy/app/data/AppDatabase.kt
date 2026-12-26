@@ -9,6 +9,8 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -115,6 +117,9 @@ interface TrainingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSlots(rows: List<WorkoutSlotEntity>)
 
+    @Update
+    suspend fun updateSlot(row: WorkoutSlotEntity)
+
     @Query("DELETE FROM workout_slots WHERE workoutId = :workoutId")
     suspend fun deleteSlots(workoutId: String)
 
@@ -156,16 +161,42 @@ interface TrainingDao {
         GymEquipmentEntity::class,
         SubstitutionEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): TrainingDao
 
     companion object {
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN fitnessLevelKey TEXT NOT NULL DEFAULT 'training'")
+                db.execSQL("ALTER TABLE workouts ADD COLUMN methodologySource TEXT NOT NULL DEFAULT 'settings'")
+                db.execSQL("ALTER TABLE workouts ADD COLUMN timeBias TEXT NOT NULL DEFAULT 'planned'")
+                db.execSQL("ALTER TABLE workouts ADD COLUMN loadBias TEXT NOT NULL DEFAULT 'prescribed'")
+                db.execSQL("ALTER TABLE workouts ADD COLUMN baseEstimatedMinutes INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE workouts ADD COLUMN fitnessLevelKey TEXT NOT NULL DEFAULT 'training'")
+                db.execSQL("ALTER TABLE workouts ADD COLUMN startedAt INTEGER")
+                db.execSQL("ALTER TABLE workout_slots ADD COLUMN basePrescription TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN startedAt INTEGER")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN endedAt INTEGER")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN durationSeconds INTEGER")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN timeDomain TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN plannedMinutes INTEGER")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN timeBias TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN loadBias TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN fitnessLevelKey TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN methodologyKey TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN timeFit TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN loadFit TEXT")
+                db.execSQL("UPDATE workouts SET baseEstimatedMinutes = estimatedMinutes WHERE baseEstimatedMinutes = 0")
+                db.execSQL("UPDATE workout_slots SET basePrescription = prescription WHERE basePrescription = ''")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "sweat-buddy.db")
-                .fallbackToDestructiveMigration()
+                .addMigrations(MIGRATION_1_2)
                 .build()
     }
 }

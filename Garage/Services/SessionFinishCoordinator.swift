@@ -24,9 +24,22 @@ struct CelebrationSnapshot: Identifiable, Equatable {
     var records: [PersonalRecord]
 }
 
+struct ScalingSnapshot: Equatable {
+    var resultId: String
+    var timeFit: TimeFit
+    var loadFit: LoadFit
+    var plannedMinutes: Int?
+    var durationSeconds: Int?
+
+    var line: String {
+        "Time: \(timeFit.label) · Load: \(loadFit.label)"
+    }
+}
+
 enum FinishPresentation: Identifiable, Equatable {
     case celebration(CelebrationSnapshot)
     case newBest(CelebrationSnapshot, durationSeconds: Int?, timeDomain: String?)
+    case scaling(ScalingSnapshot)
 
     var id: String {
         switch self {
@@ -34,6 +47,8 @@ enum FinishPresentation: Identifiable, Equatable {
             return "celebration-\(snapshot.resultId)"
         case .newBest(let snapshot, _, _):
             return "new-best-\(snapshot.resultId)"
+        case .scaling(let snapshot):
+            return "scaling-\(snapshot.resultId)"
         }
     }
 }
@@ -69,7 +84,7 @@ final class SessionFinishCoordinator: ObservableObject {
         )
         PhoneWatchBridge.shared.publishTodayIfPossible()
         if snapshot.records.isEmpty {
-            presented = nil
+            presented = .scaling(scalingSnapshot(from: recorded, resultId: snapshot.resultId))
         } else {
             presented = .newBest(
                 snapshot,
@@ -79,8 +94,30 @@ final class SessionFinishCoordinator: ObservableObject {
         }
     }
 
-    func dismissNewBest() {
+    func dismissNewBest(context: ModelContext) {
+        guard case .newBest(let snapshot, _, _) = presented else {
+            presented = nil
+            return
+        }
+        let result = SessionCompletionService.recordCompletedTimeDomains(
+            workoutId: snapshot.workoutId,
+            context: context
+        )
+        presented = .scaling(scalingSnapshot(from: result, resultId: snapshot.resultId))
+    }
+
+    func dismissScaling() {
         presented = nil
+    }
+
+    private func scalingSnapshot(from result: SessionResult?, resultId: String) -> ScalingSnapshot {
+        ScalingSnapshot(
+            resultId: resultId,
+            timeFit: result?.timeFitValue ?? .unknown,
+            loadFit: result?.loadFitValue ?? .unknown,
+            plannedMinutes: result?.plannedMinutes,
+            durationSeconds: result?.durationSeconds
+        )
     }
 
     @MainActor
