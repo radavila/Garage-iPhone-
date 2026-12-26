@@ -21,17 +21,18 @@ enum TodaySessionSeeder {
 
         let existing = try fetchWorkout(on: today, context: context)
 
-        if let existing {
-            // Refresh incomplete seed sessions when methodology changes.
-            if !existing.isCompleted, existing.methodologyKey != methodology.rawValue {
-                context.delete(existing)
-                try insertSession(for: methodology, on: today, context: context)
-                try context.save()
-            }
+        if existing != nil {
+            try WorkoutRebuildService.ensureTodayFitsSettings(context: context)
+            try context.save()
             return
         }
 
-        try insertSession(for: methodology, on: today, context: context)
+        try insertSession(
+            for: methodology,
+            fitness: settings.fitnessLevel,
+            on: today,
+            context: context
+        )
         try context.save()
     }
 
@@ -136,36 +137,41 @@ enum TodaySessionSeeder {
         return try context.fetch(descriptor).first
     }
 
-    private static func insertSession(
+    static func insertSession(
         for methodology: TrainingMethodology,
+        fitness: FitnessLevel,
         on day: Date,
-        context: ModelContext
+        context: ModelContext,
+        methodologySource: MethodologySource = .settings,
+        timeBias: TimeBias = .planned,
+        loadBias: LoadBias = .prescribed
     ) throws {
         let movements = try context.fetch(FetchDescriptor<Movement>())
         let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
         let session = spec(for: methodology)
-
-        let workout = Workout(
-            title: session.title,
-            scheduledDate: day,
-            estimatedMinutes: session.estimatedMinutes,
-            methodologyKey: methodology.rawValue
-        )
-
-        for (index, slotSpec) in session.slots.enumerated() {
-            guard let movement = byKey[slotSpec.movementKey] else { continue }
-            let slot = WorkoutSlot(
-                position: index + 1,
-                movementKey: movement.key,
-                movementName: movement.name,
-                pattern: movement.movementPattern,
-                prescription: slotSpec.prescription
-            )
-            slot.workout = workout
-            workout.slots.append(slot)
-            context.insert(slot)
+        let gym = try GymFactory.activeGym(context: context)
+        let profile = gym?.inventoryProfile ?? .empty
+        let pairs: [(Movement, String)] = session.slots.compactMap { slot in
+            guard let movement = byKey[slot.movementKey] else { return nil }
+            return (movement, slot.prescription)
         }
-
-        context.insert(workout)
+        let prepared = WorkoutPlanWriter.prepare(
+            title: session.title,
+            estimatedMinutes: session.estimatedMinutes,
+            slots: pairs,
+            fitness: fitness,
+            timeBias: timeBias,
+            profile: profile
+        )
+        _ = WorkoutPlanWriter.insert(
+            day: prepared,
+            on: day,
+            methodology: methodology,
+            methodologySource: methodologySource,
+            fitness: fitness,
+            timeBias: timeBias,
+            loadBias: loadBias,
+            context: context
+        )
     }
 }

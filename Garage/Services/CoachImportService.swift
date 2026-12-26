@@ -414,13 +414,18 @@ enum CoachImportService {
     ) throws {
         let methodologyKey = incoming.methodologyKey
             ?? TrainingMethodology.default.rawValue
+        let resolvedKey = TrainingMethodology(rawValue: methodologyKey)?.rawValue
+            ?? TrainingMethodology.default.rawValue
+        let settings = try? WorkoutPlanWriter.fetchSettings(context: context)
+        let source: MethodologySource = (settings?.methodologyKey == resolvedKey) ? .settings : .override
         let workout = Workout(
             id: incoming.id ?? UUID().uuidString,
             title: incoming.title,
             scheduledDate: day,
             estimatedMinutes: max(incoming.estimatedMinutes, 1),
-            methodologyKey: TrainingMethodology(rawValue: methodologyKey)?.rawValue
-                ?? TrainingMethodology.default.rawValue
+            methodologyKey: resolvedKey,
+            methodologySource: source.rawValue,
+            fitnessLevelKey: settings?.fitnessLevelKey ?? FitnessLevel.default.rawValue
         )
 
         let orderedSlots = incoming.slots.enumerated().sorted { lhs, rhs in

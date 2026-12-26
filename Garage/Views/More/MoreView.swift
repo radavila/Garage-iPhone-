@@ -12,6 +12,10 @@ struct MoreView: View {
         settingsRows.first?.methodology ?? .default
     }
 
+    private var activeFitness: FitnessLevel {
+        settingsRows.first?.fitnessLevel ?? .default
+    }
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
@@ -21,6 +25,8 @@ struct MoreView: View {
                 GarageSectionHeader(title: "More", subtitle: "Settings & catalog")
 
                 methodologySection
+
+                fitnessSection
 
                 GenerateWeekSection()
 
@@ -60,7 +66,7 @@ struct MoreView: View {
             Text("Training methodology")
                 .font(.headline)
                 .foregroundStyle(.white)
-            Text("Chosen only here — drives how future sessions are designed. Changing it does not rewrite past results.")
+            Text("Settings default for new seeds and Generate week. Today and Week can override one incomplete workout. Changing it does not rewrite past results.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
 
@@ -124,6 +130,78 @@ struct MoreView: View {
         }
         row.methodology = option
         try? modelContext.save()
+        try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
+    }
+
+    private var fitnessSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Fitness level")
+                .font(.headline)
+                .foregroundStyle(.white)
+            Text("You choose this preference. Sweat Buddy does not test or infer a medical category. Changing it retunes today’s incomplete unstarted session. Other days wait for Generate week.")
+                .font(.footnote)
+                .foregroundStyle(GarageTheme.secondaryText)
+
+            ForEach(FitnessLevel.allCases) { option in
+                Button {
+                    selectFitness(option)
+                } label: {
+                    HStack(alignment: .top, spacing: 12) {
+                        Image(systemName: activeFitness == option ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(
+                                activeFitness == option
+                                    ? GarageTheme.steelBright
+                                    : GarageTheme.mutedText
+                            )
+                            .font(.title3)
+
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(option.label)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(.white)
+                            Text(option.detail)
+                                .font(.caption)
+                                .foregroundStyle(GarageTheme.secondaryText)
+                                .multilineTextAlignment(.leading)
+                        }
+                        Spacer(minLength: 0)
+                    }
+                    .padding(14)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(
+                                activeFitness == option
+                                    ? GarageTheme.steelAccent.opacity(0.22)
+                                    : GarageTheme.charcoalMid.opacity(0.55)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                                    .stroke(
+                                        activeFitness == option
+                                            ? GarageTheme.steelAccent.opacity(0.7)
+                                            : GarageTheme.divider,
+                                        lineWidth: 1
+                                    )
+                            )
+                    )
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(option.label)
+                .accessibilityAddTraits(activeFitness == option ? .isSelected : [])
+            }
+        }
+    }
+
+    private func selectFitness(_ option: FitnessLevel) {
+        let row: UserSettings
+        if let existing = settingsRows.first {
+            row = existing
+        } else {
+            row = UserSettings()
+            modelContext.insert(row)
+        }
+        row.fitnessLevel = option
+        try? WorkoutRebuildService.setFitnessLevel(option, context: modelContext)
     }
 
     private var catalogSummary: some View {

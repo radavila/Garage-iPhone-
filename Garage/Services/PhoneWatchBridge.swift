@@ -81,6 +81,9 @@ final class PhoneWatchBridge: NSObject, ObservableObject {
             if let timeDomain = recorded?.timeDomain {
                 reply["timeDomain"] = timeDomain
             }
+            if let scalingLine = recorded?.scalingLine {
+                reply["scalingLine"] = scalingLine
+            }
             return reply
         }
     }

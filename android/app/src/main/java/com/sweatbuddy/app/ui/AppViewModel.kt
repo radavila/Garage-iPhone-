@@ -17,6 +17,9 @@ import com.sweatbuddy.app.domain.ConflictPolicy
 import com.sweatbuddy.app.domain.GymTemplateKey
 import com.sweatbuddy.app.domain.ImportApplyResult
 import com.sweatbuddy.app.domain.ImportPreview
+import com.sweatbuddy.app.domain.FitnessLevel
+import com.sweatbuddy.app.domain.LoadBias
+import com.sweatbuddy.app.domain.TimeBias
 import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.health.HealthUiState
 import com.sweatbuddy.app.health.HealthWritePhase
@@ -33,6 +36,8 @@ data class AppUiState(
     val health: HealthUiState = HealthUiState(),
     val healthRequested: Boolean = false,
     val showLoggedCard: Boolean = false,
+    val showScalingResult: Boolean = false,
+    val scalingLine: String? = null,
     val generatePreview: GeneratePreview? = null,
     val generateResult: GenerateApplyResult? = null,
     val generateError: String? = null,
@@ -96,8 +101,37 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setFitnessLevel(level: FitnessLevel) {
+        viewModelScope.launch {
+            repo.setFitnessLevel(level)
+            refresh()
+        }
+    }
+
+    fun setTimeBias(workoutId: String, bias: TimeBias) {
+        viewModelScope.launch {
+            repo.setTimeBias(workoutId, bias)
+            refresh()
+        }
+    }
+
+    fun setLoadBias(workoutId: String, bias: LoadBias) {
+        viewModelScope.launch {
+            repo.setLoadBias(workoutId, bias)
+            refresh()
+        }
+    }
+
+    fun setMethodologyOverride(workoutId: String, methodology: TrainingMethodology?) {
+        viewModelScope.launch {
+            repo.setMethodologyOverride(workoutId, methodology)
+            refresh()
+        }
+    }
+
     fun openLog(workoutId: String) {
         viewModelScope.launch {
+            repo.markStarted(workoutId)
             val workout = repo.workoutSnapshot(workoutId) ?: return@launch
             val drafts = repo.logDrafts(workoutId)
             _state.update { it.copy(logWorkout = workout, logDrafts = drafts) }
@@ -124,7 +158,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val digits = scoreText.filter { it.isDigit() }
         val score = digits.toIntOrNull() ?: if (skip) 0 else 87
         viewModelScope.launch {
-            val (_, healthError) = repo.completeSession(
+            val (result, healthError) = repo.completeSession(
                 workoutId = workout.workout.id,
                 score = score,
                 skipDetails = skip,
@@ -135,6 +169,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
                     logWorkout = null,
                     logDrafts = emptyList(),
                     showLoggedCard = true,
+                    showScalingResult = false,
+                    scalingLine = result.scalingLine,
                     message = healthError,
                 )
             }
@@ -143,7 +179,11 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun dismissLoggedCard() {
-        _state.update { it.copy(showLoggedCard = false) }
+        _state.update { it.copy(showLoggedCard = false, showScalingResult = !it.scalingLine.isNullOrBlank()) }
+    }
+
+    fun dismissScalingResult() {
+        _state.update { it.copy(showScalingResult = false, scalingLine = null) }
     }
 
     fun previewGenerate() {

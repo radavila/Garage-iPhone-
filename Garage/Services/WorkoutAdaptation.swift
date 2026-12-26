@@ -10,11 +10,17 @@ enum WorkoutAdaptation {
     ) throws -> [AdaptedSlot] {
         let movements = try context.fetch(FetchDescriptor<Movement>())
         let substitutions = try context.fetch(FetchDescriptor<MovementSubstitution>())
-        return AdaptationEngine.render(
+        let adapted = AdaptationEngine.render(
             slots: workout.orderedSlots,
             gym: gym,
             movements: movements,
             substitutions: substitutions
+        )
+        return WorkoutScaler.applyRenderScale(
+            slots: adapted,
+            workout: workout,
+            profile: gym.inventoryProfile,
+            movements: movements
         )
     }
 

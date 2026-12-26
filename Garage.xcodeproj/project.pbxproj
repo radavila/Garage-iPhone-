@@ -68,6 +68,14 @@
 		A1000000000000000000003C /* SlotValueParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003C /* SlotValueParser.swift */; };
 		A1000000000000000000003D /* PersonalRecordService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003D /* PersonalRecordService.swift */; };
 		A1000000000000000000003E /* SessionFinishCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003E /* SessionFinishCoordinator.swift */; };
+		A1000000000000000000003F /* WorkoutScale.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000000003F /* WorkoutScale.swift */; };
+		A10000000000000000000040 /* WorkoutScaler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000040 /* WorkoutScaler.swift */; };
+		A10000000000000000000041 /* ScalingEvaluator.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000041 /* ScalingEvaluator.swift */; };
+		A10000000000000000000042 /* WorkoutPlanWriter.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000042 /* WorkoutPlanWriter.swift */; };
+		A10000000000000000000043 /* WorkoutRebuildService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000043 /* WorkoutRebuildService.swift */; };
+		A10000000000000000000044 /* ScalingResultView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000044 /* ScalingResultView.swift */; };
+		A10000000000000000000045 /* WeekMethodologySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000045 /* WeekMethodologySheet.swift */; };
+		B1000000000000000000000D /* WatchScalingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* WatchScalingView.swift */; };
 		A10000000000000000000039 /* WatchConnectivity.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000000000000000000039 /* WatchConnectivity.framework */; };
 		B10000000000000000000001 /* GarageWatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* GarageWatchApp.swift */; };
 		B10000000000000000000002 /* WatchSessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* WatchSessionStore.swift */; };
@@ -146,6 +154,14 @@
 		A2000000000000000000003C /* SlotValueParser.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotValueParser.swift; sourceTree = "<group>"; };
 		A2000000000000000000003D /* PersonalRecordService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalRecordService.swift; sourceTree = "<group>"; };
 		A2000000000000000000003E /* SessionFinishCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionFinishCoordinator.swift; sourceTree = "<group>"; };
+		A2000000000000000000003F /* WorkoutScale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutScale.swift; sourceTree = "<group>"; };
+		A20000000000000000000040 /* WorkoutScaler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutScaler.swift; sourceTree = "<group>"; };
+		A20000000000000000000041 /* ScalingEvaluator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingEvaluator.swift; sourceTree = "<group>"; };
+		A20000000000000000000042 /* WorkoutPlanWriter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutPlanWriter.swift; sourceTree = "<group>"; };
+		A20000000000000000000043 /* WorkoutRebuildService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutRebuildService.swift; sourceTree = "<group>"; };
+		A20000000000000000000044 /* ScalingResultView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingResultView.swift; sourceTree = "<group>"; };
+		A20000000000000000000045 /* WeekMethodologySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekMethodologySheet.swift; sourceTree = "<group>"; };
+		B2000000000000000000000D /* WatchScalingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchScalingView.swift; sourceTree = "<group>"; };
 		A20000000000000000000039 /* WatchConnectivity.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WatchConnectivity.framework; path = System/Library/Frameworks/WatchConnectivity.framework; sourceTree = SDKROOT; };
 		B20000000000000000000001 /* GarageWatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GarageWatchApp.swift; sourceTree = "<group>"; };
 		B20000000000000000000002 /* WatchSessionStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchSessionStore.swift; sourceTree = "<group>"; };
@@ -243,6 +259,7 @@
 				A2000000000000000000001A /* GymEquipment.swift */,
 				A20000000000000000000033 /* EquipmentAttributeKind.swift */,
 				A2000000000000000000001B /* MovementSubstitution.swift */,
+				A2000000000000000000003F /* WorkoutScale.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -296,6 +313,7 @@
 			isa = PBXGroup;
 			children = (
 				A2000000000000000000000D /* WeekView.swift */,
+				A20000000000000000000045 /* WeekMethodologySheet.swift */,
 			);
 			path = Week;
 			sourceTree = "<group>";
@@ -327,6 +345,7 @@
 				A20000000000000000000017 /* LogResultsView.swift */,
 				A2000000000000000000003A /* WorkoutCelebrationView.swift */,
 				A2000000000000000000003B /* NewBestView.swift */,
+				A20000000000000000000044 /* ScalingResultView.swift */,
 			);
 			path = Log;
 			sourceTree = "<group>";
@@ -351,6 +370,10 @@
 				A2000000000000000000003C /* SlotValueParser.swift */,
 				A2000000000000000000003D /* PersonalRecordService.swift */,
 				A2000000000000000000003E /* SessionFinishCoordinator.swift */,
+				A20000000000000000000040 /* WorkoutScaler.swift */,
+				A20000000000000000000041 /* ScalingEvaluator.swift */,
+				A20000000000000000000042 /* WorkoutPlanWriter.swift */,
+				A20000000000000000000043 /* WorkoutRebuildService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -384,6 +407,7 @@
 				B20000000000000000000006 /* WatchTheme.swift */,
 				B2000000000000000000000B /* WatchCelebrationView.swift */,
 				B2000000000000000000000C /* WatchNewBestView.swift */,
+				B2000000000000000000000D /* WatchScalingView.swift */,
 				B20000000000000000000008 /* Info.plist */,
 				B20000000000000000000007 /* Assets.xcassets */,
 			);
@@ -550,6 +574,13 @@
 				A1000000000000000000003C /* SlotValueParser.swift in Sources */,
 				A1000000000000000000003D /* PersonalRecordService.swift in Sources */,
 				A1000000000000000000003E /* SessionFinishCoordinator.swift in Sources */,
+				A1000000000000000000003F /* WorkoutScale.swift in Sources */,
+				A10000000000000000000040 /* WorkoutScaler.swift in Sources */,
+				A10000000000000000000041 /* ScalingEvaluator.swift in Sources */,
+				A10000000000000000000042 /* WorkoutPlanWriter.swift in Sources */,
+				A10000000000000000000043 /* WorkoutRebuildService.swift in Sources */,
+				A10000000000000000000044 /* ScalingResultView.swift in Sources */,
+				A10000000000000000000045 /* WeekMethodologySheet.swift in Sources */,
 				A10000000000000000000018 /* GymTemplateKey.swift in Sources */,
 				A10000000000000000000019 /* Gym.swift in Sources */,
 				A1000000000000000000001A /* GymEquipment.swift in Sources */,
@@ -595,6 +626,7 @@
 				B10000000000000000000006 /* WatchTheme.swift in Sources */,
 				B1000000000000000000000B /* WatchCelebrationView.swift in Sources */,
 				B1000000000000000000000C /* WatchNewBestView.swift in Sources */,
+				B1000000000000000000000D /* WatchScalingView.swift in Sources */,
 				B10000000000000000000007 /* WatchSessionPayload.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

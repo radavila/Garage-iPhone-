@@ -9,6 +9,12 @@ import com.sweatbuddy.app.domain.EquipmentAttributeKind
 import com.sweatbuddy.app.domain.EquipmentAttributeUnit
 import com.sweatbuddy.app.domain.GymTemplateKey
 import com.sweatbuddy.app.domain.MovementPattern
+import com.sweatbuddy.app.domain.FitnessLevel
+import com.sweatbuddy.app.domain.LoadBias
+import com.sweatbuddy.app.domain.LoadFit
+import com.sweatbuddy.app.domain.MethodologySource
+import com.sweatbuddy.app.domain.TimeBias
+import com.sweatbuddy.app.domain.TimeFit
 import com.sweatbuddy.app.domain.TrainingMethodology
 import org.json.JSONArray
 
@@ -41,11 +47,13 @@ data class MovementEntity(
 data class UserSettingsEntity(
     @PrimaryKey val id: String = "default",
     val methodologyKey: String = TrainingMethodology.DEFAULT.key,
+    val fitnessLevelKey: String = FitnessLevel.DEFAULT.key,
     val activeGymId: String? = null,
     val healthSyncEnabled: Boolean = false,
     val updatedAt: Long = System.currentTimeMillis(),
 ) {
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
+    val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)
 }
 
 @Entity(tableName = "workouts")
@@ -55,12 +63,23 @@ data class WorkoutEntity(
     val scheduledDate: Long,
     val estimatedMinutes: Int,
     val methodologyKey: String,
+    val methodologySource: String = MethodologySource.SETTINGS.key,
+    val timeBias: String = TimeBias.PLANNED.key,
+    val loadBias: String = LoadBias.PRESCRIBED.key,
+    val baseEstimatedMinutes: Int = 0,
+    val fitnessLevelKey: String = FitnessLevel.DEFAULT.key,
     val isCompleted: Boolean = false,
     val completedAt: Long? = null,
+    val startedAt: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
 ) {
     val isRestDay: Boolean get() = title.equals("Rest", ignoreCase = true)
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
+    val methodologySourceValue: MethodologySource get() = MethodologySource.from(methodologySource)
+    val timeBiasValue: TimeBias get() = TimeBias.from(timeBias)
+    val loadBiasValue: LoadBias get() = LoadBias.from(loadBias)
+    val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)
+    val canEditScale: Boolean get() = !isCompleted && !isRestDay && startedAt == null
 }
 
 @Entity(
@@ -83,6 +102,7 @@ data class WorkoutSlotEntity(
     val movementName: String,
     val pattern: String,
     val prescription: String,
+    val basePrescription: String = "",
     val notes: String = "",
 )
 
@@ -95,7 +115,21 @@ data class SessionResultEntity(
     val notes: String = "",
     val gymId: String? = null,
     val healthConnectRecordId: String? = null,
-)
+    val startedAt: Long? = null,
+    val endedAt: Long? = null,
+    val durationSeconds: Int? = null,
+    val timeDomain: String? = null,
+    val plannedMinutes: Int? = null,
+    val timeBias: String? = null,
+    val loadBias: String? = null,
+    val fitnessLevelKey: String? = null,
+    val methodologyKey: String? = null,
+    val timeFit: String? = null,
+    val loadFit: String? = null,
+) {
+    val scalingLine: String
+        get() = "Time: ${TimeFit.from(timeFit).label} · Load: ${LoadFit.from(loadFit).label}"
+}
 
 @Entity(
     tableName = "slot_results",

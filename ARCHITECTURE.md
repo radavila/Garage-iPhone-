@@ -13,10 +13,10 @@ GarageApp (iPhone)
        └─ RootView
             ├─ GarageLoadingView (brief brand-forward startup)
             └─ ContentView (TabView)
-                 ├─ TodayView      → AdaptationEngine + LogResultsView + Session complete / New best + Watch publish
+                 ├─ TodayView      → AdaptationEngine + scale controls + LogResultsView + Session complete / New best / Scaling + Watch publish
                  ├─ WeekView       → week plan query + Generate week
                  ├─ GymsView       → create / edit / default / delete
-                 └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
+                 └─ MoreView       → methodology + fitness level + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 
 GarageWatchApp (watchOS)
   └─ WatchSessionStore (WCSession applicationContext + messages)
@@ -29,9 +29,9 @@ GarageWatchApp (watchOS)
 |---|---|
 | `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
-| `UserSettings` | `methodologyKey`, `activeGymId`, `appleHealthSyncEnabled` |
-| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start |
-| `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`) |
+| `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled` |
+| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start; optional methodology override, `timeBias`, `loadBias`, `baseEstimatedMinutes`, `fitnessLevelKey`; slots keep `basePrescription` for later time nudges |
+| `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`); scaling check writes `plannedMinutes`, biases, `timeFit`, and `loadFit` |
 | `Gym` / `GymEquipment` | Named profile + toggleable inventory; optional discrete `attributeValues` (`weightSet` / `heightSet`) + unit |
 | `MovementSubstitution` | Priority-ordered from→to movement swaps |
 
@@ -51,11 +51,12 @@ Helpers: `GymFactory` (templates, active/default gym), `WorkoutAdaptation` (cont
 
 `WeekPlanGenerator` builds a Mon–Sun prescribed plan beyond static seed templates:
 
-1. **Inputs** — active `TrainingMethodology`, active gym inventory + attribute profile (`GymFactory.activeGym` → `GymInventoryProfile`), recent `SessionResult` / `SlotResult` movement keys (~21 days).
+1. **Inputs** — Settings `TrainingMethodology` or a day’s override, `FitnessLevel`, active gym inventory + attribute profile (`GymFactory.activeGym` → `GymInventoryProfile`), recent `SessionResult` / `SlotResult` movement keys (~21 days).
 2. **Blueprints** — per-methodology day shapes (pattern slots + preferred movement keys + prescriptions). Descriptive titles only.
-3. **Selection** — for each slot, score catalog movements by preferred key, gym-equipped, detailed weight/height sets, and not-recently-logged; stamp free-weight / box prescriptions via `PrescriptionTuning`.
-4. **Safety** — completed workouts (and their results) are never overwritten; incomplete days may refresh after explicit confirm in Week/More (`GenerateWeekSection`).
-5. **Adaptation** — generation does **not** bake substitutions into storage. Today still runs `AdaptationEngine` for the active gym at render time and retunes loads/heights to inventory.
+3. **Scale** — fitness adjusts volume, planned minutes, effort language, and the starting load target. Time bias then rewrites planned minutes and timed prescriptions. Load bias is applied at Today render after gym retune, stepping only within stored inventory values.
+4. **Selection** — for each slot, score catalog movements by preferred key, gym-equipped, detailed weight/height sets, and not-recently-logged; stamp free-weight / box prescriptions via `PrescriptionTuning`.
+5. **Safety** — completed workouts (and their results) are never overwritten; incomplete days may refresh after explicit confirm in Week/More (`GenerateWeekSection`). Generate week keeps per-day methodology overrides.
+6. **Adaptation** — generation does **not** bake substitutions into storage. Today still runs `AdaptationEngine` for the active gym at render time, retunes loads/heights to inventory, then applies the saved load bias.
 
 Initial empty-week fill remains `WeekPlanSeeder`; Generate week replaces incomplete days with the richer plan.
 
@@ -99,7 +100,7 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 1. **Publish** — `WatchSessionBuilder` builds `WatchTodayPayload` (active gym name + adapted slots) after Today refreshes; `PhoneWatchBridge` calls `WCSession.updateApplicationContext`.
 2. **Shared types** — `GarageShared/WatchSessionPayload.swift` is compiled into both targets.
-3. **Commands** — Watch sends `startSession` (persists `Workout.startedAt`), `completeSimple` (score only), `openFullLog`, or `finishCelebration` (records time domains on **Completed**). Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, and after Watch simple Complete while Sweat Buddy is in the foreground, the phone shows the full **Session complete** celebration. Watch shows the compact celebration after a wrist save and after a phone save that completes the mirrored session. **Completed** is the only exit. If that save set a new record, **New best** follows. Log **Close** shows neither screen.
+3. **Commands** — Watch sends `startSession` (persists `Workout.startedAt`), `completeSimple` (score only), `openFullLog`, or `finishCelebration` (records time domains on **Completed** and writes the scaling fit). Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, and after Watch simple Complete while Sweat Buddy is in the foreground, the phone shows the full **Session complete** celebration. Watch shows the compact celebration after a wrist save and after a phone save that completes the mirrored session. **Completed** is the only exit. If that save set a new record, **New best** follows. **Scaling** then shows time and load fit and changes nothing. Log **Close** shows neither screen.
 4. **Non-goals** — Watch inventory editing, coach import, iCloud/Health settings, complications (see [docs/watch-companion.md](./docs/watch-companion.md)).
 
 ## Visual language
@@ -113,7 +114,8 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 - `AdaptationEngine`, `WeekPlanGenerator` rules, and coach import follow the iPhone behavior on `main`.
 - Log **Save** and **Skip** persist the Room result first. If **Save sessions to Health** is on and exercise write permission is granted, `HealthConnectService` inserts one exercise session and stores the record id on the result.
 - More shows Health Connect as **Not available**, **Not connected**, **Access denied**, or the connected toggle and light readout.
-- The finish moment is still the short **Session logged** card. iPhone and Watch on this branch use **Session complete**, **Completed**, and **New best**.
+- The finish moment is still the short **Session logged** card, then **Scaling**. iPhone and Watch use **Session complete**, **Completed**, **New best**, then **Scaling**.
+- Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1.
 
 See [docs/android-setup.md](./docs/android-setup.md).
 

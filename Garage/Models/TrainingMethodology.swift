@@ -1,6 +1,6 @@
 import Foundation
 
-/// Active training methodology keys (Settings / More only).
+/// Active training methodology keys. Settings is the default; Today and Week may override one workout.
 /// Descriptive labels — no branded company or sport-trademark names.
 enum TrainingMethodology: String, CaseIterable, Identifiable, Codable {
     case strength

@@ -38,9 +38,23 @@ struct GymInventoryProfile: Equatable, Sendable {
 
     /// Preferred load/height for prescriptions: median of available values.
     func preferredValue(for equipmentKey: String) -> Double? {
+        preferredValue(for: equipmentKey, fitness: .training)
+    }
+
+    /// Fitness-aware stamp target. Training stays the median. Other levels stay inside stored values.
+    func preferredValue(for equipmentKey: String, fitness: FitnessLevel) -> Double? {
         let vals = values(for: equipmentKey)
         guard !vals.isEmpty else { return nil }
-        return vals[vals.count / 2]
+        switch fitness {
+        case .starting:
+            return vals[max(0, vals.count / 4)]
+        case .building:
+            return vals[max(0, vals.count / 3)]
+        case .training:
+            return vals[vals.count / 2]
+        case .advanced:
+            return vals[min(vals.count - 1, (vals.count * 3) / 4)]
+        }
     }
 
     func summary(for equipmentKey: String) -> String? {
@@ -61,7 +75,8 @@ enum PrescriptionTuning {
     static func apply(
         base: String,
         requiredEquipmentKeys: [String],
-        profile: GymInventoryProfile
+        profile: GymInventoryProfile,
+        fitness: FitnessLevel = .training
     ) -> String {
         let trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return base }
@@ -96,7 +111,7 @@ enum PrescriptionTuning {
             return trimmed
         }
 
-        guard let value = profile.preferredValue(for: key) else { return trimmed }
+        guard let value = profile.preferredValue(for: key, fitness: fitness) else { return trimmed }
         let stamp = "\(EquipmentAttributeDefaults.formatValue(value)) \(unit.shortLabel)"
         return "\(trimmed) · \(stamp)"
     }
@@ -104,12 +119,14 @@ enum PrescriptionTuning {
     static func apply(
         base: String,
         movement: Movement?,
-        profile: GymInventoryProfile
+        profile: GymInventoryProfile,
+        fitness: FitnessLevel = .training
     ) -> String {
         apply(
             base: base,
             requiredEquipmentKeys: movement?.requiredEquipmentKeys ?? [],
-            profile: profile
+            profile: profile,
+            fitness: fitness
         )
     }
 

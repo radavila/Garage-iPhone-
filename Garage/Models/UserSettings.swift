@@ -8,6 +8,8 @@ final class UserSettings {
     var id: String
     /// Persisted methodology key — see `TrainingMethodology`.
     var methodologyKey: String
+    /// User-set fitness level. Default `training` so existing plans stay the same.
+    var fitnessLevelKey: String = FitnessLevel.default.rawValue
     /// Active gym for Today adaptation + result stamping (`Gym.id`).
     var activeGymId: String?
     /// When true and HealthKit write access is granted, completed sessions are saved to Apple Health.
@@ -17,12 +19,14 @@ final class UserSettings {
     init(
         id: String = "default",
         methodologyKey: String = TrainingMethodology.default.rawValue,
+        fitnessLevelKey: String = FitnessLevel.default.rawValue,
         activeGymId: String? = nil,
         appleHealthSyncEnabled: Bool = false,
         updatedAt: Date = .now
     ) {
         self.id = id
         self.methodologyKey = methodologyKey
+        self.fitnessLevelKey = fitnessLevelKey
         self.activeGymId = activeGymId
         self.appleHealthSyncEnabled = appleHealthSyncEnabled
         self.updatedAt = updatedAt
@@ -32,6 +36,14 @@ final class UserSettings {
         get { TrainingMethodology(rawValue: methodologyKey) ?? .default }
         set {
             methodologyKey = newValue.rawValue
+            updatedAt = .now
+        }
+    }
+
+    var fitnessLevel: FitnessLevel {
+        get { FitnessLevel(rawValue: fitnessLevelKey) ?? .default }
+        set {
+            fitnessLevelKey = newValue.rawValue
             updatedAt = .now
         }
     }

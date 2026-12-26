@@ -22,6 +22,16 @@ final class SessionResult {
     var durationSeconds: Int? = nil
     /// `short` / `medium` / `long` from `durationSeconds`. Never copied from `estimatedMinutes`.
     var timeDomain: String? = nil
+    /// Scaled planned minutes at completion. Not used as logged duration.
+    var plannedMinutes: Int? = nil
+    var timeBias: String? = nil
+    var loadBias: String? = nil
+    var fitnessLevelKey: String? = nil
+    var methodologyKey: String? = nil
+    /// `shorter` / `matched` / `longer` / `unknown`
+    var timeFit: String? = nil
+    /// `lighter` / `matched` / `heavier` / `unknown`
+    var loadFit: String? = nil
 
     @Relationship(deleteRule: .cascade, inverse: \SlotResult.sessionResult)
     var slotResults: [SlotResult]
@@ -38,6 +48,13 @@ final class SessionResult {
         endedAt: Date? = nil,
         durationSeconds: Int? = nil,
         timeDomain: String? = nil,
+        plannedMinutes: Int? = nil,
+        timeBias: String? = nil,
+        loadBias: String? = nil,
+        fitnessLevelKey: String? = nil,
+        methodologyKey: String? = nil,
+        timeFit: String? = nil,
+        loadFit: String? = nil,
         slotResults: [SlotResult] = []
     ) {
         self.id = id
@@ -51,7 +68,26 @@ final class SessionResult {
         self.endedAt = endedAt
         self.durationSeconds = durationSeconds
         self.timeDomain = timeDomain
+        self.plannedMinutes = plannedMinutes
+        self.timeBias = timeBias
+        self.loadBias = loadBias
+        self.fitnessLevelKey = fitnessLevelKey
+        self.methodologyKey = methodologyKey
+        self.timeFit = timeFit
+        self.loadFit = loadFit
         self.slotResults = slotResults
+    }
+
+    var timeFitValue: TimeFit {
+        TimeFit(rawValue: timeFit ?? "") ?? .unknown
+    }
+
+    var loadFitValue: LoadFit {
+        LoadFit(rawValue: loadFit ?? "") ?? .unknown
+    }
+
+    var scalingLine: String {
+        "Time: \(timeFitValue.label) · Load: \(loadFitValue.label)"
     }
 
     var orderedSlotResults: [SlotResult] {

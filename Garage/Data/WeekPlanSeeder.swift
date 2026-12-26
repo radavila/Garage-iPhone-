@@ -12,6 +12,7 @@ enum WeekPlanSeeder {
     static func ensureCurrentWeek(context: ModelContext) throws {
         let settings = try fetchSettings(context: context)
         let methodology = settings.methodology
+        let fitness = settings.fitnessLevel
         let calendar = Calendar.current
         let today = calendar.startOfDay(for: .now)
         guard let weekStart = mondayStart(containing: today, calendar: calendar) else { return }
@@ -24,23 +25,14 @@ enum WeekPlanSeeder {
             let existing = try fetchWorkout(on: day, context: context)
 
             if calendar.isDate(day, inSameDayAs: today) {
-                // Today: methodology-shaped session (existing Phase 2 behavior).
-                if let existing {
-                    if !existing.isCompleted, existing.methodologyKey != methodology.rawValue {
-                        context.delete(existing)
-                        try insert(
-                            daySpec: todaySpec(for: methodology),
-                            on: day,
-                            methodologyKey: methodology.rawValue,
-                            movements: byKey,
-                            context: context
-                        )
-                    }
+                if existing != nil {
+                    try WorkoutRebuildService.ensureTodayFitsSettings(context: context)
                 } else {
                     try insert(
                         daySpec: todaySpec(for: methodology),
                         on: day,
                         methodologyKey: methodology.rawValue,
+                        fitness: fitness,
                         movements: byKey,
                         context: context
                     )
@@ -55,6 +47,7 @@ enum WeekPlanSeeder {
                 daySpec: spec,
                 on: day,
                 methodologyKey: methodology.rawValue,
+                fitness: fitness,
                 movements: byKey,
                 context: context
             )
@@ -168,30 +161,33 @@ enum WeekPlanSeeder {
         daySpec: DaySpec,
         on day: Date,
         methodologyKey: String,
+        fitness: FitnessLevel,
         movements: [String: Movement],
         context: ModelContext
     ) throws {
-        let workout = Workout(
-            title: daySpec.title,
-            scheduledDate: day,
-            estimatedMinutes: daySpec.estimatedMinutes,
-            methodologyKey: methodologyKey
-        )
-
-        for (index, slotSpec) in daySpec.slots.enumerated() {
-            guard let movement = movements[slotSpec.movementKey] else { continue }
-            let slot = WorkoutSlot(
-                position: index + 1,
-                movementKey: movement.key,
-                movementName: movement.name,
-                pattern: movement.movementPattern,
-                prescription: slotSpec.prescription
-            )
-            slot.workout = workout
-            workout.slots.append(slot)
-            context.insert(slot)
+        let gym = try GymFactory.activeGym(context: context)
+        let profile = gym?.inventoryProfile ?? .empty
+        let pairs: [(Movement, String)] = daySpec.slots.compactMap { slot in
+            guard let movement = movements[slot.movementKey] else { return nil }
+            return (movement, slot.prescription)
         }
-
-        context.insert(workout)
+        let prepared = WorkoutPlanWriter.prepare(
+            title: daySpec.title,
+            estimatedMinutes: daySpec.estimatedMinutes,
+            slots: pairs,
+            fitness: fitness,
+            timeBias: .planned,
+            profile: profile
+        )
+        _ = WorkoutPlanWriter.insert(
+            day: prepared,
+            on: day,
+            methodology: TrainingMethodology(rawValue: methodologyKey) ?? .default,
+            methodologySource: .settings,
+            fitness: fitness,
+            timeBias: .planned,
+            loadBias: .prescribed,
+            context: context
+        )
     }
 }

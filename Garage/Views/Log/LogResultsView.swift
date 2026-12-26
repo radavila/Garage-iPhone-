@@ -183,6 +183,11 @@ struct LogResultsView: View {
     }
 
     private func suggestedEntry(for slot: WorkoutSlot) -> (load: String, notes: String) {
+        if let adapted = try? WorkoutAdaptation.renderForActiveGym(workout: workout, context: modelContext),
+           let match = adapted.first(where: { $0.position == slot.position }) {
+            return (match.prescription, "")
+        }
+
         if let gym = try? GymFactory.activeGym(context: modelContext) {
             let profile = gym.inventoryProfile
             let tuned = PrescriptionTuning.apply(

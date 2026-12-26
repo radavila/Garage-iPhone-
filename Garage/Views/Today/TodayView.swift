@@ -12,6 +12,8 @@ struct TodayView: View {
 
     @State private var presentedSheet: TodayPresentedSheet?
     @State private var adaptedSlots: [AdaptedSlot] = []
+    @State private var pendingMethodology: TrainingMethodology?
+    @State private var confirmMethodologyChange = false
     @ObservedObject private var watchBridge = PhoneWatchBridge.shared
 
     private var methodology: TrainingMethodology {
@@ -69,6 +71,19 @@ struct TodayView: View {
             try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
             refreshAdaptation()
         }
+        .onChange(of: settings.first?.fitnessLevelKey) { _, _ in
+            try? WorkoutRebuildService.ensureTodayFitsSettings(context: modelContext)
+            refreshAdaptation()
+        }
+        .onChange(of: todayWorkout?.timeBias) { _, _ in
+            refreshAdaptation()
+        }
+        .onChange(of: todayWorkout?.loadBias) { _, _ in
+            refreshAdaptation()
+        }
+        .onChange(of: todayWorkout?.methodologyKey) { _, _ in
+            refreshAdaptation()
+        }
         .onChange(of: settings.first?.activeGymId) { _, _ in
             refreshAdaptation()
         }
@@ -80,6 +95,20 @@ struct TodayView: View {
         }
         .onAppear {
             refreshAdaptation()
+        }
+        .confirmationDialog(
+            "Replace today’s slots?",
+            isPresented: $confirmMethodologyChange,
+            titleVisibility: .visible
+        ) {
+            Button("Replace today’s session") {
+                applyPendingMethodology()
+            }
+            Button("Cancel", role: .cancel) {
+                pendingMethodology = nil
+            }
+        } message: {
+            Text("This rebuilds today’s incomplete session for the chosen methodology, fitness level, and active gym.")
         }
         .sheet(item: $presentedSheet) { sheet in
             switch sheet {
@@ -173,6 +202,10 @@ struct TodayView: View {
             Text("\(slotCount) slots · ~\(workout.estimatedMinutes) min")
                 .font(.subheadline)
                 .foregroundStyle(GarageTheme.secondaryText)
+        }
+
+        if !workout.isRestDay, !workout.isCompleted {
+            sessionControls(workout)
         }
 
         if workout.isRestDay {
@@ -290,6 +323,11 @@ struct TodayView: View {
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)
                 }
+                if todayResult?.timeFit != nil {
+                    Text(todayResult?.scalingLine ?? "")
+                        .font(.caption)
+                        .foregroundStyle(GarageTheme.secondaryText)
+                }
             }
             Spacer()
         }
@@ -302,6 +340,132 @@ struct TodayView: View {
                         .stroke(GarageTheme.steelAccent.opacity(0.5), lineWidth: 1)
                 )
         )
+    }
+
+    @ViewBuilder
+    private func sessionControls(_ workout: Workout) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Text("This workout")
+                .font(.headline)
+                .foregroundStyle(.white)
+            Text(workout.methodologySourceValue == .override
+                 ? "Methodology override for this day. Settings stays the default."
+                 : "Using Settings default · \(methodology.label).")
+                .font(.caption)
+                .foregroundStyle(GarageTheme.secondaryText)
+
+            if workout.canEditScale {
+                methodologyMenu(workout)
+                scalePicker(
+                    title: "Time",
+                    subtitle: "~\(workout.estimatedMinutes) min planned",
+                    options: TimeBias.allCases.map { ($0.rawValue, $0.label) },
+                    selection: workout.timeBias
+                ) { raw in
+                    if let bias = TimeBias(rawValue: raw) {
+                        try? WorkoutRebuildService.setTimeBias(workout, bias: bias, context: modelContext)
+                        refreshAdaptation()
+                    }
+                }
+                scalePicker(
+                    title: "Load",
+                    subtitle: "Snaps to this gym’s stored weights and heights",
+                    options: LoadBias.allCases.map { ($0.rawValue, $0.label) },
+                    selection: workout.loadBias
+                ) { raw in
+                    if let bias = LoadBias(rawValue: raw) {
+                        try? WorkoutRebuildService.setLoadBias(workout, bias: bias, context: modelContext)
+                        refreshAdaptation()
+                    }
+                }
+            } else {
+                Text("Started sessions keep their plan. Scale and methodology stay put.")
+                    .font(.caption)
+                    .foregroundStyle(GarageTheme.mutedText)
+            }
+        }
+    }
+
+    private func methodologyMenu(_ workout: Workout) -> some View {
+        Menu {
+            Button("Use Settings default") {
+                pendingMethodology = nil
+                confirmMethodologyChange = true
+            }
+            ForEach(TrainingMethodology.allCases) { option in
+                Button(option.label) {
+                    pendingMethodology = option
+                    confirmMethodologyChange = true
+                }
+            }
+        } label: {
+            HStack {
+                Text(workout.methodologySourceValue == .override ? workout.methodology.label : "Use Settings default")
+                    .foregroundStyle(.white)
+                Spacer()
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(GarageTheme.steelBright)
+            }
+            .padding(12)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .stroke(GarageTheme.divider, lineWidth: 1)
+                    .background(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .fill(GarageTheme.charcoalMid.opacity(0.7))
+                    )
+            )
+        }
+        .accessibilityLabel("This workout methodology")
+    }
+
+    private func scalePicker(
+        title: String,
+        subtitle: String,
+        options: [(String, String)],
+        selection: String,
+        onSelect: @escaping (String) -> Void
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+            Text(subtitle)
+                .font(.caption)
+                .foregroundStyle(GarageTheme.mutedText)
+            HStack(spacing: 8) {
+                ForEach(options, id: \.0) { option in
+                    Button {
+                        onSelect(option.0)
+                    } label: {
+                        Text(option.1)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(selection == option.0 ? .white : GarageTheme.steelBright)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(selection == option.0 ? GarageTheme.steelAccent : GarageTheme.charcoalMid.opacity(0.7))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(title) \(option.1)")
+                    .accessibilityAddTraits(selection == option.0 ? .isSelected : [])
+                }
+            }
+        }
+    }
+
+    private func applyPendingMethodology() {
+        guard let workout = todayWorkout else { return }
+        try? WorkoutRebuildService.setMethodologyOverride(
+            workout: workout,
+            methodology: pendingMethodology,
+            context: modelContext
+        )
+        pendingMethodology = nil
+        refreshAdaptation()
     }
 
     // MARK: - Adaptation
@@ -317,11 +481,16 @@ struct TodayView: View {
             PhoneWatchBridge.shared.publishTodayIfPossible()
             return
         }
-        adaptedSlots = AdaptationEngine.render(
-            slots: workout.orderedSlots,
-            gym: gym,
-            movements: Array(movements),
-            substitutions: Array(substitutions)
+        adaptedSlots = WorkoutScaler.applyRenderScale(
+            slots: AdaptationEngine.render(
+                slots: workout.orderedSlots,
+                gym: gym,
+                movements: Array(movements),
+                substitutions: Array(substitutions)
+            ),
+            workout: workout,
+            profile: gym.inventoryProfile,
+            movements: Array(movements)
         )
         PhoneWatchBridge.shared.publishTodayIfPossible()
     }

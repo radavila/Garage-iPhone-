@@ -44,6 +44,7 @@ struct WatchWorkoutPayload: Codable, Equatable, Sendable, Identifiable {
     var durationSeconds: Int? = nil
     var timeDomain: String? = nil
     var newRecords: [WatchPersonalRecord]? = nil
+    var scalingLine: String? = nil
 
     var summaryLine: String {
         if isRestDay { return "Rest day" }

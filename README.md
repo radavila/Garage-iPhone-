@@ -41,7 +41,7 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`.
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android v1 covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 On first launch the iPhone app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Sweat Buddy wordmark + short progress) shows briefly at startup, then fades into the Today tabs. The Home Screen and Watch display name is **Sweat Buddy**.
 
@@ -49,14 +49,14 @@ On first launch the iPhone app seeds equipment, movements, sample gyms, substitu
 
 | Tab | What it does |
 |---|---|
-| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. |
-| **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. **Generate week** rebuilds incomplete days. |
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
+| **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — methodology, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
+| **More** | **Settings** — methodology, **Fitness level**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
-## Training methodology (Settings / More only)
+## Training methodology
 
-Chosen only in **More**, never on Today or Week. Descriptive labels only — no brand names. Default: **General conditioning**.
+Settings / More stays the default. Descriptive labels only — no brand names. Default: **General conditioning**. Today and Week can override one incomplete unstarted workout. Settings itself does not change when a day is overridden.
 
 | Key | Label |
 |---|---|
@@ -67,15 +67,24 @@ Chosen only in **More**, never on Today or Week. Descriptive labels only — no 
 | `endurance` | Endurance |
 | `hiit_fat_loss` | HIIT · fat loss |
 
-Changing methodology does not rewrite past results; it shapes newly planned/generated sessions from that point.
+Changing Settings methodology does not rewrite past results. Incomplete days that still follow the Settings default pick up the new default on the next seed or **Generate week**. A day with a per-workout override keeps that override until it is cleared.
+
+## Fitness level
+
+**More → Fitness level** is a preference the user sets: **Starting**, **Building**, **Training**, **Advanced**. Default is **Training**, so existing plans keep today’s volume, minutes, and effort. Sweat Buddy does not test, diagnose, or infer a medical category. Changing fitness level retunes today’s incomplete unstarted session. Other incomplete days wait for **Generate week**. Gym equipment stays a hard constraint: loads snap to weights and heights that gym actually stores.
+
+## Workout scaling
+
+On Today, before Complete, planned length and load heaviness can each move one bounded step. Planned `~N min` is separate from the logged `short` / `medium` / `long` domain written on **Completed**. After the finish moment, **Scaling** compares logged duration and parseable loads with the scaled adapted plan. The check shows the fit only and changes nothing automatically.
 
 ## Generative programming
 
 Beyond the static seed templates, **Generate week** (Week tab or More) builds a Mon–Sun plan from:
 
-1. Active **training methodology** (session shape / density bias)
-2. Active **gym equipment** (prefer movements the inventory can support)
-3. Recent **SessionResults** (variety bias away from recently logged movements)
+1. Settings **training methodology**, or that day’s override when set
+2. **Fitness level**
+3. Active **gym equipment** (prefer movements the inventory can support)
+4. Recent **SessionResults** (variety bias away from recently logged movements)
 
 | Topic | Behavior |
 |---|---|
@@ -158,7 +167,8 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 - After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled. **Close** saves nothing and shows no celebration.
 - After Save or Skip, phone and Watch show **Session complete** with **You logged today’s session.** Save recaps every logged slot. Skip and Watch simple Complete show score, gym, and time with no slot recap. Exit is **Completed** only — no swipe. **Completed** logs session duration and a time domain: `short` under 10 minutes, `medium` 10 to 20, `long` over 20. Planned `estimatedMinutes` is not the logged time domain. A shorter duration is not a personal record.
 - A **New best** screen appears after **Completed** only when score, or a parseable slot load, time, or rep value, beats prior logs. First-ever values are a baseline. Neither screen replays for a past session.
-- Android Log Save or Skip still shows the short **Session logged** card. The iPhone and Watch celebration is not on Android in this cut.
+- After **Completed**, and after **New best** when it appears, iPhone and Watch show **Scaling**: time fit within 20 percent of planned minutes, and load fit from parseable slot loads. Missing start leaves **Not enough time data**. Skip and Watch simple Complete leave **Not enough load data**.
+- Android Log Save or Skip still shows the short **Session logged** card, then the same **Scaling** result. Android records session start when **Complete** is tapped and writes duration at Save or Skip. The iPhone celebration is not on Android in this cut.
 
 ## Project layout
 
@@ -198,7 +208,7 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 6. Android phone app (Sweat Buddy, Health Connect write) | Shipped |
 | 5. Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-Workout celebration after Save / Skip is in this change: same **Session complete** screen on iPhone and Watch, with the **Sweat Buddy** wordmark, **Completed** logs time domains, **New best** only when a record is set.
+Workout scaling is in this change: fitness level, per-workout methodology, pre-workout time and load, gym-constrained prescriptions, and a post-workout scaling check on iPhone, Watch, and Android.
 
 ## Phase 0 mockups
 
@@ -227,5 +237,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone through the Apple Watch companion and blank Complete-sheet fix (#15). Android v1 adds the Sweat Buddy phone app and the Health Connect workout write. This change replaces the short iPhone and Watch Session logged card with the workout celebration. Android still shows the short **Session logged** card.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), and the Android phone app (#18). This change adds workout scaling on iPhone, Watch, and Android.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

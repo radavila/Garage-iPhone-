@@ -13,6 +13,7 @@ final class WatchSessionStore: NSObject, ObservableObject {
     @Published var finishRecords: [WatchPersonalRecord] = []
     @Published var finishDurationSeconds: Int?
     @Published var finishTimeDomain: String?
+    @Published var finishScalingLine: String?
 
     private var lastKnownCompleted: Bool?
 
@@ -89,24 +90,48 @@ final class WatchSessionStore: NSObject, ObservableObject {
                 if let domain = reply?["timeDomain"] as? String {
                     self.finishTimeDomain = domain
                 }
+                if let line = reply?["scalingLine"] as? String, !line.isEmpty {
+                    self.finishScalingLine = line
+                } else {
+                    self.finishScalingLine = self.payload.workout?.scalingLine
+                }
                 self.refreshFromContext()
+                if self.finishRecords.isEmpty {
+                    self.finishRecords = self.payload.workout?.newRecords ?? []
+                }
+                if self.finishRecords.isEmpty {
+                    self.showScalingOrIdle()
+                } else {
+                    self.finishPhase = .newBest
+                }
             }
         }
         if finishRecords.isEmpty {
             finishRecords = payload.workout?.newRecords ?? []
         }
-        if finishRecords.isEmpty {
-            finishPhase = .idle
-        } else {
-            finishPhase = .newBest
-        }
     }
 
     func dismissNewBest() {
+        finishRecords = []
+        showScalingOrIdle()
+    }
+
+    func dismissScaling() {
         finishPhase = .idle
         finishRecords = []
         finishDurationSeconds = nil
         finishTimeDomain = nil
+        finishScalingLine = nil
+    }
+
+    private func showScalingOrIdle() {
+        let line = finishScalingLine ?? payload.workout?.scalingLine
+        if let line, !line.isEmpty {
+            finishScalingLine = line
+            finishPhase = .scaling
+        } else {
+            dismissScaling()
+        }
     }
 
     func openFullLogOnPhone() {
@@ -235,6 +260,7 @@ enum WatchFinishPhase {
     case idle
     case celebration
     case newBest
+    case scaling
 }
 
 extension WatchTodayPayload {
