@@ -162,7 +162,7 @@ interface TrainingDao {
         SubstitutionEntity::class,
     ],
     version = 2,
-    exportSchema = false,
+    exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): TrainingDao
@@ -194,9 +194,12 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Every migration in order. Each schema change appends one entry and commits its exported schema JSON. */
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "sweat-buddy.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(*ALL_MIGRATIONS)
                 .build()
     }
 }

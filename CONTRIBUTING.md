@@ -22,8 +22,19 @@
 1. Open `Garage.xcodeproj` in Xcode 16+ on a Mac.
 2. Confirm **HealthKit** and **iCloud (CloudKit)** under Signing & Capabilities; set a Development Team.
 3. Run the **Garage** scheme on a simulator or device.
-4. Cloud agents cannot compile iOS — verify on a Mac.
+4. Linux cloud agents cannot compile iOS — verify on a Mac (local or cloud).
 5. Android: from `android/`, run `./gradlew :app:assembleDebug :app:testDebugUnitTest`. See [docs/android-setup.md](./docs/android-setup.md).
 6. A training-rule, catalog, or coach-import change should keep iPhone and Android behavior aligned, or the docs should name the platform gap.
+
+## Tests and data changes
+
+Full commands and checklists: [docs/testing.md](./docs/testing.md).
+
+- **iPhone:** run `xcodebuild test` on the **Garage** scheme (`GarageTests`). Add new Swift files to the Xcode project — app code to **Garage**, tests to **GarageTests**.
+- **Android:** run `./gradlew :app:testDebugUnitTest :app:assembleDebug`. No emulator is needed.
+- **Parity:** a new shared rule ships with matching iPhone and Android tests that use the same input table. Put Android parity tests for a new feature in their own file (for example `SetLoggingParityTest.kt`).
+- **SwiftData:** additive changes only — defaulted or optional attributes, optional relationships with inverses, no renames or `@Attribute(.unique)`. Run the upgrade check from `docs/testing.md`.
+- **Room:** one migration per schema change, appended to `AppDatabase.ALL_MIGRATIONS`, with the exported `android/app/schemas/…/<version>.json` committed and a `MigrationTest` case. If two pull requests claim the same version, the later merge renumbers.
+- **Structure:** add a feature's Android screens, ViewModel, and DAO in new files under `ui/<feature>/` and `data/` instead of growing `MainShell.kt`, `AppViewModel.kt`, or `TrainingRepository.kt`.
 
 See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md), and [docs/mockups.md](./docs/mockups.md) (Phase 0 screenshots under `docs/screenshots/`) for structure and design references.

@@ -221,7 +221,7 @@ struct TodayView: View {
                     : adaptedSlots
 
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, slot in
-                    adaptedSlotRow(slot)
+                    TodaySlotRow(slot: slot)
                     if index < rows.count - 1 {
                         Divider().overlay(GarageTheme.divider)
                     }
@@ -238,56 +238,6 @@ struct TodayView: View {
                 .accessibilityLabel("Complete session")
             }
         }
-    }
-
-    private func adaptedSlotRow(_ slot: AdaptedSlot) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(slot.position).")
-                .font(.body.weight(.semibold).monospacedDigit())
-                .foregroundStyle(GarageTheme.steel)
-                .frame(width: 28, alignment: .leading)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text(slot.renderedMovementName)
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
-
-                if let adaptedLabel = slot.adaptedLabel {
-                    Text(adaptedLabel)
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(GarageTheme.steelBright)
-                } else {
-                    Text(slot.pattern)
-                        .font(.caption)
-                        .foregroundStyle(GarageTheme.mutedText)
-                }
-            }
-
-            Spacer(minLength: 8)
-
-            Text(slot.prescription)
-                .font(.body.weight(.medium).monospacedDigit())
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.trailing)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 160, alignment: .trailing)
-        }
-        .padding(.vertical, 14)
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(accessibilityLabel(for: slot))
-    }
-
-    private func accessibilityLabel(for slot: AdaptedSlot) -> String {
-        var parts = [
-            "\(slot.position). \(slot.renderedMovementName)",
-            slot.prescription,
-        ]
-        if let adaptedLabel = slot.adaptedLabel {
-            parts.append(adaptedLabel)
-        } else {
-            parts.append(slot.pattern)
-        }
-        return parts.joined(separator: ", ")
     }
 
     private func completedBanner(_ workout: Workout) -> some View {

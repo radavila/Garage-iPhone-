@@ -2,7 +2,7 @@
 
 The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
 
-Android matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room schema version 2 migrates from version 1 so gyms and logs survive the upgrade. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
+Android matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room schema version 2 migrates from version 1 so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
 
 ## Requirements
 
@@ -50,8 +50,24 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 - iCloud / CloudKit sync. The Android Room database is local and separate. An iPhone with CloudKit on does not sync to Android.
 - Logged results do not transfer from iPhone. Coach import moves plans and gyms only, through `garage.coach.import` version 1.
 
-## Parity
+## Code layout
 
-Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, the four fitness-level labels, hotel-gym adaptation of Row to Run, bounded time and load scaling, and the coach-import sample.
+| Path under `app/src/main/java/com/sweatbuddy/app/` | Holds |
+|---|---|
+| `ui/SweatBuddyRoot.kt` | Theme, loading screen, and the switch into `MainShell` |
+| `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
+| `ui/today/` | `TodayScreen`, `TodaySlotRow`, `GymSwitcherDialog` |
+| `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen |
+| `ui/components/` | `Wordmark`, `PrimaryButton`, `Field` |
+| `data/` | Room entities, DAO, migrations, repository |
+| `domain/` | Catalog, adaptation, scaling, week plans, coach import |
+
+New features add their own folder, ViewModel, and DAO or repository file. See [testing.md](./testing.md).
+
+## Parity and tests
+
+Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, the four fitness-level labels, hotel-gym adaptation of Row to Run, bounded time and load scaling, and the coach-import sample. The iPhone `GarageTests` target checks the same tables.
+
+`data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows, migrates to version 2, validates against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. No emulator is needed; see [testing.md](./testing.md).
 
 Stimulus language stays movement patterns and equipment. Methodology labels are Strength, Hypertrophy, Power, General conditioning, Endurance, and HIIT · fat loss.

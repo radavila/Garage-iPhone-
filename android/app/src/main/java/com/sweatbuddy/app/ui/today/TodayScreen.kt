@@ -1,0 +1,203 @@
+package com.sweatbuddy.app.ui.today
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.sweatbuddy.app.domain.Dates
+import com.sweatbuddy.app.domain.LoadBias
+import com.sweatbuddy.app.domain.MethodologySource
+import com.sweatbuddy.app.domain.TimeBias
+import com.sweatbuddy.app.domain.TrainingMethodology
+import com.sweatbuddy.app.ui.AppUiState
+import com.sweatbuddy.app.ui.components.PrimaryButton
+import com.sweatbuddy.app.ui.components.Wordmark
+import com.sweatbuddy.app.ui.theme.SweatColors
+
+@Composable
+internal fun TodayScreen(
+    state: AppUiState,
+    onComplete: (String) -> Unit,
+    onSwitchGym: () -> Unit,
+    onTimeBias: (String, TimeBias) -> Unit,
+    onLoadBias: (String, LoadBias) -> Unit,
+    onMethodology: (String, TrainingMethodology?) -> Unit,
+) {
+    val today = state.today ?: return
+    var confirmMethodology by remember { mutableStateOf<TrainingMethodology?>(null) }
+    var confirmDefault by remember { mutableStateOf(false) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .testTag("screen-today"),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Wordmark() }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(Dates.dateLabel(), color = SweatColors.secondaryText)
+            Row(
+                modifier = Modifier
+                    .border(1.dp, SweatColors.divider, RoundedCornerShape(10.dp))
+                    .clickable(onClick = onSwitchGym)
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .testTag("gym-switcher"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(today.activeGym?.gym?.name ?: "Select gym", color = SweatColors.steelBright, fontWeight = FontWeight.Medium)
+            }
+        }
+        val workout = today.workout
+        if (workout == null) {
+            Text("No session yet", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text("Seeding today’s workout… Active methodology: ${today.settings.methodology.label}.", color = SweatColors.secondaryText)
+        } else {
+            Text(workout.workout.title, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            val slotCount = if (today.adaptedSlots.isEmpty()) workout.orderedSlots.size else today.adaptedSlots.size
+            Text("$slotCount slots · ~${workout.workout.estimatedMinutes} min", color = SweatColors.secondaryText)
+            if (!workout.workout.isRestDay && !workout.workout.isCompleted) {
+                Text("This workout", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(
+                    if (workout.workout.methodologySourceValue == MethodologySource.OVERRIDE) {
+                        "Methodology override for this day. Settings stays the default."
+                    } else {
+                        "Using Settings default · ${today.settings.methodology.label}."
+                    },
+                    color = SweatColors.secondaryText,
+                    fontSize = 12.sp,
+                )
+                if (workout.workout.canEditScale) {
+                    Text(
+                        if (workout.workout.methodologySourceValue == MethodologySource.OVERRIDE) workout.workout.methodology.label else "Use Settings default",
+                        color = SweatColors.steelBright,
+                        modifier = Modifier.clickable { confirmDefault = true }.testTag("workout-methodology"),
+                    )
+                    TrainingMethodology.entries.forEach { option ->
+                        Text(
+                            option.label,
+                            color = Color.White,
+                            modifier = Modifier.clickable { confirmMethodology = option }.padding(vertical = 4.dp).testTag("override-${option.key}"),
+                        )
+                    }
+                    ScaleRow("Time", "~${workout.workout.estimatedMinutes} min planned", TimeBias.entries.map { it.key to it.label }, workout.workout.timeBias) {
+                        onTimeBias(workout.workout.id, TimeBias.from(it))
+                    }
+                    ScaleRow("Load", "Snaps to this gym’s stored weights and heights", LoadBias.entries.map { it.key to it.label }, workout.workout.loadBias) {
+                        onLoadBias(workout.workout.id, LoadBias.from(it))
+                    }
+                } else {
+                    Text("Started sessions keep their plan. Scale and methodology stay put.", color = SweatColors.mutedText, fontSize = 12.sp)
+                }
+            }
+            if (workout.workout.isRestDay) {
+                Text("Rest day", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("No slots planned. Recover and check the Week tab for what’s next.", color = SweatColors.secondaryText)
+            } else {
+                today.adaptedSlots.forEach { slot ->
+                    TodaySlotRow(slot)
+                }
+                if (workout.workout.isCompleted) {
+                    Column(
+                        Modifier
+                            .fillMaxWidth()
+                            .background(SweatColors.steelAccent.copy(alpha = 0.22f), RoundedCornerShape(14.dp))
+                            .padding(16.dp)
+                            .testTag("logged-banner"),
+                    ) {
+                        val result = today.result
+                        Text(if (result != null) "Logged · ${result.score}" else "Completed", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        val gymName = today.gyms.firstOrNull { it.gym.id == result?.gymId }?.gym?.name
+                        if (gymName != null) Text(gymName, color = SweatColors.secondaryText, fontSize = 12.sp)
+                        workout.workout.completedAt?.let { Text(Dates.timeLabel(it), color = SweatColors.secondaryText, fontSize = 12.sp) }
+                        result?.durationSeconds?.let { seconds ->
+                            Text("${seconds / 60} min · ${result.timeDomain ?: ""}".trim(), color = SweatColors.secondaryText, fontSize = 12.sp)
+                        }
+                        result?.timeFit?.let { Text(result.scalingLine, color = SweatColors.secondaryText, fontSize = 12.sp) }
+                    }
+                } else {
+                    PrimaryButton("Complete", "complete-session") { onComplete(workout.workout.id) }
+                }
+            }
+        }
+        Spacer(Modifier.height(24.dp))
+    }
+    val workoutId = today.workout?.workout?.id
+    if (workoutId != null && (confirmMethodology != null || confirmDefault)) {
+        AlertDialog(
+            onDismissRequest = {
+                confirmMethodology = null
+                confirmDefault = false
+            },
+            title = { Text("Replace today’s slots?") },
+            text = { Text("This rebuilds today’s incomplete session for the chosen methodology, fitness level, and active gym.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    onMethodology(workoutId, if (confirmDefault) null else confirmMethodology)
+                    confirmMethodology = null
+                    confirmDefault = false
+                }) { Text("Replace today’s session") }
+            },
+            dismissButton = {
+                TextButton(onClick = {
+                    confirmMethodology = null
+                    confirmDefault = false
+                }) { Text("Cancel") }
+            },
+        )
+    }
+}
+
+@Composable
+private fun ScaleRow(
+    title: String,
+    subtitle: String,
+    options: List<Pair<String, String>>,
+    selection: String,
+    onSelect: (String) -> Unit,
+) {
+    Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+    Text(subtitle, color = SweatColors.mutedText, fontSize = 12.sp)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        options.forEach { (key, label) ->
+            val selected = selection == key
+            Box(
+                Modifier
+                    .weight(1f)
+                    .background(if (selected) SweatColors.steelAccent else SweatColors.charcoalMid, RoundedCornerShape(10.dp))
+                    .clickable { onSelect(key) }
+                    .padding(vertical = 8.dp)
+                    .testTag("scale-$title-$key"),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}

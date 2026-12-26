@@ -68,8 +68,12 @@ final class CloudSyncService: ObservableObject {
             let ascii = String(data: data, encoding: .isoLatin1)
         else {
             // Simulator / ad-hoc builds may lack a profile — allow CloudKit there.
+            // Except when hosting XCTest: unsigned test builds (CODE_SIGNING_ALLOWED=NO) carry no entitlements.
             #if targetEnvironment(simulator)
-            return true
+            let env = ProcessInfo.processInfo.environment
+            return env["XCTestConfigurationFilePath"] == nil
+                && env["XCTestBundlePath"] == nil
+                && env["XCTestSessionIdentifier"] == nil
             #else
             return false
             #endif
