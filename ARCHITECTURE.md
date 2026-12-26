@@ -122,7 +122,7 @@ See [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
-- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, and `WorkoutScaler`, using `GarageModelContainer.make(inMemory: true)`.
+- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, and `WorkoutScaler`, using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
 - **Android:** JVM tests only (`ParityTest`, Robolectric `MigrationTest`), so verification needs no emulator.
 - Shared rules use the same input tables on both platforms. See [docs/testing.md](docs/testing.md).
 

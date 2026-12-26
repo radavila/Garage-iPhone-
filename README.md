@@ -115,6 +115,7 @@ Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of 
 | **Offline** | Train and log as usual. Edits stay local until the network and iCloud account are available again. |
 | **UX** | More shows sync on/off, account/network status, last sync time, conflict/error copy, and a restart banner when the store configuration must change. |
 | **Setup** | `Garage.entitlements` includes CloudKit + container `iCloud.com.garage.Garage`. Models avoid `@Attribute(.unique)` (CloudKit requirement); seed/app logic keeps stable keys. |
+| **Tests** | When the simulator app hosts XCTest (unsigned, no entitlements), CloudKit is treated as unavailable and no `CKContainer` is created. See [docs/testing.md](./docs/testing.md). |
 
 ## Coach import
 

@@ -23,9 +23,12 @@ xcodebuild test \
 
 Pick any installed simulator for `-destination` (`xcrun simctl list devices available`).
 
+Unsigned builds (`CODE_SIGNING_ALLOWED=NO`) carry no CloudKit entitlement. When the simulator app is hosting XCTest, `CloudSyncService` treats CloudKit as unavailable and never creates a `CKContainer`, so the test host launches instead of crashing in `GarageApp.init`. Signed simulator runs outside tests still use CloudKit as before.
+
 Writing tests:
 
 - Use `GarageModelContainer.make(inMemory: true)` for SwiftData. It seeds the catalog, movements, substitutions, sample gyms, and the current week, and never touches CloudKit.
+- Do not construct `CKContainer` directly in code that runs at launch; go through `CloudSyncService`, which skips CloudKit while hosting XCTest.
 - Mark suites that use `container.mainContext` with `@MainActor`.
 - Prefer pure services (parsers, engines, scalers) over views. Keep the same input table as the matching Android test.
 - New Swift files must be added to the Xcode project: app code to the **Garage** target, tests to **GarageTests**.
