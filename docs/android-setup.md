@@ -2,7 +2,7 @@
 
 The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
 
-Android v1 matches the iPhone training loop on current `main`: Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card.
+Android v1 matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card. iPhone and Watch on this branch use the **Session complete** celebration instead.
 
 ## Requirements
 

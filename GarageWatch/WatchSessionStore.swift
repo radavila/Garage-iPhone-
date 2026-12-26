@@ -9,6 +9,12 @@ final class WatchSessionStore: NSObject, ObservableObject {
     @Published private(set) var statusMessage: String?
     @Published var isSessionStarted = false
     @Published var lastError: String?
+    @Published var finishPhase: WatchFinishPhase = .idle
+    @Published var finishRecords: [WatchPersonalRecord] = []
+    @Published var finishDurationSeconds: Int?
+    @Published var finishTimeDomain: String?
+
+    private var lastKnownCompleted: Bool?
 
     override init() {
         super.init()
@@ -40,7 +46,7 @@ final class WatchSessionStore: NSObject, ObservableObject {
 
     func completeSimple(score: Int) {
         guard let workout = payload.workout, !workout.isCompleted else { return }
-        send(.completeSimple(workoutId: workout.id, score: score)) { [weak self] ok in
+        send(.completeSimple(workoutId: workout.id, score: score)) { [weak self] ok, reply in
             Task { @MainActor in
                 guard let self else { return }
                 if ok {
@@ -53,9 +59,54 @@ final class WatchSessionStore: NSObject, ObservableObject {
                         next.workout = updated
                         self.payload = next
                     }
+                    if let json = reply?["recordsJSON"] as? String,
+                       let data = json.data(using: .utf8),
+                       let records = try? JSONDecoder.watch.decode([WatchPersonalRecord].self, from: data) {
+                        self.finishRecords = records
+                    } else {
+                        self.finishRecords = self.payload.workout?.newRecords ?? []
+                    }
+                    self.lastKnownCompleted = true
+                    self.finishPhase = .celebration
                 }
             }
         }
+    }
+
+    func completeCelebration() {
+        guard let workout = payload.workout else {
+            finishPhase = .idle
+            return
+        }
+        send(.finishCelebration(workoutId: workout.id)) { [weak self] _, reply in
+            Task { @MainActor in
+                guard let self else { return }
+                if let seconds = reply?["durationSeconds"] as? Int {
+                    self.finishDurationSeconds = seconds
+                } else if let seconds = reply?["durationSeconds"] as? NSNumber {
+                    self.finishDurationSeconds = seconds.intValue
+                }
+                if let domain = reply?["timeDomain"] as? String {
+                    self.finishTimeDomain = domain
+                }
+                self.refreshFromContext()
+            }
+        }
+        if finishRecords.isEmpty {
+            finishRecords = payload.workout?.newRecords ?? []
+        }
+        if finishRecords.isEmpty {
+            finishPhase = .idle
+        } else {
+            finishPhase = .newBest
+        }
+    }
+
+    func dismissNewBest() {
+        finishPhase = .idle
+        finishRecords = []
+        finishDurationSeconds = nil
+        finishTimeDomain = nil
     }
 
     func openFullLogOnPhone() {
@@ -66,17 +117,17 @@ final class WatchSessionStore: NSObject, ObservableObject {
 
     private func send(
         _ message: WatchPhoneMessage,
-        completion: ((Bool) -> Void)? = nil
+        completion: ((Bool, [String: Any]?) -> Void)? = nil
     ) {
         guard WCSession.isSupported() else {
             lastError = "WatchConnectivity unavailable"
-            completion?(false)
+            completion?(false, nil)
             return
         }
         let session = WCSession.default
         guard session.activationState == .activated else {
             lastError = "Not connected to iPhone"
-            completion?(false)
+            completion?(false, nil)
             return
         }
 
@@ -87,24 +138,24 @@ final class WatchSessionStore: NSObject, ObservableObject {
                     let ok = (reply["ok"] as? Bool) ?? false
                     Task { @MainActor in
                         self.lastError = ok ? nil : (reply["error"] as? String)
-                        completion?(ok)
+                        completion?(ok, reply)
                     }
                 }, errorHandler: { error in
                     // Fall back to queued transfer when interactive send fails.
                     session.transferUserInfo(dictionary)
                     Task { @MainActor in
                         self.lastError = error.localizedDescription
-                        completion?(true)
+                        completion?(true, nil)
                     }
                 })
             } else {
                 session.transferUserInfo(dictionary)
                 lastError = nil
-                completion?(true)
+                completion?(true, nil)
             }
         } catch {
             lastError = "Could not send to iPhone"
-            completion?(false)
+            completion?(false, nil)
         }
     }
 
@@ -115,9 +166,22 @@ final class WatchSessionStore: NSObject, ObservableObject {
         }
         do {
             let next = try WatchTodayPayload.decode(fromApplicationContext: applicationContext)
+            let wasCompleted = lastKnownCompleted
             payload = next
-            if next.workout?.isCompleted == true {
-                isSessionStarted = false
+            if let workout = next.workout {
+                if workout.isCompleted {
+                    isSessionStarted = false
+                }
+                if wasCompleted == false, workout.isCompleted, finishPhase == .idle {
+                    finishRecords = workout.newRecords ?? []
+                    finishPhase = .celebration
+                }
+                if finishPhase != .idle, let records = workout.newRecords, !records.isEmpty {
+                    finishRecords = records
+                }
+                lastKnownCompleted = workout.isCompleted
+            } else {
+                lastKnownCompleted = nil
             }
             statusMessage = nil
             lastError = nil
@@ -165,6 +229,12 @@ extension WatchSessionStore: WCSessionDelegate {
             self.apply(applicationContext: applicationContext)
         }
     }
+}
+
+enum WatchFinishPhase {
+    case idle
+    case celebration
+    case newBest
 }
 
 extension WatchTodayPayload {

@@ -65,6 +65,8 @@ enum WatchSessionBuilder {
                 }
             }
 
+            let records = todayResult.map { PersonalRecordService.records(for: $0, context: context) } ?? []
+
             return WatchWorkoutPayload(
                 id: workout.id,
                 title: workout.title,
@@ -72,7 +74,12 @@ enum WatchSessionBuilder {
                 isCompleted: workout.isCompleted,
                 isRestDay: workout.isRestDay,
                 loggedScore: todayResult?.score,
-                slots: slots
+                slots: slots,
+                completedAt: workout.completedAt,
+                loggedAt: todayResult?.loggedAt,
+                durationSeconds: todayResult?.durationSeconds,
+                timeDomain: todayResult?.timeDomain,
+                newRecords: records.isEmpty ? nil : records.map(\.watchPayload)
             )
         }
 

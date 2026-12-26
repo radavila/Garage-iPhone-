@@ -53,40 +53,86 @@ final class PhoneWatchBridge: NSObject, ObservableObject {
 
         switch message.command {
         case .startSession:
-            // Phone has no separate “started” persistence; acknowledge for Watch UI.
+            applyStart(message, context: modelContext)
             publishTodayIfPossible()
             return ["ok": true, "command": message.command.rawValue]
 
         case .completeSimple:
-            guard applySimpleCompletion(message, context: modelContext) else {
+            guard let reply = applySimpleCompletion(message, context: modelContext) else {
                 return ["ok": false, "error": "complete_failed"]
             }
             publishTodayIfPossible()
-            return ["ok": true, "command": message.command.rawValue]
+            return reply
 
         case .openFullLog:
             pendingOpenLogWorkoutId = message.workoutId
             return ["ok": true, "command": message.command.rawValue]
+
+        case .finishCelebration:
+            let recorded = SessionCompletionService.recordCompletedTimeDomains(
+                workoutId: message.workoutId,
+                context: modelContext
+            )
+            publishTodayIfPossible()
+            var reply: [String: Any] = ["ok": true, "command": message.command.rawValue]
+            if let seconds = recorded?.durationSeconds {
+                reply["durationSeconds"] = seconds
+            }
+            if let timeDomain = recorded?.timeDomain {
+                reply["timeDomain"] = timeDomain
+            }
+            return reply
         }
     }
 
-    private func applySimpleCompletion(_ message: WatchPhoneMessage, context: ModelContext) -> Bool {
+    private func applyStart(_ message: WatchPhoneMessage, context: ModelContext) {
         let workoutId = message.workoutId
         var descriptor = FetchDescriptor<Workout>(
             predicate: #Predicate { $0.id == workoutId }
         )
         descriptor.fetchLimit = 1
-        guard let workout = try? context.fetch(descriptor).first else { return false }
-        if workout.isCompleted { return true }
+        guard let workout = try? context.fetch(descriptor).first else { return }
+        SessionCompletionService.markStarted(workout: workout, context: context)
+    }
 
-        let score = message.score ?? 0
-        SessionCompletionService.complete(
-            workout: workout,
-            score: score,
-            skipDetails: message.skipDetails ?? true,
-            context: context
+    private func applySimpleCompletion(_ message: WatchPhoneMessage, context: ModelContext) -> [String: Any]? {
+        let workoutId = message.workoutId
+        var descriptor = FetchDescriptor<Workout>(
+            predicate: #Predicate { $0.id == workoutId }
         )
-        return true
+        descriptor.fetchLimit = 1
+        guard let workout = try? context.fetch(descriptor).first else { return nil }
+
+        let result: SessionResult
+        if workout.isCompleted {
+            var resultDescriptor = FetchDescriptor<SessionResult>(
+                predicate: #Predicate { $0.workoutId == workoutId }
+            )
+            resultDescriptor.fetchLimit = 1
+            guard let existing = try? context.fetch(resultDescriptor).first else { return nil }
+            result = existing
+        } else {
+            let score = message.score ?? 0
+            result = SessionCompletionService.complete(
+                workout: workout,
+                score: score,
+                skipDetails: message.skipDetails ?? true,
+                context: context
+            )
+            SessionFinishCoordinator.shared.presentWatchSaveIfForeground(
+                workout: workout,
+                result: result,
+                context: context
+            )
+        }
+
+        var reply: [String: Any] = ["ok": true, "command": message.command.rawValue]
+        let records = PersonalRecordService.records(for: result, context: context).map(\.watchPayload)
+        if let data = try? JSONEncoder.watch.encode(records),
+           let json = String(data: data, encoding: .utf8) {
+            reply["recordsJSON"] = json
+        }
+        return reply
     }
 }
 
@@ -105,6 +151,18 @@ extension PhoneWatchBridge: WCSessionDelegate {
 
     nonisolated func sessionDidDeactivate(_ session: WCSession) {
         session.activate()
+    }
+
+    nonisolated func sessionReachabilityDidChange(_ session: WCSession) {
+        Task { @MainActor in
+            publishTodayIfPossible()
+        }
+    }
+
+    nonisolated func sessionWatchStateDidChange(_ session: WCSession) {
+        Task { @MainActor in
+            publishTodayIfPossible()
+        }
     }
 
     nonisolated func session(

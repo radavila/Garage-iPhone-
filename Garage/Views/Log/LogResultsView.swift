@@ -6,7 +6,7 @@ struct LogResultsView: View {
     @Environment(\.dismiss) private var dismiss
 
     let workout: Workout
-    var onFinished: (() -> Void)?
+    var onFinished: ((SessionResult) -> Void)?
 
     @State private var scoreText: String = "87"
     @State private var slotDrafts: [SlotDraft] = []
@@ -160,7 +160,7 @@ struct LogResultsView: View {
     private func save(skipDetails: Bool) {
         let score = Int(scoreText.filter(\.isNumber)) ?? (skipDetails ? 0 : 87)
 
-        SessionCompletionService.complete(
+        let result = SessionCompletionService.complete(
             workout: workout,
             score: score,
             skipDetails: skipDetails,
@@ -178,7 +178,7 @@ struct LogResultsView: View {
         )
 
         PhoneWatchBridge.shared.publishTodayIfPossible()
-        onFinished?()
+        onFinished?(result)
         dismiss()
     }
 

@@ -1,7 +1,11 @@
+import SwiftData
 import SwiftUI
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = ScreenshotLaunch.initialTab
+    @ObservedObject private var finishCoordinator = SessionFinishCoordinator.shared
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -32,6 +36,31 @@ struct ContentView: View {
         .tint(GarageTheme.steelBright)
         .toolbarBackground(GarageTheme.charcoal.opacity(0.95), for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+        .onAppear {
+            finishCoordinator.isAppActive = scenePhase == .active
+        }
+        .onChange(of: scenePhase) { _, phase in
+            finishCoordinator.isAppActive = phase == .active
+        }
+        .fullScreenCover(item: Binding(
+            get: { finishCoordinator.presented },
+            set: { finishCoordinator.presented = $0 }
+        )) { presentation in
+            switch presentation {
+            case .celebration(let snapshot):
+                WorkoutCelebrationView(snapshot: snapshot) {
+                    finishCoordinator.completeCelebration(context: modelContext)
+                }
+            case .newBest(let snapshot, let durationSeconds, let timeDomain):
+                NewBestView(
+                    snapshot: snapshot,
+                    durationSeconds: durationSeconds,
+                    timeDomain: timeDomain
+                ) {
+                    finishCoordinator.dismissNewBest()
+                }
+            }
+        }
     }
 }
 

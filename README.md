@@ -30,7 +30,7 @@ Internal identifiers that stay unchanged: repo `Garage-iPhone-`, schemes/targets
 
 1. Prefer launching **Sweat Buddy** (Garage scheme) on the paired iPhone first (seeds today + starts WatchConnectivity).
 2. Select the **GarageWatch** scheme and a **Watch** destination (simulator or device).
-3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist.
+3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist. After a wrist save, Watch shows the same **Session complete** celebration; **Completed** records the time domain.
 
 Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
 
@@ -49,7 +49,7 @@ On first launch the iPhone app seeds equipment, movements, sample gyms, substitu
 
 | Tab | What it does |
 |---|---|
-| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. After a successful save, a short **Session logged** animation plays. |
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. **Generate week** rebuilds incomplete days. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
 | **More** | **Settings** — methodology, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
@@ -155,7 +155,10 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 ## Week + Log
 
 - **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
-- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled. A successful save or skip then shows a short **Session logged** celebration on Today.
+- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled. **Close** saves nothing and shows no celebration.
+- After Save or Skip, phone and Watch show **Session complete** with **You logged today’s session.** Save recaps every logged slot. Skip and Watch simple Complete show score, gym, and time with no slot recap. Exit is **Completed** only — no swipe. **Completed** logs session duration and a time domain: `short` under 10 minutes, `medium` 10 to 20, `long` over 20. Planned `estimatedMinutes` is not the logged time domain. A shorter duration is not a personal record.
+- A **New best** screen appears after **Completed** only when score, or a parseable slot load, time, or rep value, beats prior logs. First-ever values are a baseline. Neither screen replays for a past session.
+- Android Log Save or Skip still shows the short **Session logged** card. The iPhone and Watch celebration is not on Android in this cut.
 
 ## Project layout
 
@@ -195,6 +198,8 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 6. Android phone app (Sweat Buddy, Health Connect write) | Shipped |
 | 5. Later | Multiplayer / live coach push; Wear OS and Android backup |
 
+Workout celebration after Save / Skip is in this change: same **Session complete** screen on iPhone and Watch, with the **Sweat Buddy** wordmark, **Completed** logs time domains, **New best** only when a record is set.
+
 ## Phase 0 mockups
 
 Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./docs/screenshots/) and cataloged in [`docs/mockups.md`](./docs/mockups.md)).
@@ -222,5 +227,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone through the Apple Watch companion (#15). Android v1 adds the Sweat Buddy phone app and the Health Connect workout write.
+- **On `main`:** iPhone through the Apple Watch companion and blank Complete-sheet fix (#15). Android v1 adds the Sweat Buddy phone app and the Health Connect workout write. This change replaces the short iPhone and Watch Session logged card with the workout celebration. Android still shows the short **Session logged** card.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

@@ -12,6 +12,8 @@ final class Workout {
     var methodologyKey: String
     var isCompleted: Bool
     var completedAt: Date?
+    /// When the session began. Set by phone Complete or Watch Start. Not a time domain.
+    var startedAt: Date? = nil
     var createdAt: Date
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSlot.workout)
@@ -25,6 +27,7 @@ final class Workout {
         methodologyKey: String,
         isCompleted: Bool = false,
         completedAt: Date? = nil,
+        startedAt: Date? = nil,
         createdAt: Date = .now,
         slots: [WorkoutSlot] = []
     ) {
@@ -35,6 +38,7 @@ final class Workout {
         self.methodologyKey = methodologyKey
         self.isCompleted = isCompleted
         self.completedAt = completedAt
+        self.startedAt = startedAt
         self.createdAt = createdAt
         self.slots = slots
     }

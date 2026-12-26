@@ -122,6 +122,11 @@ struct WatchTodayView: View {
                         .font(.caption2)
                         .foregroundStyle(WatchTheme.secondaryText)
                 }
+                if let durationLine = watchDurationLine(workout) {
+                    Text(durationLine)
+                        .font(.caption2)
+                        .foregroundStyle(WatchTheme.secondaryText)
+                }
             }
             .padding(.top, 4)
         } else {
@@ -176,5 +181,21 @@ struct WatchTodayView: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 8)
+    }
+
+    private func watchDurationLine(_ workout: WatchWorkoutPayload) -> String? {
+        guard let seconds = workout.durationSeconds else { return nil }
+        let minutes = seconds / 60
+        let remainder = seconds % 60
+        let duration: String
+        if minutes >= 1 {
+            duration = remainder == 0 ? "\(minutes) min" : "\(minutes) min \(remainder) s"
+        } else {
+            duration = "\(seconds) s"
+        }
+        if let timeDomain = workout.timeDomain, !timeDomain.isEmpty {
+            return "\(duration) · \(timeDomain)"
+        }
+        return duration
     }
 }

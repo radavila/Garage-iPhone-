@@ -8,9 +8,9 @@ Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iP
 |---|---|
 | **Today** | Session title, adapted slot list (movement + prescription), pattern / Adapted marks |
 | **Active gym** | Name from phone `UserSettings.activeGymId` |
-| **Start** | Local “in progress” state + notify phone (no separate phone persistence) |
-| **Complete** | Wrist score (Digital Crown / steppers) → phone marks workout complete + `SessionResult` score |
-| **Full log on iPhone** | Asks phone to open the full Log results sheet for per-slot loads/notes. Saving on the phone shows the short logged celebration. |
+| **Start** | Local “in progress” state + phone persists `Workout.startedAt` |
+| **Complete** | Wrist score (Digital Crown / steppers) → phone marks workout complete + `SessionResult` score. Watch then shows compact **Session complete**. If Sweat Buddy on iPhone is in the foreground, the phone also shows the full celebration. **Completed** on Watch records duration and time domain. |
+| **Full log on iPhone** | Asks phone to open the full Log results sheet for per-slot loads/notes. Saving or skipping on the phone shows the phone celebration. Watch shows the compact celebration when the completed session arrives. |
 
 Non-goals (v1): gym inventory editing, coach import, iCloud toggle, Health connect UI, complications.
 
@@ -42,7 +42,7 @@ WatchSessionBuilder ──► WatchTodayPayload
         │
 PhoneWatchBridge ── WCSession.updateApplicationContext ──► WatchSessionStore
         ▲                                                      │
-        └── WCSession messages (start / complete / openLog) ◄──┘
+        └── WCSession messages (start / complete / openLog / finishCelebration) ◄──┘
 ```
 
 Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). Pattern/equipment language only — no branded methodology company names.

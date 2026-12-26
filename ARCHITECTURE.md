@@ -1,6 +1,6 @@
 # Architecture
 
-Sweat Buddy is a SwiftUI **iPhone** app with a paired **watchOS** companion. Persistence is **SwiftData** on the phone (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend. The Watch does **not** open SwiftData; it mirrors a Codable today-session snapshot over **WatchConnectivity**. Internal target, type, bundle, and CloudKit names remain `Garage` / `com.garage.Garage` / `iCloud.com.garage.Garage`.
+Sweat Buddy is a SwiftUI **iPhone** app with a paired **watchOS** companion. Persistence is **SwiftData** on the phone (local-first). Optional **iCloud Sync** uses SwiftData’s private CloudKit database. There is no custom network backend. The Watch does **not** open SwiftData; it mirrors a Codable today-session snapshot over **WatchConnectivity**. Internal target, type, bundle, and CloudKit names remain `Garage` / `com.garage.Garage` / `iCloud.com.garage.Garage`. iPhone and Watch show **Session complete** after Save or Skip; Android still shows the short **Session logged** card.
 
 The Android phone app is **Sweat Buddy** (`com.sweatbuddy.app`) under `android/`. It uses Jetpack Compose and a local Room store. It ports the same training rules, seed catalog, adaptation, week generation, and `garage.coach.import` v1 contract. Android does not join CloudKit, and it has no Wear OS companion in v1. The Android health write uses Health Connect. The two phone databases are separate files.
 
@@ -13,7 +13,7 @@ GarageApp (iPhone)
        └─ RootView
             ├─ GarageLoadingView (brief brand-forward startup)
             └─ ContentView (TabView)
-                 ├─ TodayView      → AdaptationEngine + LogResultsView + save celebration + Watch publish
+                 ├─ TodayView      → AdaptationEngine + LogResultsView + Session complete / New best + Watch publish
                  ├─ WeekView       → week plan query + Generate week
                  ├─ GymsView       → create / edit / default / delete
                  └─ MoreView       → methodology + Generate week + iCloud Sync + Coach import + Apple Health + catalog
@@ -30,8 +30,8 @@ GarageWatchApp (watchOS)
 | `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
 | `UserSettings` | `methodologyKey`, `activeGymId`, `appleHealthSyncEnabled` |
-| `Workout` / `WorkoutSlot` | Planned session + ordered slots |
-| `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`** |
+| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start |
+| `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`) |
 | `Gym` / `GymEquipment` | Named profile + toggleable inventory; optional discrete `attributeValues` (`weightSet` / `heightSet`) + unit |
 | `MovementSubstitution` | Priority-ordered from→to movement swaps |
 
@@ -99,7 +99,7 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 1. **Publish** — `WatchSessionBuilder` builds `WatchTodayPayload` (active gym name + adapted slots) after Today refreshes; `PhoneWatchBridge` calls `WCSession.updateApplicationContext`.
 2. **Shared types** — `GarageShared/WatchSessionPayload.swift` is compiled into both targets.
-3. **Commands** — Watch sends `startSession`, `completeSimple` (score only), or `openFullLog`. Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, Today shows a short logged celebration.
+3. **Commands** — Watch sends `startSession` (persists `Workout.startedAt`), `completeSimple` (score only), `openFullLog`, or `finishCelebration` (records time domains on **Completed**). Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, and after Watch simple Complete while Sweat Buddy is in the foreground, the phone shows the full **Session complete** celebration. Watch shows the compact celebration after a wrist save and after a phone save that completes the mirrored session. **Completed** is the only exit. If that save set a new record, **New best** follows. Log **Close** shows neither screen.
 4. **Non-goals** — Watch inventory editing, coach import, iCloud/Health settings, complications (see [docs/watch-companion.md](./docs/watch-companion.md)).
 
 ## Visual language
@@ -113,7 +113,7 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 - `AdaptationEngine`, `WeekPlanGenerator` rules, and coach import follow the iPhone behavior on `main`.
 - Log **Save** and **Skip** persist the Room result first. If **Save sessions to Health** is on and exercise write permission is granted, `HealthConnectService` inserts one exercise session and stores the record id on the result.
 - More shows Health Connect as **Not available**, **Not connected**, **Access denied**, or the connected toggle and light readout.
-- The finish moment matches iPhone `main`: a short **Session logged** card.
+- The finish moment is still the short **Session logged** card. iPhone and Watch on this branch use **Session complete**, **Completed**, and **New best**.
 
 See [docs/android-setup.md](./docs/android-setup.md).
 
