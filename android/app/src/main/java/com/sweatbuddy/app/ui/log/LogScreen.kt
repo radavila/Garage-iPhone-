@@ -44,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sweatbuddy.app.data.SlotLogDraft
 import com.sweatbuddy.app.domain.Dates
 import com.sweatbuddy.app.domain.EffortScale
+import com.sweatbuddy.app.domain.GymInventoryProfile
 import com.sweatbuddy.app.domain.LastTimeHint
 import com.sweatbuddy.app.domain.SetKind
 import com.sweatbuddy.app.domain.WeightUnit
@@ -109,7 +110,7 @@ internal fun LogScreen(viewModel: AppViewModel, state: AppUiState, logViewModel:
         }
 
         draft.slots.forEach { slot ->
-            SlotLogCard(slot, current.hints[slot.position], current.effortScale, logViewModel)
+            SlotLogCard(slot, current.hints[slot.position], current.effortScale, logViewModel, current.plateProfiles[slot.movementKey])
         }
 
         Text(
@@ -136,7 +137,13 @@ internal fun LogScreen(viewModel: AppViewModel, state: AppUiState, logViewModel:
 }
 
 @Composable
-private fun SlotLogCard(slot: SlotLogDraft, hint: LastTimeHint?, effortScale: EffortScale, logViewModel: LogViewModel) {
+private fun SlotLogCard(
+    slot: SlotLogDraft,
+    hint: LastTimeHint?,
+    effortScale: EffortScale,
+    logViewModel: LogViewModel,
+    plateProfile: GymInventoryProfile?,
+) {
     Column(
         Modifier
             .fillMaxWidth()
@@ -179,6 +186,7 @@ private fun SlotLogCard(slot: SlotLogDraft, hint: LastTimeHint?, effortScale: Ef
                     effortScale = effortScale,
                     onChange = { updated -> logViewModel.updateSet(slot.position, entry.id) { updated } },
                     onDelete = { logViewModel.deleteSet(slot.position, entry.id) },
+                    plateProfile = plateProfile,
                 )
             }
         }

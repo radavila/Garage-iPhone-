@@ -123,6 +123,21 @@ final class PlateMathTests: XCTestCase {
         XCTAssertEqual(solve(35, gym).exact, PlateLoad(bar: 35, perSide: [], total: 35))
     }
 
+    func testBarWeightsAreAWeightSetThatStaysEmptyByDefault() {
+        XCTAssertEqual(EquipmentAttributeDefaults.kind(for: "barbell"), .weightSet)
+        XCTAssertEqual(EquipmentAttributeDefaults.editorTitle(for: "barbell"), "Bar weights")
+        XCTAssertTrue(EquipmentAttributeDefaults.suggestedValues(for: "barbell", plateUnit: .lb) == (.lb, [45]))
+        XCTAssertTrue(EquipmentAttributeDefaults.suggestedValues(for: "barbell", plateUnit: .kg) == (.kg, [20]))
+        let row = GymEquipment(equipmentKey: "barbell")
+        row.ensureDefaultAttributesIfNeeded()
+        XCTAssertEqual(row.attributeValues, [])
+    }
+
+    func testPlatesNotTheBarDecideTheLoadUnit() {
+        let gym = profile(barUnit: .lb, plates: kgPlates, plateUnit: .kg)
+        XCTAssertEqual(LogDraftBuilder.defaultUnit(requiredEquipmentKeys: ["barbell", "plates", "rack"], profile: gym), .kg)
+    }
+
     func testKilogramPlatesConvertForAPoundTarget() {
         let inventory = PlateInventory.from(profile: profile(bars: [20], barUnit: .kg, plates: [20, 10], plateUnit: .kg), unit: .lb)
         XCTAssertEqual(inventory?.bars, [44.09])

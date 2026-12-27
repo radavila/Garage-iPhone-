@@ -139,6 +139,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Start session: records the start once, like Log, so scale and methodology lock for the day. */
+    fun startSession(workoutId: String) {
+        viewModelScope.launch {
+            repo.markStarted(workoutId)
+            refresh()
+        }
+    }
+
     fun openLog(workoutId: String) {
         viewModelScope.launch {
             repo.markStarted(workoutId)

@@ -143,8 +143,10 @@ enum class EquipmentAttributeUnit(val raw: String, val shortLabel: String) {
 }
 
 object EquipmentAttributeDefaults {
+    const val BARBELL_KEY = "barbell"
+
     fun kind(equipmentKey: String): EquipmentAttributeKind = when (equipmentKey) {
-        "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "plates", "bumper_plates" ->
+        "barbell", "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "plates", "bumper_plates" ->
             EquipmentAttributeKind.WEIGHT_SET
         "box" -> EquipmentAttributeKind.HEIGHT_SET
         else -> EquipmentAttributeKind.NONE
@@ -155,7 +157,29 @@ object EquipmentAttributeDefaults {
         EquipmentAttributeKind.WEIGHT_SET, EquipmentAttributeKind.NONE -> EquipmentAttributeUnit.LB
     }
 
+    /** The bar plate math assumes when a gym's Bar weights list is empty. */
+    fun defaultBarWeight(unit: EquipmentAttributeUnit): Double = if (unit == EquipmentAttributeUnit.KG) 20.0 else 45.0
+
+    /** Fill typical set: one 45 lb bar, or one 20 kg bar when the gym's plates are in kg. */
+    fun suggestedValues(equipmentKey: String, plateUnit: EquipmentAttributeUnit): Pair<EquipmentAttributeUnit, List<Double>> {
+        if (equipmentKey != BARBELL_KEY || plateUnit != EquipmentAttributeUnit.KG) {
+            return unit(equipmentKey) to suggestedValues(equipmentKey)
+        }
+        return EquipmentAttributeUnit.KG to listOf(defaultBarWeight(EquipmentAttributeUnit.KG))
+    }
+
+    fun editorTitle(equipmentKey: String): String =
+        if (equipmentKey == BARBELL_KEY) "Bar weights" else kind(equipmentKey).editorTitle
+
+    fun emptyHint(equipmentKey: String): String =
+        if (equipmentKey == BARBELL_KEY) {
+            "List the bars this gym has. Plate math uses them. Empty means one 45 lb bar (20 kg when the plates are in kg)."
+        } else {
+            kind(equipmentKey).emptyHint
+        }
+
     fun suggestedValues(equipmentKey: String): List<Double> = when (equipmentKey) {
+        "barbell" -> listOf(defaultBarWeight(EquipmentAttributeUnit.LB))
         "dumbbells" -> listOf(10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0)
         "kettlebells" -> listOf(18.0, 26.0, 35.0, 44.0, 53.0)
         "medicine_ball", "wall_ball" -> listOf(10.0, 14.0, 20.0)

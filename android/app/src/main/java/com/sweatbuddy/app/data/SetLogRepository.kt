@@ -9,6 +9,7 @@ import com.sweatbuddy.app.domain.GymInventoryProfile
 import com.sweatbuddy.app.domain.LastTimeHint
 import com.sweatbuddy.app.domain.LastTimeService
 import com.sweatbuddy.app.domain.LoggedSlotSnapshot
+import com.sweatbuddy.app.domain.PlateInventory
 import com.sweatbuddy.app.domain.PrescriptionParser
 import com.sweatbuddy.app.domain.SetEntry
 import com.sweatbuddy.app.domain.SetSummaryFormatter
@@ -43,6 +44,8 @@ data class LogDraft(
     val version: Int = 1,
     val scoreText: String = "",
     val slots: List<SlotLogDraft> = emptyList(),
+    /** Guided session position; null until **Start session**. Older drafts decode without it. */
+    val guided: GuidedProgress? = null,
 ) {
     fun encode(): String = json.encodeToString(serializer(), this)
 
@@ -65,6 +68,8 @@ data class LogSession(
     val draft: LogDraft,
     val hints: Map<Int, LastTimeHint>,
     val effortScale: EffortScale,
+    /** Plate math inventory per barbell movement: the active gym minus this session's taken gear. */
+    val plateProfiles: Map<String, GymInventoryProfile> = emptyMap(),
 )
 
 object LogDraftBuilder {
@@ -113,7 +118,10 @@ object LogDraftBuilder {
     /** The movement's own weighted gear, then the gym's plates or free weights, then lb. */
     fun defaultUnit(requiredEquipmentKeys: List<String>, profile: GymInventoryProfile?): WeightUnit {
         if (profile == null) return WeightUnit.LB
-        val weighted = requiredEquipmentKeys.filter { EquipmentAttributeDefaults.kind(it) == EquipmentAttributeKind.WEIGHT_SET }
+        // The bar's own unit does not decide the load unit; the plates do.
+        val weighted = requiredEquipmentKeys.filter {
+            it != EquipmentAttributeDefaults.BARBELL_KEY && EquipmentAttributeDefaults.kind(it) == EquipmentAttributeKind.WEIGHT_SET
+        }
         val fallbacks = listOf("plates", "bumper_plates", "dumbbells", "kettlebells")
         for (key in weighted + fallbacks) {
             if (!profile.enabledKeys.contains(key)) continue
@@ -141,11 +149,17 @@ class SetLogRepository(
         val adapted = if (today.workout?.workout?.id == workoutId) today.adaptedSlots else emptyList()
         val fresh = LogDraftBuilder.freshSlots(workout, adapted, today.activeGym?.profile(), today.movements)
         val draft = LogDraftBuilder.reconcile(LogDraft.decode(dao.draft(workoutId)), fresh)
+        val sessionProfile = today.activeGym?.profile()?.excluding(workout.workout.unavailableEquipmentKeys)
+        val equipmentByMovement = today.movements.associate { it.key to it.equipmentList() }
         return LogSession(
             workoutId = workoutId,
             draft = draft,
             hints = lastTimeHints(workoutId, draft.slots, today.activeGym?.gym?.id),
             effortScale = today.settings.effortScale,
+            plateProfiles = draft.slots.mapNotNull { slot ->
+                PlateInventory.slotProfile(equipmentByMovement[slot.movementKey].orEmpty(), sessionProfile)
+                    ?.let { slot.movementKey to it }
+            }.toMap(),
         )
     }
 
