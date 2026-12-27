@@ -28,6 +28,8 @@ struct MoreView: View {
 
                 fitnessSection
 
+                LoggingSettingsView()
+
                 MovementGuideMoreSection()
 
                 SetupAgainSection()

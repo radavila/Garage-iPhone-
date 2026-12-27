@@ -280,7 +280,7 @@ struct TodayView: View {
                 .foregroundStyle(GarageTheme.steelBright)
             VStack(alignment: .leading, spacing: 2) {
                 if let result = todayResult {
-                    Text("Logged · \(result.score)")
+                    Text(result.score > 0 ? "Logged · \(result.score)" : "Logged")
                         .font(.headline)
                         .foregroundStyle(.white)
                     if let gymId = result.gymId,

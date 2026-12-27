@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.sweatbuddy.app.domain.EffortScale
 import com.sweatbuddy.app.domain.EquipmentAttributeDefaults
 import com.sweatbuddy.app.domain.EquipmentAttributeKind
 import com.sweatbuddy.app.domain.EquipmentAttributeUnit
@@ -16,7 +17,11 @@ import com.sweatbuddy.app.domain.MethodologySource
 import com.sweatbuddy.app.domain.TimeBias
 import com.sweatbuddy.app.domain.TimeFit
 import com.sweatbuddy.app.domain.TrainingMethodology
+import com.sweatbuddy.app.domain.SetEntry
+import com.sweatbuddy.app.domain.SetKind
+import com.sweatbuddy.app.domain.WeightUnit
 import org.json.JSONArray
+import java.util.UUID
 
 @Entity(tableName = "equipment_catalog")
 data class EquipmentCatalogEntity(
@@ -57,11 +62,14 @@ data class UserSettingsEntity(
     val trainingDaysPerWeek: Int = 0,
     /** Time bias applied to newly generated days. */
     val defaultTimeBias: String = TimeBias.PLANNED.key,
+    /** `rir` / `rpe` / `off` — how Log shows effort. Stored effort is always RPE. */
+    val effortScaleKey: String = EffortScale.DEFAULT.key,
 ) {
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
     val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)
     val defaultTimeBiasValue: TimeBias get() = TimeBias.from(defaultTimeBias)
     val hasCompletedOnboarding: Boolean get() = onboardingCompletedAt != null
+    val effortScale: EffortScale get() = EffortScale.from(effortScaleKey)
 }
 
 @Entity(tableName = "workouts")
@@ -82,6 +90,8 @@ data class WorkoutEntity(
     val createdAt: Long = System.currentTimeMillis(),
     /** JSON array of gym equipment keys taken for this session only (Equipment taken / Busy gym). */
     val unavailableEquipmentJson: String = "[]",
+    /** Autosaved Log draft (`LogDraft` JSON). Written only through `SetLogDao`; cleared on Save or Skip. */
+    val logDraftJson: String? = null,
 ) {
     val unavailableEquipmentKeys: List<String> get() = decodeKeys(unavailableEquipmentJson)
     val isRestDay: Boolean get() = title.equals("Rest", ignoreCase = true)
@@ -168,18 +178,76 @@ data class SessionResultEntity(
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("sessionResultId")],
+    indices = [Index("sessionResultId"), Index("movementKey")],
 )
 data class SlotResultEntity(
     @PrimaryKey val id: String,
     val sessionResultId: String,
     val position: Int,
+    /** Movement the person performed (the adapted render). Older rows may hold the planned movement. */
     val movementKey: String,
     val movementName: String,
     val pattern: String,
+    /** Summary generated from `set_results` for new logs; free text on older ones. */
     val loadText: String = "",
     val notes: String = "",
+    val plannedMovementKey: String? = null,
+    val plannedPrescription: String? = null,
 )
+
+@Entity(
+    tableName = "set_results",
+    foreignKeys = [
+        ForeignKey(
+            entity = SlotResultEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["slotResultId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("slotResultId")],
+)
+data class SetResultEntity(
+    @PrimaryKey val id: String,
+    val slotResultId: String,
+    val setIndex: Int,
+    val kind: String = SetKind.REPS.key,
+    val reps: Int? = null,
+    val loadValue: Double? = null,
+    val loadUnit: String = WeightUnit.LB.raw,
+    val durationSeconds: Int? = null,
+    val distanceMeters: Double? = null,
+    val rpe: Double? = null,
+    val isCompleted: Boolean = true,
+) {
+    fun toEntry(): SetEntry = SetEntry(
+        id = id,
+        kind = SetKind.from(kind),
+        reps = reps,
+        loadValue = loadValue,
+        loadUnit = loadUnit,
+        durationSeconds = durationSeconds,
+        distanceMeters = distanceMeters,
+        rpe = rpe,
+        isCompleted = isCompleted,
+    )
+
+    companion object {
+        fun from(entry: SetEntry, slotResultId: String, index: Int) = SetResultEntity(
+            id = UUID.randomUUID().toString(),
+            slotResultId = slotResultId,
+            setIndex = index,
+            kind = entry.kind.key,
+            reps = entry.reps,
+            loadValue = entry.loadValue,
+            loadUnit = entry.loadUnit,
+            durationSeconds = entry.durationSeconds,
+            distanceMeters = entry.distanceMeters,
+            rpe = entry.rpe,
+            isCompleted = entry.isCompleted,
+        )
+    }
+}
 
 @Entity(tableName = "gyms")
 data class GymEntity(

@@ -19,6 +19,11 @@ After-session logging: large session score plus per-slot loads and notes; Save r
 
 ![Log results](./screenshots/log-results.png)
 
+### Log results · sets (shipped)
+Set-level Log on the iPhone simulator: each card shows the performed movement, its Adapted mark and prescription, a **Last time** line with **Fill**, set rows with load stepper, reps, effort chip, and done check, and **+ Set** / **Copy last set** / **All done**. The session score is optional and starts blank.
+
+![Log results with sets](./screenshots/log-sets.png)
+
 ## Gyms + adaptation
 
 ### Gyms management

@@ -42,6 +42,11 @@ enum WatchSessionBuilder {
                     movements: movements,
                     substitutions: substitutions
                 )
+                let hints = LastTimeService.hints(
+                    for: adapted.map { (position: $0.position, movementKey: $0.renderedMovementKey) },
+                    workoutId: workout.id,
+                    context: context
+                )
                 slots = adapted.map { slot in
                     WatchSlotPayload(
                         id: slot.id,
@@ -50,7 +55,8 @@ enum WatchSessionBuilder {
                         prescription: slot.prescription,
                         pattern: slot.pattern,
                         adaptedLabel: slot.adaptedLabel,
-                        cue: MovementGuideCatalog.shared.firstCue(for: slot.renderedMovementKey)
+                        cue: MovementGuideCatalog.shared.firstCue(for: slot.renderedMovementKey),
+                        lastTime: hints[slot.position]?.watchLine
                     )
                 }
             } else {
@@ -75,7 +81,7 @@ enum WatchSessionBuilder {
                 estimatedMinutes: workout.estimatedMinutes,
                 isCompleted: workout.isCompleted,
                 isRestDay: workout.isRestDay,
-                loggedScore: todayResult?.score,
+                loggedScore: todayResult.flatMap { $0.score > 0 ? $0.score : nil },
                 slots: slots,
                 completedAt: workout.completedAt,
                 loggedAt: todayResult?.loggedAt,

@@ -112,6 +112,12 @@ struct WatchTodayView: View {
                     .foregroundStyle(WatchTheme.secondaryText)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            if let lastTime = slot.lastTime {
+                Text(lastTime)
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(WatchTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
@@ -124,7 +130,7 @@ struct WatchTodayView: View {
                 Label("Completed", systemImage: "checkmark.circle.fill")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(WatchTheme.steelBright)
-                if let score = workout.loggedScore {
+                if let score = workout.loggedScore, score > 0 {
                     Text("Score \(score)")
                         .font(.caption2)
                         .foregroundStyle(WatchTheme.secondaryText)

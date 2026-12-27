@@ -45,15 +45,17 @@ struct WorkoutCelebrationView: View {
                             .foregroundStyle(.white)
                             .multilineTextAlignment(.center)
 
-                        Text("\(snapshot.score)")
-                            .font(.system(size: 56, weight: .bold, design: .rounded))
-                            .foregroundStyle(.white)
-                            .opacity(appeared || reduceMotion ? 1 : 0)
-                        HStack(spacing: 6) {
-                            Text("Session score")
-                                .font(.subheadline)
-                                .foregroundStyle(GarageTheme.secondaryText)
-                            GlossaryInfoButton(termKey: "score")
+                        if snapshot.score > 0 {
+                            Text("\(snapshot.score)")
+                                .font(.system(size: 56, weight: .bold, design: .rounded))
+                                .foregroundStyle(.white)
+                                .opacity(appeared || reduceMotion ? 1 : 0)
+                            HStack(spacing: 6) {
+                                Text("Session score")
+                                    .font(.subheadline)
+                                    .foregroundStyle(GarageTheme.secondaryText)
+                                GlossaryInfoButton(termKey: "score")
+                            }
                         }
 
                         if let gymName = snapshot.gymName {
@@ -139,8 +141,10 @@ struct WorkoutCelebrationView: View {
             "You logged today’s session.",
             snapshot.title,
             snapshot.weekday,
-            "Session score \(snapshot.score)",
         ]
+        if snapshot.score > 0 {
+            parts.append("Session score \(snapshot.score)")
+        }
         if let gymName = snapshot.gymName {
             parts.append(gymName)
         }

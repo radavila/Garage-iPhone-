@@ -119,21 +119,12 @@ data class GenerateApplyResult(
     val gymName: String?,
 )
 
-data class SlotDraft(
-    val id: String,
-    val position: Int,
-    val movementKey: String,
-    val movementName: String,
-    val pattern: String,
-    val loadText: String,
-    val notes: String,
-)
-
 class TrainingRepository(
     private val db: AppDatabase,
     private val health: HealthConnectService,
 ) {
     private val dao = db.dao()
+    private val setLogDao = db.setLogDao()
 
     val settings: Flow<UserSettingsEntity?> = dao.observeSettings()
     val workouts: Flow<List<WorkoutEntity>> = dao.observeWorkouts()
@@ -507,37 +498,16 @@ class TrainingRepository(
         return dao.gyms().map { GymSnapshot(it, equipment[it.id].orEmpty()) }
     }
 
-    suspend fun logDrafts(workoutId: String): List<SlotDraft> {
-        val workout = workoutSnapshot(workoutId) ?: return emptyList()
-        val today = todayState()
-        val gym = activeGym(requireSettings(), gymSnapshots())
-        val profile = gym?.profile() ?: GymInventoryProfile.EMPTY
-        val movements = dao.movements().associateBy { it.key }
-        return workout.orderedSlots.map { slot ->
-            val adapted = today.adaptedSlots.firstOrNull { it.position == slot.position }?.prescription
-            val suggestion = if (!adapted.isNullOrBlank()) adapted to "" else suggestedEntry(slot, profile, movements)
-            SlotDraft(
-                id = slot.id,
-                position = slot.position,
-                movementKey = slot.movementKey,
-                movementName = slot.movementName,
-                pattern = slot.pattern,
-                loadText = suggestion.first,
-                notes = suggestion.second,
-            )
-        }
-    }
-
     suspend fun completeSession(
         workoutId: String,
         score: Int,
         skipDetails: Boolean,
-        drafts: List<SlotDraft>,
+        drafts: List<SlotLogDraft>,
     ): Pair<SessionResultEntity, String?> {
         val workout = dao.workout(workoutId) ?: error("Workout missing")
         val completedAt = now()
         val startedAt = workout.startedAt
-        dao.updateWorkout(workout.copy(isCompleted = true, completedAt = completedAt))
+        dao.updateWorkout(workout.copy(isCompleted = true, completedAt = completedAt, logDraftJson = null))
         val gymId = activeGym(requireSettings(), gymSnapshots())?.gym?.id
         val durationSeconds = startedAt?.let { maxOf(0, ((completedAt - it) / 1000).toInt()) }
         val timeDomain = durationSeconds?.let { seconds ->
@@ -565,18 +535,24 @@ class TrainingRepository(
         )
         dao.upsertResult(result)
         if (!skipDetails) {
-            dao.insertSlotResults(
-                drafts.map { draft ->
-                    SlotResultEntity(
-                        id = UUID.randomUUID().toString(),
-                        sessionResultId = result.id,
-                        position = draft.position,
-                        movementKey = draft.movementKey,
-                        movementName = draft.movementName,
-                        pattern = draft.pattern,
-                        loadText = draft.loadText.trim(),
-                        notes = draft.notes.trim(),
-                    )
+            val rows = drafts.map { draft ->
+                draft to SlotResultEntity(
+                    id = UUID.randomUUID().toString(),
+                    sessionResultId = result.id,
+                    position = draft.position,
+                    movementKey = draft.movementKey,
+                    movementName = draft.movementName,
+                    pattern = draft.pattern,
+                    loadText = draft.summary.trim(),
+                    notes = draft.notes.trim(),
+                    plannedMovementKey = draft.plannedMovementKey,
+                    plannedPrescription = draft.plannedPrescription,
+                )
+            }
+            dao.upsertSlotResults(rows.map { it.second })
+            setLogDao.insertSets(
+                rows.flatMap { (draft, row) ->
+                    draft.sets.filter { it.hasValue }.mapIndexed { index, entry -> SetResultEntity.from(entry, row.id, index) }
                 },
             )
         }
@@ -627,7 +603,7 @@ class TrainingRepository(
         val ratios = mutableListOf<Double>()
         if (!skipHasNoLoads(result.id)) {
             dao.slotResultsFor(result.id).forEach { logged ->
-                val loggedLoad = parseLoadPounds(logged.loadText) ?: return@forEach
+                val loggedLoad = loggedLoadPounds(logged) ?: return@forEach
                 val plan = adapted.firstOrNull { it.position == logged.position } ?: return@forEach
                 if (parseLoadPounds(plan.prescription) == null) return@forEach
                 val planned = parseLoadPounds(plan.prescription) ?: return@forEach
@@ -646,6 +622,12 @@ class TrainingRepository(
 
     private suspend fun skipHasNoLoads(resultId: String): Boolean =
         dao.slotResultsFor(resultId).isEmpty()
+
+    /** Top completed set when set rows exist, otherwise the load in the summary text. */
+    private suspend fun loggedLoadPounds(slot: SlotResultEntity): Double? {
+        val completed = setLogDao.setsFor(slot.id).filter { it.isCompleted }.mapNotNull { it.toEntry().loadPounds }
+        return completed.maxOrNull() ?: parseLoadPounds(slot.loadText)
+    }
 
     private fun parseLoadPounds(text: String): Double? {
         val match = Regex("""(\d+(?:\.\d+)?)\s*(lb|lbs|kg|kgs|#)\b""", RegexOption.IGNORE_CASE).find(text.trim())
@@ -1115,37 +1097,6 @@ class TrainingRepository(
         val recentKeys: Set<String>,
         val weekStart: LocalDate,
     )
-
-    private fun suggestedEntry(
-        slot: WorkoutSlotEntity,
-        profile: GymInventoryProfile,
-        movements: Map<String, MovementEntity>,
-    ): Pair<String, String> {
-        val keys = movements[slot.movementKey]?.equipmentList().orEmpty()
-        val tuned = PrescriptionTuning.apply(slot.prescription, keys, profile)
-        if (tuned != slot.prescription) return tuned to ""
-        attributeHint(slot.movementKey, profile)?.let { return it to "" }
-        return when (slot.movementKey) {
-            "back_squat" -> "225 lb" to "RPE 8 · clean depth"
-            "romanian_deadlift" -> "185 lb" to "solid"
-            "strict_press" -> "115 lb" to "last set hard"
-            "row" -> "3:42" to "strong pace"
-            else -> slot.prescription to ""
-        }
-    }
-
-    private fun attributeHint(movementKey: String, profile: GymInventoryProfile): String? {
-        val keys = when (movementKey) {
-            "goblet_squat", "dumbbell_thruster", "dumbbell_press", "dumbbell_row" -> listOf("dumbbells")
-            "kettlebell_swing" -> listOf("kettlebells")
-            "wall_ball" -> listOf("wall_ball")
-            "box_jump", "box_squat" -> listOf("box")
-            else -> emptyList()
-        }
-        val key = keys.firstOrNull { profile.hasDetailedAttributes(it) } ?: return null
-        val preferred = profile.preferredValue(key) ?: return null
-        return "${EquipmentAttributeDefaults.formatValue(preferred)} ${profile.unit(key).shortLabel}"
-    }
 
     private fun findWorkoutConflict(
         incoming: CoachImportWorkout,

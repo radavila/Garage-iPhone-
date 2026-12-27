@@ -46,7 +46,7 @@ struct WatchCelebrationView: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
-                if let score = workout.loggedScore {
+                if let score = workout.loggedScore, score > 0 {
                     Text("Score \(score)")
                         .font(.caption)
                         .foregroundStyle(WatchTheme.steelBright)

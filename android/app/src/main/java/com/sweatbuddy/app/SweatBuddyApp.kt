@@ -4,6 +4,7 @@ import android.app.Application
 import com.sweatbuddy.app.data.AppDatabase
 import com.sweatbuddy.app.data.BusyGymRepository
 import com.sweatbuddy.app.data.OnboardingRepository
+import com.sweatbuddy.app.data.SetLogRepository
 import com.sweatbuddy.app.data.TrainingRepository
 import com.sweatbuddy.app.health.HealthConnectService
 
@@ -11,6 +12,8 @@ class SweatBuddyApp : Application() {
     lateinit var repository: TrainingRepository
         private set
     lateinit var onboarding: OnboardingRepository
+        private set
+    lateinit var setLog: SetLogRepository
         private set
     lateinit var health: HealthConnectService
         private set
@@ -24,5 +27,6 @@ class SweatBuddyApp : Application() {
         repository = TrainingRepository(database, health)
         busyGym = BusyGymRepository(database)
         onboarding = OnboardingRepository(database, repository)
+        setLog = SetLogRepository(database, repository)
     }
 }

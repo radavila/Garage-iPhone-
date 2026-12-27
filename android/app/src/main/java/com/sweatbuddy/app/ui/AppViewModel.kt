@@ -8,12 +8,13 @@ import com.sweatbuddy.app.SweatBuddyApp
 import com.sweatbuddy.app.data.GenerateApplyResult
 import com.sweatbuddy.app.data.GeneratePreview
 import com.sweatbuddy.app.data.GymSnapshot
-import com.sweatbuddy.app.data.SlotDraft
+import com.sweatbuddy.app.data.SlotLogDraft
 import com.sweatbuddy.app.data.TodayState
 import com.sweatbuddy.app.data.WeekDayState
 import com.sweatbuddy.app.data.WorkoutSnapshot
 import com.sweatbuddy.app.domain.CoachImportDocument
 import com.sweatbuddy.app.domain.ConflictPolicy
+import com.sweatbuddy.app.domain.EffortScale
 import com.sweatbuddy.app.domain.GymTemplateKey
 import com.sweatbuddy.app.domain.ImportApplyResult
 import com.sweatbuddy.app.domain.ImportPreview
@@ -47,7 +48,6 @@ data class AppUiState(
     val importResult: ImportApplyResult? = null,
     val importError: String? = null,
     val logWorkout: WorkoutSnapshot? = null,
-    val logDrafts: List<SlotDraft> = emptyList(),
     val message: String? = null,
 )
 
@@ -134,6 +134,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val gymKeys = _state.value.today?.activeGym?.profile()?.enabledKeys ?: return
         viewModelScope.launch {
             busyGym.update(workoutId, listedKeys, taken, gymKeys)
+            app.setLog.reconcileSavedDraft(workoutId)
             refresh()
         }
     }
@@ -142,41 +143,28 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repo.markStarted(workoutId)
             val workout = repo.workoutSnapshot(workoutId) ?: return@launch
-            val drafts = repo.logDrafts(workoutId)
-            _state.update { it.copy(logWorkout = workout, logDrafts = drafts) }
-        }
-    }
-
-    fun updateDraft(id: String, load: String? = null, notes: String? = null) {
-        _state.update { current ->
-            current.copy(
-                logDrafts = current.logDrafts.map { draft ->
-                    if (draft.id != id) draft
-                    else draft.copy(loadText = load ?: draft.loadText, notes = notes ?: draft.notes)
-                },
-            )
+            _state.update { it.copy(logWorkout = workout) }
         }
     }
 
     fun closeLog() {
-        _state.update { it.copy(logWorkout = null, logDrafts = emptyList()) }
+        _state.update { it.copy(logWorkout = null) }
     }
 
-    fun saveLog(scoreText: String, skip: Boolean) {
+    /** Score is optional: blank saves as 0, which means not scored. */
+    fun saveLog(scoreText: String, skip: Boolean, drafts: List<SlotLogDraft>) {
         val workout = _state.value.logWorkout ?: return
-        val digits = scoreText.filter { it.isDigit() }
-        val score = digits.toIntOrNull() ?: if (skip) 0 else 87
+        val score = scoreText.filter { it.isDigit() }.toIntOrNull()?.coerceIn(0, 100) ?: 0
         viewModelScope.launch {
             val (result, healthError) = repo.completeSession(
                 workoutId = workout.workout.id,
                 score = score,
                 skipDetails = skip,
-                drafts = _state.value.logDrafts,
+                drafts = drafts,
             )
             _state.update {
                 it.copy(
                     logWorkout = null,
-                    logDrafts = emptyList(),
                     showLoggedCard = true,
                     showScalingResult = false,
                     scalingLine = result.scalingLine,
@@ -284,6 +272,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
             if (writeGranted) {
                 repo.setHealthSync(true)
             }
+            refresh()
+        }
+    }
+
+    fun setEffortScale(scale: EffortScale) {
+        viewModelScope.launch {
+            app.setLog.setEffortScale(scale)
             refresh()
         }
     }

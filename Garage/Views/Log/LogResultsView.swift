@@ -4,21 +4,17 @@ import SwiftData
 struct LogResultsView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
+    @Query private var settingsRows: [UserSettings]
 
     let workout: Workout
     var onFinished: ((SessionResult) -> Void)?
 
-    @State private var scoreText: String = "87"
-    @State private var slotDrafts: [SlotDraft] = []
+    @State private var draft = LogDraft(slots: [])
+    @State private var hints: [Int: LastTimeHint] = [:]
+    @State private var didLoad = false
 
-    struct SlotDraft: Identifiable {
-        let id: String
-        let position: Int
-        let movementKey: String
-        let movementName: String
-        let pattern: String
-        var loadText: String
-        var notes: String
+    private var effortScale: EffortScale {
+        settingsRows.first?.effortScale ?? .default
     }
 
     private var dayLabel: String {
@@ -31,12 +27,26 @@ struct LogResultsView: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                VStack(alignment: .leading, spacing: 28) {
+                VStack(alignment: .leading, spacing: 24) {
                     header
 
                     scoreBlock
 
-                    slotList
+                    VStack(spacing: 14) {
+                        ForEach($draft.slots) { $slot in
+                            SlotLogCard(
+                                slot: $slot,
+                                hint: hints[slot.position],
+                                effortScale: effortScale
+                            )
+                        }
+                    }
+
+                    Text("Only sets marked done count toward last time and records.")
+                        .font(.caption)
+                        .foregroundStyle(GarageTheme.mutedText)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .multilineTextAlignment(.center)
 
                     GaragePrimaryButton(title: "SAVE RESULT") {
                         save(skipDetails: false)
@@ -65,21 +75,10 @@ struct LogResultsView: View {
             .toolbarBackground(GarageTheme.charcoal.opacity(0.9), for: .navigationBar)
             .toolbarBackground(.visible, for: .navigationBar)
         }
-        .onAppear {
-            if slotDrafts.isEmpty {
-                slotDrafts = workout.orderedSlots.map { slot in
-                    let suggestion = suggestedEntry(for: slot)
-                    return SlotDraft(
-                        id: slot.id,
-                        position: slot.position,
-                        movementKey: slot.movementKey,
-                        movementName: slot.movementName,
-                        pattern: slot.pattern,
-                        loadText: suggestion.load,
-                        notes: suggestion.notes
-                    )
-                }
-            }
+        .onAppear(perform: loadIfNeeded)
+        .onChange(of: draft) { _, newValue in
+            guard didLoad else { return }
+            LogDraftBuilder.autosave(newValue, workout: workout, context: modelContext)
         }
     }
 
@@ -98,144 +97,55 @@ struct LogResultsView: View {
 
     private var scoreBlock: some View {
         VStack(spacing: 6) {
-            TextField("Score", text: $scoreText)
+            TextField("—", text: $draft.scoreText)
                 .keyboardType(.numberPad)
-                .font(.system(size: 64, weight: .bold, design: .rounded))
+                .font(.system(size: 56, weight: .bold, design: .rounded))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
+                .onChange(of: draft.scoreText) { _, newValue in
+                    let digits = String(newValue.filter(\.isNumber).prefix(3))
+                    if digits != newValue { draft.scoreText = digits }
+                }
+                .accessibilityLabel("Session score, optional")
 
-            Text("Session score")
+            Text("Session score (optional)")
                 .font(.subheadline)
                 .foregroundStyle(GarageTheme.secondaryText)
+            Text("Your own 1–100 rating of the session; leave blank if you don’t score.")
+                .font(.caption)
+                .foregroundStyle(GarageTheme.mutedText)
+                .multilineTextAlignment(.center)
         }
-        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 4)
     }
 
-    private var slotList: some View {
-        VStack(spacing: 0) {
-            ForEach($slotDrafts) { $draft in
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack(alignment: .firstTextBaseline) {
-                        Text("\(draft.position). \(draft.movementName)")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(.white)
-                        Spacer()
-                        Text(draft.pattern.uppercased())
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(GarageTheme.mutedText)
-                    }
-
-                    HStack(spacing: 10) {
-                        TextField("Load / time", text: $draft.loadText)
-                            .textInputAutocapitalization(.never)
-                            .padding(10)
-                            .background(fieldBackground)
-
-                        TextField("Notes", text: $draft.notes)
-                            .padding(10)
-                            .background(fieldBackground)
-                    }
-                    .font(.subheadline)
-                    .foregroundStyle(.white)
-                }
-                .padding(.vertical, 14)
-
-                if draft.id != slotDrafts.last?.id {
-                    Divider().overlay(GarageTheme.divider)
-                }
-            }
-        }
-    }
-
-    private var fieldBackground: some View {
-        RoundedRectangle(cornerRadius: 10, style: .continuous)
-            .fill(GarageTheme.charcoalMid.opacity(0.8))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(GarageTheme.divider, lineWidth: 1)
-            )
+    private func loadIfNeeded() {
+        guard !didLoad else { return }
+        draft = LogDraftBuilder.load(workout: workout, context: modelContext)
+        hints = LastTimeService.hints(
+            for: draft.slots.map { (position: $0.position, movementKey: $0.movementKey) },
+            workoutId: workout.id,
+            context: modelContext
+        )
+        didLoad = true
     }
 
     private func save(skipDetails: Bool) {
-        let score = Int(scoreText.filter(\.isNumber)) ?? (skipDetails ? 0 : 87)
+        let score = min(Int(draft.scoreText.filter(\.isNumber)) ?? 0, 100)
 
         let result = SessionCompletionService.complete(
             workout: workout,
             score: score,
             skipDetails: skipDetails,
-            slotDrafts: skipDetails ? [] : slotDrafts.map {
-                SessionCompletionService.SlotDraft(
-                    position: $0.position,
-                    movementKey: $0.movementKey,
-                    movementName: $0.movementName,
-                    pattern: $0.pattern,
-                    loadText: $0.loadText,
-                    notes: $0.notes
-                )
-            },
+            slotDrafts: skipDetails ? [] : LogDraftBuilder.completionDrafts(draft),
             context: modelContext
         )
 
         PhoneWatchBridge.shared.publishTodayIfPossible()
         onFinished?(result)
         dismiss()
-    }
-
-    private func suggestedEntry(for slot: WorkoutSlot) -> (load: String, notes: String) {
-        if let adapted = try? WorkoutAdaptation.renderForActiveGym(workout: workout, context: modelContext),
-           let match = adapted.first(where: { $0.position == slot.position }) {
-            return (match.prescription, "")
-        }
-
-        if let gym = try? GymFactory.activeGym(context: modelContext) {
-            let profile = gym.inventoryProfile
-            let tuned = PrescriptionTuning.apply(
-                base: slot.prescription,
-                requiredEquipmentKeys: movementEquipmentKeys(for: slot.movementKey),
-                profile: profile
-            )
-            if tuned != slot.prescription {
-                return (tuned, "")
-            }
-            if let summary = attributeHint(for: slot.movementKey, profile: profile) {
-                return (summary, "")
-            }
-        }
-
-        switch slot.movementKey {
-        case "back_squat": return ("225 lb", "RPE 8 · clean depth")
-        case "romanian_deadlift": return ("185 lb", "solid")
-        case "strict_press": return ("115 lb", "last set hard")
-        case "row": return ("3:42", "strong pace")
-        default:
-            return (slot.prescription, "")
-        }
-    }
-
-    private func movementEquipmentKeys(for movementKey: String) -> [String] {
-        switch movementKey {
-        case "goblet_squat", "dumbbell_thruster", "dumbbell_press", "dumbbell_row":
-            return ["dumbbells"]
-        case "kettlebell_swing":
-            return ["kettlebells"]
-        case "wall_ball":
-            return ["wall_ball"]
-        case "box_jump", "box_squat":
-            return ["box"]
-        default:
-            return []
-        }
-    }
-
-    private func attributeHint(for movementKey: String, profile: GymInventoryProfile) -> String? {
-        let keys = movementEquipmentKeys(for: movementKey)
-        guard let key = keys.first(where: { profile.hasDetailedAttributes(for: $0) }),
-              let preferred = profile.preferredValue(for: key) else {
-            return nil
-        }
-        let unit = profile.unit(for: key)
-        return "\(EquipmentAttributeDefaults.formatValue(preferred)) \(unit.shortLabel)"
     }
 }
 

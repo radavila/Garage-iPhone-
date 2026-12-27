@@ -27,6 +27,8 @@ final class Workout {
     /// Gym equipment taken for this session only (Equipment taken / Busy gym). Never written to the gym.
     var unavailableEquipmentKeys: [String] = []
     var createdAt: Date
+    /// Autosaved Log draft (`LogDraft` JSON). Cleared on Save or Skip.
+    var logDraftJSON: String? = nil
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSlot.workout)
     var slots: [WorkoutSlot]

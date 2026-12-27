@@ -61,6 +61,8 @@ struct WatchSlotPayload: Codable, Equatable, Sendable, Identifiable {
     var adaptedLabel: String?
     /// First movement guide cue for the rendered movement.
     var cue: String? = nil
+    /// `Last: 3×5 @ 185 lb` — most recent log of the performed movement. Optional, so older Watch builds ignore it.
+    var lastTime: String? = nil
 }
 
 /// Commands Watch → Phone over WatchConnectivity messages / userInfo.
