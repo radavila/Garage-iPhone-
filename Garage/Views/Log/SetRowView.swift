@@ -6,6 +6,10 @@ struct SetRowView: View {
     let index: Int
     @Binding var entry: SetEntry
     let effortScale: EffortScale
+    /// Active gym inventory for barbell slots; shows plates per side under the load. Nil for other slots.
+    var plateProfile: GymInventoryProfile?
+    /// Replaces the plain done toggle (the guided view starts rest when a set is marked done).
+    var onToggleDone: (() -> Void)?
     var onDelete: () -> Void
 
     @State private var loadText: String
@@ -16,10 +20,19 @@ struct SetRowView: View {
 
     private let revealWidth: CGFloat = 76
 
-    init(index: Int, entry: Binding<SetEntry>, effortScale: EffortScale, onDelete: @escaping () -> Void) {
+    init(
+        index: Int,
+        entry: Binding<SetEntry>,
+        effortScale: EffortScale,
+        plateProfile: GymInventoryProfile? = nil,
+        onToggleDone: (() -> Void)? = nil,
+        onDelete: @escaping () -> Void
+    ) {
         self.index = index
         self._entry = entry
         self.effortScale = effortScale
+        self.plateProfile = plateProfile
+        self.onToggleDone = onToggleDone
         self.onDelete = onDelete
         let value = entry.wrappedValue
         _loadText = State(initialValue: value.loadValue.map(SetNumberFormat.number) ?? "")
@@ -40,10 +53,22 @@ struct SetRowView: View {
             .opacity(offset < 0 ? 1 : 0)
             .accessibilityHidden(offset == 0)
 
-            rowContent
-                .background(GarageTheme.charcoal.opacity(0.001))
-                .offset(x: offset)
-                .gesture(swipe)
+            VStack(alignment: .leading, spacing: 2) {
+                rowContent
+                if let plateInventory, let load = entry.loadValue {
+                    PlateMathHintView(load: load, inventory: plateInventory) { total in
+                        entry.loadValue = total
+                    }
+                    .padding(.leading, 24)
+                }
+            }
+            .background(GarageTheme.charcoal.opacity(0.001))
+            .offset(x: offset)
+            .gesture(swipe)
+        }
+        .onChange(of: entry.loadValue) { _, newValue in
+            guard Double(loadText) != newValue else { return }
+            loadText = newValue.map(SetNumberFormat.number) ?? ""
         }
         .contextMenu {
             Button(role: .destructive, action: onDelete) {
@@ -90,7 +115,11 @@ struct SetRowView: View {
             }
 
             Button {
-                entry.isCompleted.toggle()
+                if let onToggleDone {
+                    onToggleDone()
+                } else {
+                    entry.isCompleted.toggle()
+                }
             } label: {
                 Image(systemName: entry.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
@@ -100,6 +129,11 @@ struct SetRowView: View {
             .accessibilityLabel(entry.isCompleted ? "Set \(index) done" : "Mark set \(index) done")
         }
         .padding(.vertical, 2)
+    }
+
+    private var plateInventory: PlateInventory? {
+        guard entry.kind == .reps, let plateProfile else { return nil }
+        return PlateInventory.from(profile: plateProfile, unit: entry.weightUnit)
     }
 
     private var loadStepper: some View {

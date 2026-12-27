@@ -293,8 +293,10 @@ data class GymEquipmentEntity(
             EquipmentAttributeUnit.from(attributeUnit) ?: EquipmentAttributeDefaults.unit(equipmentKey),
         )
 
+    /** Bar weights stay empty, which plate math reads as the default bar for the gym's plate unit. */
     fun withDefaultsIfNeeded(): GymEquipmentEntity {
         if (attributeKind == EquipmentAttributeKind.NONE || attributeValues().isNotEmpty()) return this
+        if (equipmentKey == EquipmentAttributeDefaults.BARBELL_KEY) return this
         return copy(
             attributeUnit = EquipmentAttributeDefaults.unit(equipmentKey).raw,
             attributeValuesJson = encodeValues(EquipmentAttributeDefaults.suggestedValues(equipmentKey)),

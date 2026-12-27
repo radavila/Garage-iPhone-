@@ -25,3 +25,9 @@ Live iPhone Simulator captures (Sweat Buddy wordmark):
 | `onboarding-gym.png` | Step 3 **Where you train**: gym name, starting template, and the ⓘ **Adapted** term |
 | `onboarding-schedule.png` | Step 4 **Schedule**: 3 days a week (Mon · Wed · Fri) and usual session length |
 | `log-sets.png` | Shipped set-level Log results |
+| `today-start-session.png` | Today with **Start session** and **Log without guide** (Lower Strength at Home Garage) |
+| `guided-session.png` | Guided session: Back squat set checklist with `Per side: 45 + 25 · bar 45 lb` under 185 lb |
+| `guided-rest.png` | Guided session rest countdown with ±15 s and **Skip rest** |
+| `guided-closest-here.png` | 182.5 lb on set 2: **Closest here: 180 lb 185 lb** with one-tap change, and the slot's adjusted rest |
+| `guided-equipment-taken.png` | Guided session after **Equipment taken** (rack): Goblet squat, **Swapped · rack taken**, sets reset |
+| `gym-bar-weights.png` | Gym edit: barbell row **Bar weights** with 35 lb and 45 lb bars |

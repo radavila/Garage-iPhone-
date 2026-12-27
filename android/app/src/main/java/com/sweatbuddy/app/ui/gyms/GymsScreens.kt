@@ -41,6 +41,7 @@ import com.sweatbuddy.app.domain.EquipmentAttributeDefaults
 import com.sweatbuddy.app.domain.EquipmentAttributeKind
 import com.sweatbuddy.app.domain.EquipmentAttributeUnit
 import com.sweatbuddy.app.domain.GymTemplateKey
+import com.sweatbuddy.app.domain.PlateInventory
 import com.sweatbuddy.app.ui.AppUiState
 import com.sweatbuddy.app.ui.AppViewModel
 import com.sweatbuddy.app.ui.components.Field
@@ -140,8 +141,9 @@ internal fun GymEditScreen(viewModel: AppViewModel, state: AppUiState, gymId: St
         Text("Inventory", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("Toggle gear, set quantity, and list the weights or heights this gym actually has. Programming uses those values when generating and adapting sessions.", color = SweatColors.secondaryText, fontSize = 13.sp)
         val sorted = gym.equipment.sortedWith(compareByDescending<GymEquipmentEntity> { it.enabled }.thenBy { it.equipmentKey })
+        val plateUnit = PlateInventory.plateUnit(gym.profile())
         sorted.forEach { row ->
-            EquipmentEditor(row, onChange = { viewModel.updateEquipment(it) })
+            EquipmentEditor(row, plateUnit, onChange = { viewModel.updateEquipment(it) })
         }
         Text(
             "Delete gym",
@@ -169,14 +171,22 @@ internal fun GymEditScreen(viewModel: AppViewModel, state: AppUiState, gymId: St
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun EquipmentEditor(row: GymEquipmentEntity, onChange: (GymEquipmentEntity) -> Unit) {
+private fun EquipmentEditor(row: GymEquipmentEntity, plateUnit: EquipmentAttributeUnit, onChange: (GymEquipmentEntity) -> Unit) {
     var draft by remember(row.id) { mutableStateOf("") }
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+    val isBarbell = row.equipmentKey == EquipmentAttributeDefaults.BARBELL_KEY
+    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("equipment-${row.equipmentKey}")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(row.equipmentKey, color = Color.White, fontWeight = FontWeight.Medium)
                 val summary = row.attributeSummary()
-                Text(if (row.enabled && summary != null) summary else row.equipmentKey, color = if (row.enabled && summary != null) SweatColors.steelBright else SweatColors.mutedText, fontSize = 12.sp)
+                val defaultBar = "${EquipmentAttributeDefaults.formatValue(EquipmentAttributeDefaults.defaultBarWeight(plateUnit))} ${plateUnit.shortLabel}"
+                val detail = when {
+                    !row.enabled -> null
+                    isBarbell && summary != null -> "Bars: $summary"
+                    isBarbell -> "Bar: $defaultBar (default)"
+                    else -> summary
+                }
+                Text(detail ?: row.equipmentKey, color = if (detail != null) SweatColors.steelBright else SweatColors.mutedText, fontSize = 12.sp)
             }
             Text("${row.quantity}", color = Color.White, modifier = Modifier.padding(horizontal = 8.dp))
             Switch(
@@ -191,6 +201,8 @@ private fun EquipmentEditor(row: GymEquipmentEntity, onChange: (GymEquipmentEnti
         }
         if (row.enabled && row.attributeKind != EquipmentAttributeKind.NONE) {
             val units = EquipmentAttributeUnit.units(row.attributeKind)
+            Text(EquipmentAttributeDefaults.editorTitle(row.equipmentKey), color = SweatColors.secondaryText, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(EquipmentAttributeDefaults.emptyHint(row.equipmentKey), color = SweatColors.mutedText, fontSize = 11.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 units.forEach { unit ->
                     Text(
@@ -216,7 +228,12 @@ private fun EquipmentEditor(row: GymEquipmentEntity, onChange: (GymEquipmentEnti
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Field(draft, if (row.attributeKind == EquipmentAttributeKind.HEIGHT_SET) "Add height" else "Add weight", Modifier.weight(1f)) { draft = it }
+                val placeholder = when {
+                    row.attributeKind == EquipmentAttributeKind.HEIGHT_SET -> "Add height"
+                    isBarbell -> "Add bar"
+                    else -> "Add weight"
+                }
+                Field(draft, placeholder, Modifier.weight(1f)) { draft = it }
                 Text("Add", color = SweatColors.steelBright, modifier = Modifier.clickable {
                     val value = draft.replace(",", ".").toDoubleOrNull()
                     if (value != null && value > 0) {
@@ -227,12 +244,8 @@ private fun EquipmentEditor(row: GymEquipmentEntity, onChange: (GymEquipmentEnti
             }
             if (row.attributeValues().isEmpty()) {
                 Text("Fill typical set", color = SweatColors.steelBright, modifier = Modifier.clickable {
-                    onChange(
-                        row.copy(
-                            attributeUnit = EquipmentAttributeDefaults.unit(row.equipmentKey).raw,
-                            attributeValuesJson = GymEquipmentEntity.encodeValues(EquipmentAttributeDefaults.suggestedValues(row.equipmentKey)),
-                        ),
-                    )
+                    val (unit, values) = EquipmentAttributeDefaults.suggestedValues(row.equipmentKey, plateUnit)
+                    onChange(row.copy(attributeUnit = unit.raw, attributeValuesJson = GymEquipmentEntity.encodeValues(values)))
                 })
             }
         }

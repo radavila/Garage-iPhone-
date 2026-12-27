@@ -42,7 +42,7 @@ After Log **SAVE RESULT** or **Skip**, the Room result is saved first. If the to
 
 More can also read recent exercise sessions, today’s exercise duration, and today’s active calories when those read permissions are granted. Read permission is separate from the write.
 
-Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_BURNED`. The privacy rationale activity is `PermissionsRationaleActivity`.
+Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_BURNED`, and `VIBRATE` (rest-end vibration in the guided session; granted at install). The privacy rationale activity is `PermissionsRationaleActivity`.
 
 ## What stays on iPhone
 
@@ -57,12 +57,13 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 | `ui/SweatBuddyRoot.kt` | Theme, loading screen, and the switch into onboarding or `MainShell` |
 | `ui/onboarding/` | `OnboardingScreen`, `OnboardingViewModel`, `SetupAgainSection` (More) |
 | `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
-| `ui/today/` | `TodayScreen`, `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
+| `ui/today/` | `TodayScreen` (**Start session** / **Log without guide**), `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
+| `ui/session/` | `GuidedSessionScreen` (full-screen guided session over Today), `GuidedSessionViewModel` (draft-backed state and the timer ticker), `RestAlert` (tone and vibration at rest end) |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen. `ui/log/` holds `LogScreen`, `SetRow`, and `LogViewModel`; `ui/more/LoggingSection.kt` is More → Logging |
 | `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
 | `ui/components/` | `Wordmark`, `PrimaryButton`, `Field` |
-| `data/` | Room entities, DAOs (`TrainingDao`, `SetLogDao`), migrations, `TrainingRepository`, `OnboardingRepository`, `SetLogRepository` (Log drafts, last time, effort scale), `BusyGymRepository` |
-| `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`), set logging rules (`SetLogging.kt`) |
+| `data/` | Room entities, DAOs (`TrainingDao`, `SetLogDao`), migrations, `TrainingRepository`, `OnboardingRepository`, `SetLogRepository` (Log drafts, last time, effort scale, plate math inventory), `BusyGymRepository`, `GuidedSessionState` (guided progress inside the Log draft) |
+| `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`), set logging rules (`SetLogging.kt`), rest defaults and plate math (`GuidedSession.kt`) |
 
 New features add their own folder, ViewModel, and DAO or repository file. See [testing.md](./testing.md).
 
@@ -86,6 +87,16 @@ Set logging parity lives in `SetLoggingParityTest.kt` with the same input tables
 | Last time line | `LastTimeService` | `LastTimeService` |
 | Effort scale (stored as RPE) | `EffortScale` | `EffortScale` |
 | New best from sets | `PersonalRecordService` | Not yet (Progress PR ports it) |
+
+Guided session parity lives in `GuidedSessionParityTest.kt`, with the same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, and `GuidedSessionStateTests`:
+
+| Rule | iPhone | Android |
+|---|---|---|
+| Plates per side from the gym's bar and plates | `PlateMath`, `PlateInventory` | `PlateMath`, `PlateInventory` |
+| Rest by methodology | `RestDefaults` | `RestDefaults` |
+| Guided state machine (draft-backed) | `GuidedSessionState` | `GuidedSessionState` |
+| Rest end while the app is open | Haptic and sound | Tone and vibration (`VIBRATE` permission) |
+| Rest end in the background | Local notification | Not yet (ongoing notification comes with the Live Activity work) |
 
 `data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows and migrates to version 2, writes version 2 rows and migrates to version 3 (nothing taken on existing workouts), migrates version 1 rows through version 4 and checks that version 4 keeps existing results and adds an empty `set_results`, migrates version 4 to 5 (existing users marked onboarded with the built-in week), validates each step against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. `data/BusyGymRepositoryTest.kt` checks that the overlay is saved on the workout and never changes the gym's equipment rows. No emulator is needed; see [testing.md](./testing.md). `data/SetLogRepositoryTest.kt` proves that re-saving a result or slot result keeps its set rows, that Save records the performed (adapted) movement with its planned key, that drafts reopen, that an Equipment taken swap clears only that slot's draft sets, and that last time reads saved sets.
 

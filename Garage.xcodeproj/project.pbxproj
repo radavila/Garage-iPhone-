@@ -127,6 +127,16 @@
 		C15E70000000000000000004 /* LastTimeServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000004 /* LastTimeServiceTests.swift */; };
 		C15E70000000000000000005 /* PersonalRecordServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000005 /* PersonalRecordServiceTests.swift */; };
 		C15E70000000000000000006 /* SetLoggingCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000006 /* SetLoggingCompletionTests.swift */; };
+		A1000000000000000004A001 /* PlateMath.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000004A001 /* PlateMath.swift */; };
+		A1000000000000000004A002 /* RestDefaults.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000004A002 /* RestDefaults.swift */; };
+		A1000000000000000004A003 /* GuidedSessionState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000004A003 /* GuidedSessionState.swift */; };
+		A1000000000000000004A004 /* RestAlertScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000004A004 /* RestAlertScheduler.swift */; };
+		A1000000000000000004A005 /* GuidedSessionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000004A005 /* GuidedSessionView.swift */; };
+		A1000000000000000004A006 /* GuidedTimerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000004A006 /* GuidedTimerPanel.swift */; };
+		A1000000000000000004A007 /* PlateMathHintView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000000000000000004A007 /* PlateMathHintView.swift */; };
+		C1000000000000000004A001 /* PlateMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000000000000000004A001 /* PlateMathTests.swift */; };
+		C1000000000000000004A002 /* RestDefaultsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000000000000000004A002 /* RestDefaultsTests.swift */; };
+		C1000000000000000004A003 /* GuidedSessionStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000000000000000004A003 /* GuidedSessionStateTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -251,6 +261,16 @@
 		C25E70000000000000000004 /* LastTimeServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastTimeServiceTests.swift; sourceTree = "<group>"; };
 		C25E70000000000000000005 /* PersonalRecordServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalRecordServiceTests.swift; sourceTree = "<group>"; };
 		C25E70000000000000000006 /* SetLoggingCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLoggingCompletionTests.swift; sourceTree = "<group>"; };
+		A2000000000000000004A001 /* PlateMath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateMath.swift; sourceTree = "<group>"; };
+		A2000000000000000004A002 /* RestDefaults.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestDefaults.swift; sourceTree = "<group>"; };
+		A2000000000000000004A003 /* GuidedSessionState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedSessionState.swift; sourceTree = "<group>"; };
+		A2000000000000000004A004 /* RestAlertScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestAlertScheduler.swift; sourceTree = "<group>"; };
+		A2000000000000000004A005 /* GuidedSessionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedSessionView.swift; sourceTree = "<group>"; };
+		A2000000000000000004A006 /* GuidedTimerPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedTimerPanel.swift; sourceTree = "<group>"; };
+		A2000000000000000004A007 /* PlateMathHintView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateMathHintView.swift; sourceTree = "<group>"; };
+		C2000000000000000004A001 /* PlateMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateMathTests.swift; sourceTree = "<group>"; };
+		C2000000000000000004A002 /* RestDefaultsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestDefaultsTests.swift; sourceTree = "<group>"; };
+		C2000000000000000004A003 /* GuidedSessionStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedSessionStateTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -364,6 +384,16 @@
 			path = Data;
 			sourceTree = "<group>";
 		};
+		A5000000000000000004A001 /* Session */ = {
+			isa = PBXGroup;
+			children = (
+				A2000000000000000004A005 /* GuidedSessionView.swift */,
+				A2000000000000000004A006 /* GuidedTimerPanel.swift */,
+				A2000000000000000004A007 /* PlateMathHintView.swift */,
+			);
+			path = Session;
+			sourceTree = "<group>";
+		};
 		A50000000000000000000007 /* Views */ = {
 			isa = PBXGroup;
 			children = (
@@ -372,6 +402,7 @@
 				A50000000000000000000009 /* Today */,
 				A5000000000000000000000A /* Week */,
 				A5000000000000000000000D /* Log */,
+				A5000000000000000004A001 /* Session */,
 				A5000000000000000000000B /* Gyms */,
 				A5000000000000000000000C /* More */,
 				D50000000000000000000201 /* Guide */,
@@ -482,6 +513,10 @@
 				A20000000000000000000040 /* WorkoutScaler.swift */,
 				A200000000000000005A0002 /* BusyGymService.swift */,
 				A200000000000000005A0001 /* SessionOverlay.swift */,
+				A2000000000000000004A001 /* PlateMath.swift */,
+				A2000000000000000004A002 /* RestDefaults.swift */,
+				A2000000000000000004A003 /* GuidedSessionState.swift */,
+				A2000000000000000004A004 /* RestAlertScheduler.swift */,
 				A20000000000000000000041 /* ScalingEvaluator.swift */,
 				A20000000000000000000042 /* WorkoutPlanWriter.swift */,
 				A20000000000000000000043 /* WorkoutRebuildService.swift */,
@@ -535,6 +570,9 @@
 				C20000000000000000000001 /* SlotValueParserTests.swift */,
 				C20000000000000000000002 /* AdaptationEngineTests.swift */,
 				C200000000000000005A0001 /* SessionOverlayTests.swift */,
+				C2000000000000000004A001 /* PlateMathTests.swift */,
+				C2000000000000000004A002 /* RestDefaultsTests.swift */,
+				C2000000000000000004A003 /* GuidedSessionStateTests.swift */,
 				C20000000000000000000003 /* WorkoutScalerTests.swift */,
 				D20000000000000000000209 /* MovementGuideContentTests.swift */,
 				D2000000000000000000020A /* GuideOptionResolverTests.swift */,
@@ -761,6 +799,13 @@
 				A100000000000000005A0003 /* TakenEquipmentSheet.swift in Sources */,
 				A100000000000000005A0002 /* BusyGymService.swift in Sources */,
 				A100000000000000005A0001 /* SessionOverlay.swift in Sources */,
+				A1000000000000000004A001 /* PlateMath.swift in Sources */,
+				A1000000000000000004A002 /* RestDefaults.swift in Sources */,
+				A1000000000000000004A003 /* GuidedSessionState.swift in Sources */,
+				A1000000000000000004A004 /* RestAlertScheduler.swift in Sources */,
+				A1000000000000000004A005 /* GuidedSessionView.swift in Sources */,
+				A1000000000000000004A006 /* GuidedTimerPanel.swift in Sources */,
+				A1000000000000000004A007 /* PlateMathHintView.swift in Sources */,
 				5B1000000000000000000001 /* TrainingDaySchedule.swift in Sources */,
 				5B1000000000000000000002 /* OnboardingService.swift in Sources */,
 				5B1000000000000000000003 /* OnboardingView.swift in Sources */,
@@ -858,6 +903,9 @@
 				C10000000000000000000001 /* SlotValueParserTests.swift in Sources */,
 				C10000000000000000000002 /* AdaptationEngineTests.swift in Sources */,
 				C100000000000000005A0001 /* SessionOverlayTests.swift in Sources */,
+				C1000000000000000004A001 /* PlateMathTests.swift in Sources */,
+				C1000000000000000004A002 /* RestDefaultsTests.swift in Sources */,
+				C1000000000000000004A003 /* GuidedSessionStateTests.swift in Sources */,
 				C10000000000000000000003 /* WorkoutScalerTests.swift in Sources */,
 				D10000000000000000000209 /* MovementGuideContentTests.swift in Sources */,
 				D1000000000000000000020A /* GuideOptionResolverTests.swift in Sources */,

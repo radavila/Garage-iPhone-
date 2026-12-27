@@ -5,14 +5,32 @@ struct SlotLogCard: View {
     @Binding var slot: SlotLogDraft
     let hint: LastTimeHint?
     let effortScale: EffortScale
+    /// Gym inventory for plate math on barbell slots.
+    var plateProfile: GymInventoryProfile? = nil
+    /// Guided view: the done check starts rest instead of only toggling. Receives the set id.
+    var onToggleDone: ((String) -> Void)? = nil
+    /// Guided view shows the movement and last time above the card, so it hides them here.
+    var showsHeader = true
+    /// Highlights the next open set in the guided checklist.
+    var currentSetId: String? = nil
 
     private var unit: WeightUnit { WeightUnit.from(slot.loadUnit) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            header
+            if showsHeader {
+                header
+            } else if slot.sets.contains(where: { $0.kind == .reps }) {
+                HStack {
+                    Text("Sets")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white)
+                    Spacer()
+                    unitMenu
+                }
+            }
 
-            if let hint {
+            if showsHeader, let hint {
                 lastTimeRow(hint)
             }
 
@@ -22,7 +40,15 @@ struct SlotLogCard: View {
                         index: (slot.sets.firstIndex { $0.id == entry.id } ?? 0) + 1,
                         entry: $entry,
                         effortScale: effortScale,
+                        plateProfile: plateProfile,
+                        onToggleDone: onToggleDone.map { toggle in { toggle(entry.id) } },
                         onDelete: { delete(entry.id) }
+                    )
+                    .padding(.horizontal, currentSetId == nil ? 0 : 6)
+                    .padding(.vertical, currentSetId == nil ? 0 : 2)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10, style: .continuous)
+                            .stroke(GarageTheme.steelBright.opacity(entry.id == currentSetId ? 0.7 : 0), lineWidth: 1)
                     )
                 }
             }

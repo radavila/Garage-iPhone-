@@ -41,15 +41,15 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`.
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers first-run setup, Today, Week, Generate week, set-level Log with effort, last time, and drafts (Save / Skip / Close), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers first-run setup, Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken), set-level Log with effort, last time, and drafts (Save / Skip / Close), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement) |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine) |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, and `SetLogRepositoryTest`; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, and `SetLogRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -80,9 +80,9 @@ New installs answer four quick questions on iPhone and Android, then land on Tod
 
 | Tab | What it does |
 |---|---|
-| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Start session** (or **Resume session**) opens the [guided session](#guided-session); **Log without guide** opens Log results directly. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
-| **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
+| **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item (including the barbell row's **Bar weights**), set default, delete. |
 | **More** | **Settings** — methodology, **Fitness level**, **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology
@@ -106,7 +106,7 @@ Changing Settings methodology does not rewrite past results. Incomplete days tha
 
 ## Workout scaling
 
-On Today, before Complete, planned length and load heaviness can each move one bounded step. Planned `~N min` is separate from the logged `short` / `medium` / `long` domain written on **Completed**. After the finish moment, **Scaling** compares logged duration and parseable loads with the scaled adapted plan. The check shows the fit only and changes nothing automatically.
+On Today, before the session starts, planned length and load heaviness can each move one bounded step. Planned `~N min` is separate from the logged `short` / `medium` / `long` domain written on **Completed**. After the finish moment, **Scaling** compares logged duration and parseable loads with the scaled adapted plan. The check shows the fit only and changes nothing automatically.
 
 ## Generative programming
 
@@ -203,6 +203,7 @@ When something in the gym is in use, swap it for today's session without editing
 - The adaptation engine runs again on the gym's inventory minus what's taken. It only removes gear, so a swap never uses equipment the gym doesn't store, and no slot is dropped. Floor space is never marked taken.
 - Swapped slots read **Swapped · bench taken** (taken this session) instead of **Adapted · was Bench press** (the gym doesn't have it). Tapping the label explains it, for example “Dumbbell press keeps the press pattern. Taken this session: bench.” The Watch shows the same label.
 - The overlay is saved on that day's workout (`Workout.unavailableEquipmentKeys`, Android `workouts.unavailableEquipmentJson`). It survives relaunch, carries over if today's session is rebuilt, and never changes `Gym` or `GymEquipment`. It can change until the session is **Completed**, including after Start. Log suggestions and the scaling check use the swapped plan.
+- The guided session has the same **Equipment taken** action for its current slot; logged sets on a slot that swaps are cleared after a confirm.
 - A swapped-in movement with no loadable gear drops the planned movement's load stamp (Goblet squat `4×8 · 30 lb` becomes Air squat `4×8`). This applies to gym adaptation too.
 
 | Equipment taken | Busy gym | Today after swaps |
@@ -228,15 +229,35 @@ On-device how-to for all 41 catalog movements, on iPhone and Android, with no ne
 
 **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
 
+## Guided session
+
+**Start session** on Today opens a full-screen guided session on iPhone and Android, for the standing-on-the-floor moment of “what’s next?”. **Log without guide** keeps the direct Log flow. Both record the session start once.
+
+| Topic | Behavior |
+|---|---|
+| **Focus** | One slot at a time: the movement you do at the active gym with its **Adapted** or **Swapped** mark, the prescription, the **Last time** line, **Guide**, the set checklist (load, reps, effort, done), and **Up next**. A progress strip across the top jumps to any slot; **Previous** and **Next slot** sit under the main button. |
+| **Set done** | Marks the next open set and starts rest automatically. The checklist's done check does the same; tapping a done set reopens it. After a slot's last set, the session moves to the next slot with an open set. |
+| **Rest** | A countdown ring with **−15 s**, **+15 s**, and **Skip rest**. Defaults by methodology: Strength 180 s, Power 180 s, Hypertrophy 90 s, General conditioning 60 s, Endurance 45 s, HIIT · fat loss 30 s. Conditioning (monostructural) slots inside heavier days use 60 s. ±15 s also sets that slot's rest for its later sets. |
+| **Timed work** | Timed sets (`3×45 s`) and duration blocks (`15 min easy`) show **Start 0:45**, then a work countdown that completes the set and starts rest when it ends. |
+| **Plate math** | Under any barbell load: `Per side: 45 + 25 · bar 45 lb`. It uses only the active gym's **Bar weights** and plate sizes (`plates` and `bumper_plates`, unit-converted), assumes enough pairs of each listed size, and never uses a size the gym does not list or gear taken this session. If the load can't be built here: **Closest here: 180 lb 185 lb**; tap one to use it. No plates means bar-only loads. The same hint shows on Log set rows. |
+| **Bar weights** | The barbell row in gym edit lists the bars this gym has (for example 35 lb and 45 lb). Empty means one 45 lb bar, or 20 kg when the plates are in kg; **Fill typical set** writes that default. Plate counts are not tracked. |
+| **Equipment taken** | **Equipment taken** in the session reuses the session-only swap. If the slot already has logged sets, a confirm says they are cleared when it swaps; sets never move to a different movement. |
+| **Progress** | Saved in the Log draft on the workout, so it survives backgrounding and relaunch. Today then shows **Resume session**. **Close** keeps everything. **Finish** opens Log prefilled with the same sets, then the usual celebration, New best, and scaling flow. |
+| **Alerts** | iPhone keeps the screen awake, plays a haptic and sound when rest ends in the app, and schedules a local notification for the rest end (permission is asked the first time rest starts). Android keeps the screen on and plays a tone and vibration while the session is open. The Lock Screen Live Activity, an Android ongoing notification, and a Watch **Set done** tap come later. |
+
+| Today | Set checklist + plate math | Rest | Closest here | Equipment taken | Bar weights |
+|---|---|---|---|---|---|
+| <img src="docs/screenshots/today-start-session.png" alt="Today with Start session" width="140" /> | <img src="docs/screenshots/guided-session.png" alt="Guided session set checklist with plate math" width="140" /> | <img src="docs/screenshots/guided-rest.png" alt="Guided session rest countdown" width="140" /> | <img src="docs/screenshots/guided-closest-here.png" alt="Closest buildable loads" width="140" /> | <img src="docs/screenshots/guided-equipment-taken.png" alt="Guided session after Equipment taken" width="140" /> | <img src="docs/screenshots/gym-bar-weights.png" alt="Gym edit Bar weights" width="140" /> |
+
 ## Logging
 
-After **Complete** on Today, **Log results** records each slot set by set (or **Skip**). The same rules run on iPhone and Android.
+**Log results** opens from **Log without guide** on Today or **Finish** in the guided session, and records each slot set by set (or **Skip**). The same rules run on iPhone and Android.
 
 | Topic | Behavior |
 |---|---|
 | **Cards** | One card per slot showing the movement you actually do at the active gym, its **Adapted · was …** mark, and the planned prescription. The result records the performed movement and keeps the plan’s movement as `plannedMovementKey`, so history never credits a goblet squat to back squat. |
 | **Set rows** | Prefilled from the prescription: `5×5 @ RPE 7` gives five rows of 5 reps, `3×45 s` gives three timed rows, `15 min easy` gives one duration row, `1000 m` gives one distance row with a time field. Rows have load (stepper plus field), reps, an optional effort chip, and a done check. **+ Set**, **Copy last set**, **All done**, and swipe left to delete. Text that does not parse (often coach-imported) gives one free row. |
-| **Units** | Load follows the active gym’s weight unit (the movement’s own weights, then plates or free weights); the `lb` / `kg` chip on each card switches it. |
+| **Units** | Load follows the active gym’s weight unit (the movement’s own weights, then plates or free weights); the `lb` / `kg` chip on each card switches it. Barbell sets show plates per side from the active gym's bar and plates (see [Guided session](#guided-session)). |
 | **Effort** | Optional. **More → Logging** picks **Reps in reserve** (default, chips RIR 0 / 1 / 2 / 3 / 4+), **RPE** (6–10 in half steps), or **Off**. Effort is always stored as RPE, so switching scales keeps old entries. |
 | **Last time** | Each card shows `Last time: 3×5 @ 185 lb · Home Garage · Dec 19` from the most recent log of the same performed movement at any gym. The gym name shows only when it differs from the active gym. **Fill** copies those sets into the card. Older free-text logs show as written, marked **From notes**. |
 | **Drafts** | The Log autosaves to the workout as you type. **Close** keeps the draft and reopening Log restores it; **Save** or **Skip** clears it. |
@@ -247,15 +268,15 @@ After **Complete** on Today, **Log results** records each slot set by set (or **
 - After Save or Skip, phone and Watch show **Session complete** with **You logged today’s session.** Save recaps every logged slot. Skip and Watch simple Complete show the score (when given), gym, and time with no slot recap. Exit is **Completed** only — no swipe. **Completed** logs session duration and a time domain: `short` under 10 minutes, `medium` 10 to 20, `long` over 20. Planned `estimatedMinutes` is not the logged time domain. A shorter duration is not a personal record.
 - A **New best** screen appears after **Completed** only when something beats prior logs of the same movement: the heaviest completed set, the most reps at or above the previous best load (most reps for unloaded sets), the fastest time over the same distance, or a higher score. Set rows count first; older logs count through the interpreter. First-ever values are a baseline. Neither screen replays for a past session.
 - After **Completed**, and after **New best** when it appears, iPhone and Watch show **Scaling**: time fit within 20 percent of planned minutes, and load fit from the top completed set (or the load in older text). Missing start leaves **Not enough time data**. Skip and Watch simple Complete leave **Not enough load data**.
-- Android Log Save or Skip still shows the short **Session logged** card, then the same **Scaling** result. Android records session start when **Complete** is tapped and writes duration at Save or Skip. The iPhone celebration and New best are not on Android in this cut.
+- Android Log Save or Skip still shows the short **Session logged** card, then the same **Scaling** result. Android records session start when **Start session** or **Log without guide** is tapped and writes duration at Save or Skip. The iPhone celebration and New best are not on Android in this cut.
 
 ## Project layout
 
 ```
 android/                # Sweat Buddy Android app (Compose + Room)
   app/schemas/          # Exported Room schema JSON per version (committed; migration test assets)
-  app/src/main/…/ui/    # MainShell + one folder per screen: onboarding/, today/, week/, log/, gyms/, more/, guide/, components/
-  app/src/test/         # ParityTest + per-feature parity tests (MovementGuideParityTest, BusyGymParityTest, OnboardingParityTest, SetLoggingParityTest) + Robolectric Room tests
+  app/src/main/…/ui/    # MainShell + one folder per screen: onboarding/, today/, session/, week/, log/, gyms/, more/, guide/, components/
+  app/src/test/         # ParityTest + per-feature parity tests (MovementGuideParityTest, BusyGymParityTest, OnboardingParityTest, SetLoggingParityTest, GuidedSessionParityTest) + Robolectric Room tests
 content/                # movement-guides.json, shared by iPhone (bundle resource) and Android (assets)
 Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
@@ -264,8 +285,8 @@ Garage/                 # iPhone app
   Theme/                # Charcoal / steel visual language
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
-  Services/             # AdaptationEngine, set logging rules + LastTimeService, Watch bridge/builder, HealthKit, CloudSync, …
-  Views/                # Onboarding, Today (incl. TodaySlotRow), Week, Gyms, More, Log (SlotLogCard, SetRowView), Guide
+  Services/             # AdaptationEngine, set logging rules + LastTimeService, guided session (GuidedSessionState, RestDefaults, PlateMath), Watch bridge/builder, HealthKit, CloudSync, …
+  Views/                # Onboarding, Today (incl. TodaySlotRow), Session (guided session), Week, Gyms, More, Log (SlotLogCard, SetRowView), Guide
 GarageTests/            # XCTest unit tests hosted in Garage.app
 GarageShared/           # Codable WatchConnectivity payload (both targets)
 GarageWatch/            # watchOS companion (Today + simple log)
@@ -295,9 +316,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 9. Busy gym swap (Equipment taken, session only) | Shipped |
 | 10. First-run onboarding (goal, experience, gym, days per week → first week) | Shipped |
 | 11. Set-level logging (sets, effort, last time, drafts, optional score) | Shipped |
-| Later | Multiplayer / live coach push; Wear OS and Android backup |
+| 12. Guided session, in-app (set checklist, rest timer, plate math, Bar weights) | Shipped |
+| Later | Live Activity, Android ongoing rest notification, and a Watch **Set done** tap; multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds set-level logging on iPhone and Android (SwiftData `SetResult`, Room v4 `set_results`) with effort, last-time hints, drafts, and an optional score, plus the Watch **Last:** line.
+This change adds the in-app guided session on iPhone and Android: one slot at a time with a set checklist, an automatic rest timer by methodology, plate math from the active gym's bar and plates, editable **Bar weights** per gym, and **Equipment taken** inside the session. No SwiftData or Room schema change; progress rides in the existing Log draft.
 
 ## Phase 0 mockups
 
@@ -329,5 +351,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), and first-run onboarding (#23). This change adds set-level logging.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), first-run onboarding (#23), and set-level logging (#24). This change adds the in-app guided session.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

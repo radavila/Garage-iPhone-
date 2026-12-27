@@ -16,8 +16,12 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **6. Android phone** | Sweat Buddy Compose app; Room store; Today / Week / Log / Gyms / Settings; coach import; Health Connect workout write | Shipped |
 | **7. Workout scaling** | Fitness level, per-workout methodology, time/load scale, gym-constrained prescriptions, post-workout scaling check on iPhone, Watch, and Android | Shipped |
 | **Test harness** | iPhone `GarageTests` target, Room schema export + Robolectric migration tests, Android screens split into per-screen files | Shipped (#20) |
-| **8. Movement guide** | On-device guide for all 41 movements from one shared JSON file: cues, faults, gym-aware easier and harder options, pattern art, Terms glossary, Adapted explanations, first cue on Watch | This change |
-| **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
+| **8. Movement guide** | On-device guide for all 41 movements from one shared JSON file: cues, faults, gym-aware easier and harder options, pattern art, Terms glossary, Adapted explanations, first cue on Watch | Shipped (#21) |
+| **9. Busy gym swap** | Session-only Equipment taken and Busy gym overlay; never drops a slot | Shipped (#22) |
+| **10. First-run onboarding** | Goal, experience, gym, days per week → first week | Shipped (#23) |
+| **11. Set-level logging** | Sets, effort, last time, drafts, optional score; Watch **Last:** line | Shipped (#24) |
+| **12. Guided session (in-app)** | **Start session** on Today: one slot at a time, set checklist, rest timer by methodology, plate math from the gym's **Bar weights** and plates, Equipment taken in the session; iPhone and Android | This change |
+| **5. Later** | Live Activity, Android ongoing rest notification, Watch **Set done** tap. Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant
 

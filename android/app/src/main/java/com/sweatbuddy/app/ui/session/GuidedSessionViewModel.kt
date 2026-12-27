@@ -1,0 +1,184 @@
+package com.sweatbuddy.app.ui.session
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.sweatbuddy.app.SweatBuddyApp
+import com.sweatbuddy.app.data.GuidedEvent
+import com.sweatbuddy.app.data.GuidedSessionState
+import com.sweatbuddy.app.data.LogDraft
+import com.sweatbuddy.app.data.SlotLogDraft
+import com.sweatbuddy.app.domain.EffortScale
+import com.sweatbuddy.app.domain.GymInventoryProfile
+import com.sweatbuddy.app.domain.LastTimeHint
+import com.sweatbuddy.app.domain.SetEntry
+import com.sweatbuddy.app.domain.SetKind
+import com.sweatbuddy.app.domain.TrainingMethodology
+import com.sweatbuddy.app.domain.WeightUnit
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+data class GuidedUiState(
+    val workoutId: String,
+    val title: String,
+    val methodology: TrainingMethodology,
+    val draft: LogDraft,
+    val hints: Map<Int, LastTimeHint>,
+    val effortScale: EffortScale,
+    val plateProfiles: Map<String, GymInventoryProfile>,
+)
+
+/** Guided session state on top of the Log draft, with a ticker for the rest and work timers. */
+class GuidedSessionViewModel(application: Application) : AndroidViewModel(application) {
+    private val app = application as SweatBuddyApp
+    private val setLog = app.setLog
+    private val repo = app.repository
+
+    private val _state = MutableStateFlow<GuidedUiState?>(null)
+    val state: StateFlow<GuidedUiState?> = _state
+
+    private val _now = MutableStateFlow(nowSeconds())
+    val now: StateFlow<Double> = _now
+
+    private val _events = MutableSharedFlow<GuidedEvent>(extraBufferCapacity = 4)
+    val events: SharedFlow<GuidedEvent> = _events
+
+    private var ticker: Job? = null
+    private var autosave: Job? = null
+
+    fun open(workoutId: String) {
+        viewModelScope.launch { load(workoutId) }
+        if (ticker?.isActive != true) {
+            ticker = viewModelScope.launch {
+                while (isActive) {
+                    tick()
+                    delay(TICK_MS)
+                }
+            }
+        }
+    }
+
+    /** Re-reads the draft after Equipment taken rewrote it, keeping guided progress. */
+    fun reload() {
+        val id = _state.value?.workoutId ?: return
+        viewModelScope.launch { load(id) }
+    }
+
+    /** Writes the draft now; call before another screen reads it (Log, Equipment taken). */
+    fun flush() {
+        autosave?.cancel()
+        val current = _state.value ?: return
+        viewModelScope.launch { setLog.saveDraft(current.workoutId, current.draft) }
+    }
+
+    fun close() {
+        flush()
+        ticker?.cancel()
+        ticker = null
+        _state.value = null
+    }
+
+    fun primaryAction() {
+        val current = _state.value ?: return
+        val draft = current.draft
+        if (GuidedSessionState.isFinished(draft)) return
+        val slotIndex = GuidedSessionState.currentSlotIndex(draft)
+        val setIndex = GuidedSessionState.currentSetIndex(draft)
+        val set = if (slotIndex != null && setIndex != null) draft.slots[slotIndex].sets[setIndex] else null
+        val timed = set != null && set.kind == SetKind.TIME && (set.durationSeconds ?: 0) > 0
+        if (timed && GuidedSessionState.progress(draft).workEndsAt == null) {
+            edit { GuidedSessionState.startWork(it, nowSeconds()) }
+        } else {
+            edit { GuidedSessionState.completeSet(it, current.methodology, nowSeconds()) }
+        }
+    }
+
+    fun toggleSet(slotId: String, setId: String) =
+        edit { GuidedSessionState.toggleSet(it, slotId, setId, methodology(), nowSeconds()) }
+
+    fun skipRest() = edit { GuidedSessionState.skipRest(it) }
+
+    fun adjustRest(delta: Int) = edit { GuidedSessionState.adjustRest(it, delta, methodology(), nowSeconds()) }
+
+    fun stopWork() = edit { GuidedSessionState.stopWork(it) }
+
+    fun goTo(index: Int) = edit { GuidedSessionState.goTo(it, index) }
+
+    fun updateSet(position: Int, setId: String, transform: (SetEntry) -> SetEntry) = editSlot(position) { slot ->
+        slot.copy(sets = slot.sets.map { if (it.id == setId) transform(it) else it })
+    }
+
+    fun deleteSet(position: Int, setId: String) = editSlot(position) { slot ->
+        slot.copy(sets = slot.sets.filterNot { it.id == setId })
+    }
+
+    fun addSet(position: Int) = editSlot(position) { slot ->
+        val last = slot.sets.lastOrNull()
+        val next = last?.duplicated()?.copy(reps = if (last.kind == SetKind.REPS) last.reps else null)
+            ?: SetEntry(kind = SetKind.REPS, loadUnit = slot.loadUnit)
+        slot.copy(sets = slot.sets + next)
+    }
+
+    fun setUnit(position: Int, unit: WeightUnit) = editSlot(position) { slot ->
+        slot.copy(loadUnit = unit.raw, sets = slot.sets.map { it.copy(loadUnit = unit.raw) })
+    }
+
+    private suspend fun load(workoutId: String) {
+        val session = setLog.openSession(workoutId) ?: return
+        val workout = repo.workoutSnapshot(workoutId) ?: return
+        val draft = GuidedSessionState.start(session.draft)
+        _state.value = GuidedUiState(
+            workoutId = workoutId,
+            title = workout.workout.title,
+            methodology = workout.workout.methodology,
+            draft = draft,
+            hints = session.hints,
+            effortScale = session.effortScale,
+            plateProfiles = session.plateProfiles,
+        )
+        setLog.saveDraft(workoutId, draft)
+    }
+
+    private fun tick() {
+        val now = nowSeconds()
+        _now.value = now
+        val current = _state.value ?: return
+        val (next, event) = GuidedSessionState.tick(current.draft, current.methodology, now)
+        if (event == GuidedEvent.NONE) return
+        replace(current.copy(draft = next), debounce = false)
+        _events.tryEmit(event)
+    }
+
+    private fun methodology(): TrainingMethodology = _state.value?.methodology ?: TrainingMethodology.DEFAULT
+
+    private fun editSlot(position: Int, transform: (SlotLogDraft) -> SlotLogDraft) = edit { draft ->
+        draft.copy(slots = draft.slots.map { if (it.position == position) transform(it) else it })
+    }
+
+    private fun edit(transform: (LogDraft) -> LogDraft) {
+        val current = _state.value ?: return
+        replace(current.copy(draft = transform(current.draft)), debounce = true)
+    }
+
+    private fun replace(next: GuidedUiState, debounce: Boolean) {
+        _state.value = next
+        autosave?.cancel()
+        autosave = viewModelScope.launch {
+            if (debounce) delay(AUTOSAVE_DELAY_MS)
+            setLog.saveDraft(next.workoutId, next.draft)
+        }
+    }
+
+    private companion object {
+        const val TICK_MS = 500L
+        const val AUTOSAVE_DELAY_MS = 300L
+
+        fun nowSeconds(): Double = System.currentTimeMillis() / 1000.0
+    }
+}

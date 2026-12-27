@@ -175,7 +175,11 @@ struct GymEditView: View {
                         .foregroundStyle(.white)
                         .fixedSize(horizontal: false, vertical: true)
                     if let summary = row.attributeSummary, row.enabled {
-                        Text(summary)
+                        Text(row.equipmentKey == EquipmentAttributeDefaults.barbellKey ? "Bars: \(summary)" : summary)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(GarageTheme.steelBright)
+                    } else if row.enabled, row.equipmentKey == EquipmentAttributeDefaults.barbellKey {
+                        Text("Bar: \(defaultBarText) (default)")
                             .font(.caption.weight(.semibold))
                             .foregroundStyle(GarageTheme.steelBright)
                     } else {
@@ -233,7 +237,7 @@ struct GymEditView: View {
 
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text(kind.editorTitle)
+                Text(EquipmentAttributeDefaults.editorTitle(for: row.equipmentKey))
                     .font(.caption.weight(.bold))
                     .foregroundStyle(GarageTheme.secondaryText)
                 Spacer()
@@ -261,7 +265,7 @@ struct GymEditView: View {
                 }
             }
 
-            Text(kind.emptyHint)
+            Text(EquipmentAttributeDefaults.emptyHint(for: row.equipmentKey))
                 .font(.caption2)
                 .foregroundStyle(GarageTheme.mutedText)
                 .fixedSize(horizontal: false, vertical: true)
@@ -275,7 +279,7 @@ struct GymEditView: View {
 
             HStack(spacing: 8) {
                 TextField(
-                    kind == .heightSet ? "Add height" : "Add weight",
+                    kind == .heightSet ? "Add height" : (row.equipmentKey == EquipmentAttributeDefaults.barbellKey ? "Add bar" : "Add weight"),
                     text: Binding(
                         get: { draftValueText[draftKey] ?? "" },
                         set: { draftValueText[draftKey] = $0 }
@@ -302,8 +306,12 @@ struct GymEditView: View {
 
             if row.attributeValues.isEmpty {
                 Button("Fill typical set") {
-                    row.attributeUnit = EquipmentAttributeDefaults.unit(for: row.equipmentKey)
-                    row.attributeValues = EquipmentAttributeDefaults.suggestedValues(for: row.equipmentKey)
+                    let (unit, values) = EquipmentAttributeDefaults.suggestedValues(
+                        for: row.equipmentKey,
+                        plateUnit: PlateInventory.plateUnit(profile: gym.inventoryProfile)
+                    )
+                    row.attributeUnit = unit
+                    row.attributeValues = values
                     persist()
                 }
                 .font(.caption.weight(.semibold))
@@ -320,6 +328,11 @@ struct GymEditView: View {
                         .stroke(GarageTheme.divider, lineWidth: 1)
                 )
         )
+    }
+
+    private var defaultBarText: String {
+        let unit = PlateInventory.plateUnit(profile: gym.inventoryProfile)
+        return "\(EquipmentAttributeDefaults.formatValue(EquipmentAttributeDefaults.defaultBarWeight(unit: unit))) \(unit.shortLabel)"
     }
 
     private var fieldBackground: some View {

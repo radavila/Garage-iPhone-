@@ -22,14 +22,18 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.unit.sp
+import com.sweatbuddy.app.data.LogDraft
 import com.sweatbuddy.app.domain.AdaptationReason
 import com.sweatbuddy.app.domain.Dates
 import com.sweatbuddy.app.domain.LoadBias
@@ -42,6 +46,8 @@ import com.sweatbuddy.app.ui.AppUiState
 import com.sweatbuddy.app.ui.components.PrimaryButton
 import com.sweatbuddy.app.ui.components.Wordmark
 import com.sweatbuddy.app.ui.guide.GuideContext
+import com.sweatbuddy.app.ui.session.GuidedSessionScreen
+import com.sweatbuddy.app.ui.session.GuidedSessionViewModel
 import com.sweatbuddy.app.ui.theme.SweatColors
 
 @Composable
@@ -53,9 +59,12 @@ internal fun TodayScreen(
     onLoadBias: (String, LoadBias) -> Unit,
     onMethodology: (String, TrainingMethodology?) -> Unit,
     onTakenEquipment: (workoutId: String, listedKeys: List<String>, taken: Set<String>) -> Unit,
+    onStartSession: (String) -> Unit,
+    guidedViewModel: GuidedSessionViewModel = viewModel(),
 ) {
     val today = state.today ?: return
     var takenTarget by remember { mutableStateOf<TakenEquipmentTarget?>(null) }
+    var guidedWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
     var confirmMethodology by remember { mutableStateOf<TrainingMethodology?>(null) }
     var confirmDefault by remember { mutableStateOf(false) }
     Column(
@@ -169,11 +178,40 @@ internal fun TodayScreen(
                         result?.timeFit?.let { Text(result.scalingLine, color = SweatColors.secondaryText, fontSize = 12.sp) }
                     }
                 } else {
-                    PrimaryButton("Complete", "complete-session") { onComplete(workout.workout.id) }
+                    val resume = LogDraft.decode(workout.workout.logDraftJson)?.guided != null
+                    PrimaryButton(if (resume) "Resume session" else "Start session", "start-session") {
+                        onStartSession(workout.workout.id)
+                        guidedWorkoutId = workout.workout.id
+                    }
+                    Text(
+                        "Log without guide",
+                        color = SweatColors.steelBright,
+                        fontWeight = FontWeight.Medium,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onComplete(workout.workout.id) }
+                            .padding(vertical = 8.dp)
+                            .testTag("complete-session"),
+                    )
                 }
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+    val guidedId = guidedWorkoutId
+    if (guidedId != null && today.workout?.workout?.id == guidedId && today.workout.workout.isCompleted.not()) {
+        GuidedSessionScreen(
+            workoutId = guidedId,
+            today = today,
+            viewModel = guidedViewModel,
+            onClose = { guidedWorkoutId = null },
+            onFinish = {
+                guidedWorkoutId = null
+                onComplete(guidedId)
+            },
+            onTakenEquipment = onTakenEquipment,
+        )
     }
     val workoutId = today.workout?.workout?.id
     val target = takenTarget
