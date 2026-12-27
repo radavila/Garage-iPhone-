@@ -170,8 +170,7 @@ enum WorkoutScaler {
         profile: GymInventoryProfile,
         requiredEquipmentKeys: [String]
     ) -> String {
-        let preference = ["dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box", "plates", "bumper_plates"]
-        guard let key = preference.first(where: {
+        guard let key = PrescriptionTuning.attributePreference.first(where: {
             requiredEquipmentKeys.contains($0) && profile.hasDetailedAttributes(for: $0)
         }) else {
             return text

@@ -78,9 +78,10 @@ struct GymInventoryProfile: Equatable, Sendable {
 
 /// Appends gym-aware load/height detail onto free-text prescriptions.
 enum PrescriptionTuning {
-    /// Equipment keys we may stamp onto a prescription, in preference order.
-    private static let attributePreference = [
-        "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box", "plates", "bumper_plates",
+    /// Equipment keys we may stamp onto a prescription, in preference order. Plates are not here: a plate
+    /// size is not a barbell working load, and the gym stores no working loads to stamp instead.
+    static let attributePreference = [
+        "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box",
     ]
 
     static func apply(
@@ -89,8 +90,12 @@ enum PrescriptionTuning {
         profile: GymInventoryProfile,
         fitness: FitnessLevel = .training
     ) -> String {
-        let trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
+        var trimmed = base.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return base }
+
+        if requiredEquipmentKeys.contains(EquipmentAttributeDefaults.barbellKey) {
+            trimmed = removingPlateSizeStamp(trimmed, profile: profile)
+        }
 
         guard let key = attributePreference.first(where: {
             requiredEquipmentKeys.contains($0) && profile.hasDetailedAttributes(for: $0)
@@ -144,6 +149,25 @@ enum PrescriptionTuning {
     /// True when the movement uses gear whose weight or height can be stamped onto a prescription.
     static func canCarryStamp(requiredEquipmentKeys: [String]) -> Bool {
         requiredEquipmentKeys.contains(where: attributePreference.contains)
+    }
+
+    /// Barbell plans written before plate stamps were dropped can end in a plate size (`5×5 @ RPE 7 · 25 lb`).
+    /// A trailing load lighter than the gym's lightest bar cannot be a barbell total, so it is removed.
+    /// Coach loads at or above the bar (`5×5 · 135 lb`) stay.
+    static func removingPlateSizeStamp(_ text: String, profile: GymInventoryProfile) -> String {
+        guard let regex = try? NSRegularExpression(pattern: #"\s·\s(\d+(?:\.\d+)?)\s(lb|kg)$"#, options: [.caseInsensitive]) else {
+            return text
+        }
+        let range = NSRange(text.startIndex..<text.endIndex, in: text)
+        guard let match = regex.firstMatch(in: text, options: [], range: range),
+              let valueRange = Range(match.range(at: 1), in: text),
+              let unitRange = Range(match.range(at: 2), in: text),
+              let value = Double(text[valueRange]) else { return text }
+        let unit = WeightUnit.from(String(text[unitRange]))
+        let bars = PlateInventory.from(profile: profile, unit: unit)?.bars
+            ?? [EquipmentAttributeDefaults.defaultBarWeight(unit: unit == .kg ? .kg : .lb)]
+        guard let lightest = bars.min(), value < lightest else { return text }
+        return removingStamp(text)
     }
 
     /// Drops a trailing ` · 30 lb` stamp, the form `apply` appends from gym gear.

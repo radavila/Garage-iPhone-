@@ -98,8 +98,12 @@ data class AdaptedSlot(
 }
 
 object PrescriptionTuning {
-    private val attributePreference = listOf(
-        "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box", "plates", "bumper_plates",
+    /**
+     * Equipment keys we may stamp onto a prescription, in preference order. Plates are not here: a plate size is not a
+     * barbell working load, and the gym stores no working loads to stamp instead.
+     */
+    val attributePreference = listOf(
+        "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box",
     )
 
     fun apply(
@@ -108,8 +112,12 @@ object PrescriptionTuning {
         profile: GymInventoryProfile,
         fitness: FitnessLevel = FitnessLevel.TRAINING,
     ): String {
-        val trimmed = base.trim()
+        var trimmed = base.trim()
         if (trimmed.isEmpty()) return base
+
+        if (EquipmentAttributeDefaults.BARBELL_KEY in requiredEquipmentKeys) {
+            trimmed = removingPlateSizeStamp(trimmed, profile)
+        }
 
         val key = attributePreference.firstOrNull {
             requiredEquipmentKeys.contains(it) && profile.hasDetailedAttributes(it)
@@ -146,6 +154,21 @@ object PrescriptionTuning {
     /** True when the movement uses gear whose weight or height can be stamped onto a prescription. */
     fun canCarryStamp(requiredEquipmentKeys: List<String>): Boolean =
         requiredEquipmentKeys.any { it in attributePreference }
+
+    /**
+     * Barbell plans written before plate stamps were dropped can end in a plate size (`5×5 @ RPE 7 · 25 lb`). A trailing
+     * load lighter than the gym's lightest bar cannot be a barbell total, so it is removed. Coach loads at or above the bar
+     * (`5×5 · 135 lb`) stay.
+     */
+    fun removingPlateSizeStamp(text: String, profile: GymInventoryProfile): String {
+        val match = Regex("""\s·\s(\d+(?:\.\d+)?)\s(lb|kg)$""", RegexOption.IGNORE_CASE).find(text) ?: return text
+        val value = match.groupValues[1].toDoubleOrNull() ?: return text
+        val unit = WeightUnit.from(match.groupValues[2])
+        val bars = PlateInventory.from(profile, unit)?.bars
+            ?: listOf(EquipmentAttributeDefaults.defaultBarWeight(if (unit == WeightUnit.KG) EquipmentAttributeUnit.KG else EquipmentAttributeUnit.LB))
+        val lightest = bars.minOrNull() ?: return text
+        return if (value < lightest) removingStamp(text) else text
+    }
 
     /** Drops a trailing ` · 30 lb` stamp, the form [apply] appends from gym gear. */
     fun removingStamp(text: String): String =
