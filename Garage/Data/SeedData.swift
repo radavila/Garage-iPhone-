@@ -23,7 +23,7 @@ enum SeedData {
 
     // MARK: - Equipment catalog
 
-    private static let equipment: [(key: String, name: String, category: String)] = [
+    static let equipment: [(key: String, name: String, category: String)] = [
         ("barbell", "Barbell", "barbell"),
         ("plates", "Plates", "barbell"),
         ("bumper_plates", "Bumper plates", "barbell"),
@@ -49,6 +49,10 @@ enum SeedData {
         ("ab_mat", "Ab mat", "accessories"),
         ("floor_space", "Floor space", "bodyweight"),
     ]
+
+    static func equipmentName(for key: String) -> String {
+        equipment.first { $0.key == key }?.name ?? key
+    }
 
     private static func seedEquipment(context: ModelContext) throws {
         let existing = try context.fetch(FetchDescriptor<EquipmentCatalogItem>())
@@ -78,7 +82,7 @@ enum SeedData {
 
     // MARK: - Movements
 
-    private static let movements: [(
+    static let movements: [(
         key: String,
         name: String,
         pattern: MovementPattern,

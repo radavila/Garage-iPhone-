@@ -58,15 +58,20 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 | `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
 | `ui/today/` | `TodayScreen`, `TodaySlotRow`, `GymSwitcherDialog` |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen |
+| `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
 | `ui/components/` | `Wordmark`, `PrimaryButton`, `Field` |
 | `data/` | Room entities, DAO, migrations, repository |
-| `domain/` | Catalog, adaptation, scaling, week plans, coach import |
+| `domain/` | Catalog, adaptation, scaling, week plans, coach import, movement guide rules (`MovementGuide.kt`) |
 
 New features add their own folder, ViewModel, and DAO or repository file. See [testing.md](./testing.md).
+
+The movement guide content is not copied into `android/`. `app/build.gradle.kts` adds the repo-root `content/` folder as an extra `main` assets directory, so `content/movement-guides.json` ships as `assets/movement-guides.json` and iPhone and Android always read the same file. Pattern illustrations are vector drawables (`res/drawable/pattern_*.xml`) that use the same path data as the iPhone SVG assets.
 
 ## Parity and tests
 
 Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, the four fitness-level labels, hotel-gym adaptation of Row to Run, bounded time and load scaling, and the coach-import sample. The iPhone `GarageTests` target checks the same tables.
+
+`MovementGuideParityTest.kt` reads `content/movement-guides.json` from the repo path and runs the same content rules and tables as the iPhone `MovementGuideContentTests` and `GuideOptionResolverTests`: every catalog movement has a guide, three cues, valid easier and harder keys, no banned or medical terms, home garage versus hotel availability labels, and the Adapted sentence.
 
 `data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows, migrates to version 2, validates against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. No emulator is needed; see [testing.md](./testing.md).
 

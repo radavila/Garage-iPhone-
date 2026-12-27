@@ -95,6 +95,8 @@ internal fun MoreScreen(
             }
         }
 
+        LearnSection(state)
+
         Text("Generate week", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("Build this week’s prescribed sessions from Settings methodology, fitness level, active gym equipment, and recent logged results. Per-day methodology overrides stay. Completed days stay put. Adaptation still happens on Today.", color = SweatColors.secondaryText, fontSize = 13.sp)
         PrimaryButton("Preview generation", "preview-generation", onGenerate)

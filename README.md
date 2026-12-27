@@ -41,15 +41,15 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`.
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug` | JVM tests: `ParityTest` plus Robolectric `MigrationTest` for Room schema upgrades; debug APK |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, and Robolectric `MigrationTest` for Room schema upgrades; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -59,10 +59,10 @@ On first launch the iPhone app seeds equipment, movements, sample gyms, substitu
 
 | Tab | What it does |
 |---|---|
-| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — methodology, **Fitness level**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
+| **More** | **Settings** — methodology, **Fitness level**, **Learn** (**Movement guide**, **Terms**), **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology
 
@@ -172,6 +172,21 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 5. **Never drop a slot.** Substituted slots show **Adapted · was …** on Today.
 6. Logged results stamp `SessionResult.gymId` for the gym that was active.
 
+## Movement guide
+
+On-device how-to for all 41 catalog movements, on iPhone and Android, with no network and no account. One shared file, [`content/movement-guides.json`](./content/movement-guides.json), feeds both apps.
+
+- **Guide** in each Today slot’s **⋯** menu opens the rendered movement: a pattern illustration, a short summary, three cues, one or two common faults with a fix, then **Easier** and **Harder** options.
+- Each option is checked against the **active gym**: **Available here** when the gym has its equipment, or **Needs: Gymnastic rings** (for example) when it does not. Options are information only and never swap the slot.
+- Tapping **Adapted · was …** explains the swap from the pattern and the gym’s missing equipment, for example “Run keeps the monostructural pattern. This gym has no rower.” **Open guide** shows the same note on the guide.
+- **More → Learn → Movement guide** lists every movement by pattern. **More → Learn → Terms** explains Score, RPE, reps in reserve, `5×5`, `@ RPE 8`, time domain, estimated 1RM, Adapted, pattern, and monostructural. Inline ⓘ buttons explain **Session score** on the celebration, the time domain on **New best**, and **What is RPE?** in the slot menu when a prescription uses RPE.
+- The Watch shows the first cue under each slot.
+- Copy uses pattern and equipment language only and makes no medical claims. Authoring rules: [docs/movement-guide-content.md](./docs/movement-guide-content.md).
+
+| Guide from Today | Adapted explanation (Hotel gym) |
+|---|---|
+| <img src="docs/screenshots/movement-guide.png" alt="Goblet squat guide" width="220" /> | <img src="docs/screenshots/movement-guide-adapted.png" alt="Run guide explaining the adapted swap" width="220" /> |
+
 ## Week + Log
 
 - **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
@@ -186,8 +201,9 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 ```
 android/                # Sweat Buddy Android app (Compose + Room)
   app/schemas/          # Exported Room schema JSON per version (committed; migration test assets)
-  app/src/main/…/ui/    # MainShell + one folder per screen: today/, week/, log/, gyms/, more/, components/
-  app/src/test/         # ParityTest + Robolectric MigrationTest
+  app/src/main/…/ui/    # MainShell + one folder per screen: today/, week/, log/, gyms/, more/, guide/, components/
+  app/src/test/         # ParityTest, MovementGuideParityTest, Robolectric MigrationTest
+content/                # movement-guides.json, shared by iPhone (bundle resource) and Android (assets)
 Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
   ContentView.swift     # Tab shell: Today | Week | Gyms | More
@@ -196,13 +212,13 @@ Garage/                 # iPhone app
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
   Services/             # AdaptationEngine, Watch bridge/builder, HealthKit, CloudSync, …
-  Views/                # Today (incl. TodaySlotRow), Week, Gyms, More, Log
+  Views/                # Today (incl. TodaySlotRow), Week, Gyms, More, Log, Guide
 GarageTests/            # XCTest unit tests hosted in Garage.app
 GarageShared/           # Codable WatchConnectivity payload (both targets)
 GarageWatch/            # watchOS companion (Today + simple log)
 docs/                   # Phases, Watch setup, Android setup, coach import schema, mockups
 docs/examples/          # Sample coach import JSON
-docs/screenshots/       # Phase 0 mockup PNGs
+docs/screenshots/       # Phase 0 mockup PNGs and live feature screenshots
 ARCHITECTURE.md         # Stack & data flow
 CONTRIBUTING.md         # Docs-with-PR and conventions
 ```
@@ -222,9 +238,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 5e. Apple Watch companion (WatchConnectivity today + simple log) | Shipped |
 | 6. Android phone app (Sweat Buddy, Health Connect write) | Shipped |
 | 7. Workout scaling (fitness level, per-workout methodology, time and load, scaling check) | Shipped |
+| 8. Movement guide (cues, faults, gym-aware easier and harder options, terms, Watch cue) | Shipped |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds the test harness: the `GarageTests` iPhone target, Room schema export with migration tests, and smaller Android screen files. The one behavior change is an iPhone fix the new tests found: rep counts such as `3×12` now count toward **New best** as documented (before, the rep parser never returned a value).
+This change adds the on-device **Movement guide** on iPhone and Android, the **Terms** glossary, Adapted-swap explanations, and the first cue on the Watch. There is no SwiftData or Room schema change.
 
 ## Phase 0 mockups
 
@@ -247,6 +264,7 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 - [docs/watch-companion.md](./docs/watch-companion.md) — Watch scheme, destinations, WatchConnectivity
 - [docs/android-setup.md](./docs/android-setup.md) — Android build, Health Connect, and platform gaps
 - [docs/testing.md](./docs/testing.md) — iPhone tests, Watch build, Android JVM tests, Room and SwiftData migration rules
+- [docs/movement-guide-content.md](./docs/movement-guide-content.md) — movement guide JSON shape and authoring rules
 - [docs/coach-import-schema.md](./docs/coach-import-schema.md) — portable coach JSON schema
 - [docs/mockups.md](./docs/mockups.md) — Phase 0 screenshot captions + paths
 
@@ -254,5 +272,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), and workout scaling (#19). This change adds the test harness and splits the Android screens into smaller files with no behavior change.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), and the test harness with smaller Android screen files (#20). This change adds the movement guide.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

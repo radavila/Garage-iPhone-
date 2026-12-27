@@ -59,6 +59,8 @@ struct WatchSlotPayload: Codable, Equatable, Sendable, Identifiable {
     var prescription: String
     var pattern: String
     var adaptedLabel: String?
+    /// First movement guide cue for the rendered movement.
+    var cue: String? = nil
 }
 
 /// Commands Watch → Phone over WatchConnectivity messages / userInfo.

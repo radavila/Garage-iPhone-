@@ -284,7 +284,8 @@ extension WatchTodayPayload {
                         movementName: "Back squat",
                         prescription: "5×5",
                         pattern: "squat",
-                        adaptedLabel: nil
+                        adaptedLabel: nil,
+                        cue: "Set the bar on the upper back, grip tight, and brace your trunk before each rep."
                     ),
                     WatchSlotPayload(
                         id: "2-romanian_deadlift",

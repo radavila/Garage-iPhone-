@@ -54,7 +54,8 @@ enum WatchSessionBuilder {
                         movementName: slot.renderedMovementName,
                         prescription: slot.prescription,
                         pattern: slot.pattern,
-                        adaptedLabel: slot.adaptedLabel
+                        adaptedLabel: slot.adaptedLabel,
+                        cue: MovementGuideCatalog.shared.firstCue(for: slot.renderedMovementKey)
                     )
                 }
             } else {
@@ -65,7 +66,8 @@ enum WatchSessionBuilder {
                         movementName: slot.movementName,
                         prescription: slot.prescription,
                         pattern: slot.pattern,
-                        adaptedLabel: nil
+                        adaptedLabel: nil,
+                        cue: MovementGuideCatalog.shared.firstCue(for: slot.movementKey)
                     )
                 }
             }

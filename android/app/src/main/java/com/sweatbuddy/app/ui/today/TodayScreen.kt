@@ -38,6 +38,7 @@ import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.ui.AppUiState
 import com.sweatbuddy.app.ui.components.PrimaryButton
 import com.sweatbuddy.app.ui.components.Wordmark
+import com.sweatbuddy.app.ui.guide.GuideContext
 import com.sweatbuddy.app.ui.theme.SweatColors
 
 @Composable
@@ -120,8 +121,9 @@ internal fun TodayScreen(
                 Text("Rest day", color = Color.White, fontWeight = FontWeight.SemiBold)
                 Text("No slots planned. Recover and check the Week tab for what’s next.", color = SweatColors.secondaryText)
             } else {
+                val guideContext = remember(today) { GuideContext.from(today) }
                 today.adaptedSlots.forEach { slot ->
-                    TodaySlotRow(slot)
+                    TodaySlotRow(slot, guideContext)
                 }
                 if (workout.workout.isCompleted) {
                     Column(

@@ -49,9 +49,12 @@ struct WorkoutCelebrationView: View {
                             .font(.system(size: 56, weight: .bold, design: .rounded))
                             .foregroundStyle(.white)
                             .opacity(appeared || reduceMotion ? 1 : 0)
-                        Text("Session score")
-                            .font(.subheadline)
-                            .foregroundStyle(GarageTheme.secondaryText)
+                        HStack(spacing: 6) {
+                            Text("Session score")
+                                .font(.subheadline)
+                                .foregroundStyle(GarageTheme.secondaryText)
+                            GlossaryInfoButton(termKey: "score")
+                        }
 
                         if let gymName = snapshot.gymName {
                             Text(gymName)

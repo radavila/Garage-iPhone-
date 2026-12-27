@@ -105,6 +105,13 @@ struct WatchTodayView: View {
                     .font(.caption2)
                     .foregroundStyle(WatchTheme.mutedText)
             }
+            if let cue = slot.cue {
+                Text(cue)
+                    .font(.caption2)
+                    .italic()
+                    .foregroundStyle(WatchTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)

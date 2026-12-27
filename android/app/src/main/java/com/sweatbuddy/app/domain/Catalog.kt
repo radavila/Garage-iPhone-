@@ -231,6 +231,8 @@ object SeedCatalog {
         EquipmentSeed("floor_space", "Floor space", "bodyweight"),
     )
 
+    fun equipmentName(key: String): String = equipment.firstOrNull { it.key == key }?.name ?: key
+
     val movements: List<MovementSeed> = listOf(
         MovementSeed("back_squat", "Back squat", MovementPattern.SQUAT, listOf("barbell", "plates", "rack")),
         MovementSeed("front_squat", "Front squat", MovementPattern.SQUAT, listOf("barbell", "plates", "rack")),
