@@ -17,3 +17,6 @@ Live iPhone Simulator captures (Sweat Buddy wordmark):
 |---|---|
 | `movement-guide.png` | Movement guide for Goblet squat, opened from the Today slot menu at Home Garage |
 | `movement-guide-adapted.png` | Movement guide for Run at Hotel Downtown, with **Why it was adapted** |
+| `equipment-taken-sheet.png` | Equipment taken sheet from a Today slot's actions menu |
+| `busy-gym-sheet.png` | Busy gym sheet with Quiet corner applied |
+| `today-swapped.png` | Today with two slots **Swapped · … taken** |

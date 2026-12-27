@@ -6,6 +6,8 @@ struct TodaySlotRow: View {
     let guideContext: MovementGuideContext
     /// Why the slot was adapted; nil when the planned movement is kept.
     var adaptationNote: String?
+    /// Session-only swap for this slot. Nil hides the action (rest day, completed session, no gym).
+    var onEquipmentTaken: (() -> Void)? = nil
 
     @State private var presentedSheet: SlotRowSheet?
     @State private var showAdaptedReason = false
@@ -58,7 +60,7 @@ struct TodaySlotRow: View {
             actionsMenu
         }
         .padding(.vertical, 14)
-        .alert("Adapted", isPresented: $showAdaptedReason) {
+        .alert(slot.reason == .takenThisSession ? "Swapped" : "Adapted", isPresented: $showAdaptedReason) {
             Button("Open guide") { presentedSheet = .guide }
             Button("OK", role: .cancel) {}
         } message: {
@@ -92,6 +94,13 @@ struct TodaySlotRow: View {
                     presentedSheet = .term("rpe")
                 } label: {
                     Label("What is RPE?", systemImage: "info.circle")
+                }
+            }
+            if let onEquipmentTaken {
+                Button {
+                    onEquipmentTaken()
+                } label: {
+                    Label("Equipment taken", systemImage: "hand.raised")
                 }
             }
         } label: {

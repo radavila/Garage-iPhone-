@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sweatbuddy.app.domain.AdaptationExplanation
+import com.sweatbuddy.app.domain.AdaptationReason
 import com.sweatbuddy.app.domain.AdaptedSlot
 import com.sweatbuddy.app.ui.guide.GlossaryTermDialog
 import com.sweatbuddy.app.ui.guide.GuideContext
@@ -37,8 +38,9 @@ import com.sweatbuddy.app.ui.guide.MovementGuideDialog
 import com.sweatbuddy.app.ui.guide.rememberMovementGuideCatalog
 import com.sweatbuddy.app.ui.theme.SweatColors
 
+/** One adapted slot on Today with a trailing actions menu. A null [onEquipmentTaken] hides that item. */
 @Composable
-internal fun TodaySlotRow(slot: AdaptedSlot, guideContext: GuideContext) {
+internal fun TodaySlotRow(slot: AdaptedSlot, guideContext: GuideContext, onEquipmentTaken: (() -> Unit)? = null) {
     var menuOpen by remember { mutableStateOf(false) }
     var showGuide by remember { mutableStateOf(false) }
     var showAdaptedReason by remember { mutableStateOf(false) }
@@ -84,6 +86,16 @@ internal fun TodaySlotRow(slot: AdaptedSlot, guideContext: GuideContext) {
                         },
                     )
                 }
+                if (onEquipmentTaken != null) {
+                    DropdownMenuItem(
+                        text = { Text("Equipment taken") },
+                        onClick = {
+                            menuOpen = false
+                            onEquipmentTaken()
+                        },
+                        modifier = Modifier.testTag("slot-equipment-taken-${slot.position}"),
+                    )
+                }
             }
         }
     }
@@ -94,7 +106,7 @@ internal fun TodaySlotRow(slot: AdaptedSlot, guideContext: GuideContext) {
     if (showAdaptedReason) {
         AlertDialog(
             onDismissRequest = { showAdaptedReason = false },
-            title = { Text("Adapted") },
+            title = { Text(if (slot.reason == AdaptationReason.TAKEN_THIS_SESSION) "Swapped" else "Adapted") },
             text = { Text(adaptationNote ?: slot.adaptedLabel.orEmpty()) },
             confirmButton = {
                 TextButton(onClick = {

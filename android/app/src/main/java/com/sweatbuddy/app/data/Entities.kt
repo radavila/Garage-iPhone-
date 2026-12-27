@@ -72,7 +72,10 @@ data class WorkoutEntity(
     val completedAt: Long? = null,
     val startedAt: Long? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    /** JSON array of gym equipment keys taken for this session only (Equipment taken / Busy gym). */
+    val unavailableEquipmentJson: String = "[]",
 ) {
+    val unavailableEquipmentKeys: List<String> get() = decodeKeys(unavailableEquipmentJson)
     val isRestDay: Boolean get() = title.equals("Rest", ignoreCase = true)
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
     val methodologySourceValue: MethodologySource get() = MethodologySource.from(methodologySource)
@@ -80,6 +83,22 @@ data class WorkoutEntity(
     val loadBiasValue: LoadBias get() = LoadBias.from(loadBias)
     val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)
     val canEditScale: Boolean get() = !isCompleted && !isRestDay && startedAt == null
+    val canSwapEquipment: Boolean get() = !isCompleted && !isRestDay
+
+    companion object {
+        fun encodeKeys(keys: List<String>): String {
+            val array = JSONArray()
+            keys.forEach { array.put(it) }
+            return array.toString()
+        }
+
+        fun decodeKeys(json: String): List<String> = try {
+            val array = JSONArray(json)
+            (0 until array.length()).mapNotNull { array.optString(it).takeIf(String::isNotBlank) }
+        } catch (_: Exception) {
+            emptyList()
+        }
+    }
 }
 
 @Entity(

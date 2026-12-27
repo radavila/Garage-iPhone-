@@ -82,6 +82,7 @@ enum WorkoutRebuildService {
         let timeBias = keepScale ? workout.timeBiasValue : .planned
         let loadBias = keepScale ? workout.loadBiasValue : .prescribed
         let date = workout.scheduledDate
+        let takenThisSession = workout.unavailableEquipmentKeys
         context.delete(workout)
 
         let calendar = Calendar.current
@@ -111,7 +112,7 @@ enum WorkoutRebuildService {
                 timeBias: timeBias,
                 profile: profile
             )
-            _ = WorkoutPlanWriter.insert(
+            let rebuilt = WorkoutPlanWriter.insert(
                 day: prepared,
                 on: date,
                 methodology: methodology,
@@ -121,6 +122,7 @@ enum WorkoutRebuildService {
                 loadBias: loadBias,
                 context: context
             )
+            rebuilt.unavailableEquipmentKeys = takenThisSession
         } else {
             let offset = weekdayOffset(for: date)
             let plan = try WeekPlanGenerator.dayPlan(
@@ -142,7 +144,7 @@ enum WorkoutRebuildService {
                 timeBias: timeBias,
                 profile: profile
             )
-            _ = WorkoutPlanWriter.insert(
+            let rebuilt = WorkoutPlanWriter.insert(
                 day: prepared,
                 on: date,
                 methodology: methodology,
@@ -152,6 +154,7 @@ enum WorkoutRebuildService {
                 loadBias: loadBias,
                 context: context
             )
+            rebuilt.unavailableEquipmentKeys = takenThisSession
         }
     }
 

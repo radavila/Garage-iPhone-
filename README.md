@@ -47,9 +47,9 @@ Android covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and ada
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, and Robolectric `MigrationTest` for Room schema upgrades; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, and Robolectric `MigrationTest` for Room schema upgrades and `BusyGymRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -172,6 +172,21 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 5. **Never drop a slot.** Substituted slots show **Adapted · was …** on Today.
 6. Logged results stamp `SessionResult.gymId` for the gym that was active.
 
+### Equipment taken / Busy gym
+
+When something in the gym is in use, swap it for today's session without editing the gym:
+
+- **Equipment taken** in a Today slot's actions menu (**⋯**) lists the gear the shown movement uses. Mark what's taken and **Apply**; the slot swaps within its pattern.
+- **Busy gym** on Today lists everything this gym stores, with presets: **Quiet corner** (keep only the floor space, dumbbells, kettlebells, bands, and mats this gym has), **Cardio taken** (rower, bike, and ski erg off), and **Reset**.
+- The adaptation engine runs again on the gym's inventory minus what's taken. It only removes gear, so a swap never uses equipment the gym doesn't store, and no slot is dropped. Floor space is never marked taken.
+- Swapped slots read **Swapped · bench taken** (taken this session) instead of **Adapted · was Bench press** (the gym doesn't have it). Tapping the label explains it, for example “Dumbbell press keeps the press pattern. Taken this session: bench.” The Watch shows the same label.
+- The overlay is saved on that day's workout (`Workout.unavailableEquipmentKeys`, Android `workouts.unavailableEquipmentJson`). It survives relaunch, carries over if today's session is rebuilt, and never changes `Gym` or `GymEquipment`. It can change until the session is **Completed**, including after Start. Log suggestions and the scaling check use the swapped plan.
+- A swapped-in movement with no loadable gear drops the planned movement's load stamp (Goblet squat `4×8 · 30 lb` becomes Air squat `4×8`). This applies to gym adaptation too.
+
+| Equipment taken | Busy gym | Today after swaps |
+|---|---|---|
+| <img src="docs/screenshots/equipment-taken-sheet.png" alt="Equipment taken sheet" width="200" /> | <img src="docs/screenshots/busy-gym-sheet.png" alt="Busy gym sheet" width="200" /> | <img src="docs/screenshots/today-swapped.png" alt="Today with swapped slots" width="200" /> |
+
 ## Movement guide
 
 On-device how-to for all 41 catalog movements, on iPhone and Android, with no network and no account. One shared file, [`content/movement-guides.json`](./content/movement-guides.json), feeds both apps.
@@ -202,7 +217,7 @@ On-device how-to for all 41 catalog movements, on iPhone and Android, with no ne
 android/                # Sweat Buddy Android app (Compose + Room)
   app/schemas/          # Exported Room schema JSON per version (committed; migration test assets)
   app/src/main/…/ui/    # MainShell + one folder per screen: today/, week/, log/, gyms/, more/, guide/, components/
-  app/src/test/         # ParityTest, MovementGuideParityTest, Robolectric MigrationTest
+  app/src/test/         # ParityTest + per-feature parity tests (MovementGuideParityTest, BusyGymParityTest) + Robolectric Room tests
 content/                # movement-guides.json, shared by iPhone (bundle resource) and Android (assets)
 Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
@@ -239,6 +254,7 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 6. Android phone app (Sweat Buddy, Health Connect write) | Shipped |
 | 7. Workout scaling (fitness level, per-workout methodology, time and load, scaling check) | Shipped |
 | 8. Movement guide (cues, faults, gym-aware easier and harder options, terms, Watch cue) | Shipped |
+| 9. Busy gym swap (Equipment taken, session only) | Shipped |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
 This change adds the on-device **Movement guide** on iPhone and Android, the **Terms** glossary, Adapted-swap explanations, and the first cue on the Watch. There is no SwiftData or Room schema change.

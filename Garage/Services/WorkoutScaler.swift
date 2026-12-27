@@ -79,20 +79,14 @@ enum WorkoutScaler {
         let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
         return slots.map { slot in
             let keys = byKey[slot.renderedMovementKey]?.requiredEquipmentKeys ?? []
-            return AdaptedSlot(
-                position: slot.position,
-                prescription: applyLoadBias(
-                    slot.prescription,
-                    bias: bias,
-                    profile: profile,
-                    requiredEquipmentKeys: keys
-                ),
-                originalMovementKey: slot.originalMovementKey,
-                originalMovementName: slot.originalMovementName,
-                renderedMovementKey: slot.renderedMovementKey,
-                renderedMovementName: slot.renderedMovementName,
-                pattern: slot.pattern
+            var scaled = slot
+            scaled.prescription = applyLoadBias(
+                slot.prescription,
+                bias: bias,
+                profile: profile,
+                requiredEquipmentKeys: keys
             )
+            return scaled
         }
     }
 

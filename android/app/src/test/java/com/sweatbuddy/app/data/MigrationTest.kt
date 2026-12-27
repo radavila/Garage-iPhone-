@@ -67,6 +67,28 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate2To3StartsEveryWorkoutWithNothingTaken() {
+        helper.createDatabase(DB_NAME_2_3, 2).use { db ->
+            db.execSQL("INSERT INTO workouts (id, title, scheduledDate, estimatedMinutes, methodologyKey, methodologySource, timeBias, loadBias, baseEstimatedMinutes, fitnessLevelKey, isCompleted, completedAt, startedAt, createdAt) VALUES ('w2', 'Upper strength', 0, 40, 'strength', 'settings', 'planned', 'prescribed', 40, 'training', 0, NULL, 500, 0)")
+            db.execSQL("INSERT INTO workout_slots (id, workoutId, position, movementKey, movementName, pattern, prescription, basePrescription, notes) VALUES ('s2', 'w2', 1, 'bench_press', 'Bench press', 'press', '5×5', '5×5', '')")
+        }
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_2_3, 3, true, AppDatabase.MIGRATION_2_3)
+
+        db.query("SELECT unavailableEquipmentJson, title, startedAt FROM workouts WHERE id = 'w2'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("[]", cursor.getString(0))
+            assertEquals("Upper strength", cursor.getString(1))
+            assertEquals(500, cursor.getInt(2))
+        }
+        db.query("SELECT movementKey FROM workout_slots WHERE id = 's2'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("bench_press", cursor.getString(0))
+        }
+        db.close()
+    }
+
+    @Test
     fun version1DatabaseOpensOnLatestThroughAllMigrations() {
         helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
 
@@ -85,6 +107,7 @@ class MigrationTest {
                 assertEquals("Lower strength", workout?.title)
                 assertEquals(40, workout?.baseEstimatedMinutes)
                 assertNull(workout?.startedAt)
+                assertEquals(emptyList<String>(), workout?.unavailableEquipmentKeys)
                 assertEquals(listOf("3×5 @ 185 lb"), dao.slotResultsFor("r1").map { it.loadText })
                 assertEquals("gym-home", dao.result("r1")?.gymId)
                 assertEquals("Home Garage", dao.gyms().single().name)
@@ -105,6 +128,7 @@ class MigrationTest {
 
     private companion object {
         const val DB_NAME = "migration-test.db"
+        const val DB_NAME_2_3 = "migration-2-3-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }

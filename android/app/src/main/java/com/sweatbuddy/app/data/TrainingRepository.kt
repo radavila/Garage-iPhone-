@@ -1,7 +1,6 @@
 package com.sweatbuddy.app.data
 
 import com.sweatbuddy.app.domain.AdaptedSlot
-import com.sweatbuddy.app.domain.AdaptationEngine
 import com.sweatbuddy.app.domain.FitnessLevel
 import com.sweatbuddy.app.domain.LoadBias
 import com.sweatbuddy.app.domain.LoadFit
@@ -28,6 +27,7 @@ import com.sweatbuddy.app.domain.MovementPattern
 import com.sweatbuddy.app.domain.MovementRef
 import com.sweatbuddy.app.domain.PrescriptionTuning
 import com.sweatbuddy.app.domain.SeedCatalog
+import com.sweatbuddy.app.domain.SessionOverlay
 import com.sweatbuddy.app.domain.SessionSpec
 import com.sweatbuddy.app.domain.SlotSpec
 import com.sweatbuddy.app.domain.SlotRef
@@ -260,17 +260,19 @@ class TrainingRepository(
             workout.orderedSlots.map { passthrough(it) }
         } else {
             val movements = dao.movements().map { it.toRef() }
+            val taken = workout.workout.unavailableEquipmentKeys
             WorkoutScaler.applyRenderScale(
-                slots = AdaptationEngine.render(
+                slots = SessionOverlay.render(
                     slots = workout.orderedSlots.map { it.toRef() },
                     profile = active.profile(),
+                    unavailable = taken,
                     movements = movements,
                     substitutions = dao.substitutions().map {
                         SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority)
                     },
                 ),
                 loadBias = workout.workout.loadBiasValue,
-                profile = active.profile(),
+                profile = active.profile().excluding(taken),
                 movements = movements,
             )
         }
@@ -344,6 +346,7 @@ class TrainingRepository(
         val day = Dates.localDate(snapshot.workout.scheduledDate)
         val source = if (methodology == null) MethodologySource.SETTINGS else MethodologySource.OVERRIDE
         val resolved = methodology ?: settings.methodology
+        val takenThisSession = snapshot.workout.unavailableEquipmentJson
         deleteWorkout(workoutId)
         val movements = dao.movements().associateBy { it.key }
         if (source == MethodologySource.SETTINGS && day == Dates.today()) {
@@ -369,6 +372,7 @@ class TrainingRepository(
             )
             insertPlan(plan, day, resolved.key, settings.fitnessLevel, movements, source)
         }
+        carryTakenEquipment(day, takenThisSession)
     }
 
     suspend fun setHealthSync(enabled: Boolean) {
@@ -570,15 +574,17 @@ class TrainingRepository(
         val adapted = if (gym == null) {
             workout.orderedSlots.map { passthrough(it) }
         } else {
+            val taken = workout.workout.unavailableEquipmentKeys
             WorkoutScaler.applyRenderScale(
-                AdaptationEngine.render(
+                SessionOverlay.render(
                     workout.orderedSlots.map { it.toRef() },
                     gym.profile(),
+                    taken,
                     movements,
                     dao.substitutions().map { SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority) },
                 ),
                 workout.workout.loadBiasValue,
-                gym.profile(),
+                gym.profile().excluding(taken),
                 movements,
             )
         }
@@ -932,6 +938,7 @@ class TrainingRepository(
         val loadBias = if (keepScale) existing.workout.loadBiasValue else LoadBias.PRESCRIBED
         val methodology = if (followsSettings) settings.methodology else existing.workout.methodology
         val source = existing.workout.methodologySourceValue
+        val takenThisSession = existing.workout.unavailableEquipmentJson
         deleteWorkout(existing.workout.id)
         if (source == MethodologySource.SETTINGS) {
             insertSession(
@@ -958,6 +965,14 @@ class TrainingRepository(
             )
             insertPlan(plan, Dates.today(), methodology.key, settings.fitnessLevel, movements, source, timeBias, loadBias)
         }
+        carryTakenEquipment(Dates.today(), takenThisSession)
+    }
+
+    /** A rebuilt day keeps the session's taken equipment; the overlay belongs to the day, not the slot list. */
+    private suspend fun carryTakenEquipment(day: LocalDate, unavailableJson: String) {
+        if (WorkoutEntity.decodeKeys(unavailableJson).isEmpty()) return
+        val rebuilt = workoutOn(day)?.workout ?: return
+        dao.updateWorkout(rebuilt.copy(unavailableEquipmentJson = unavailableJson))
     }
 
     private suspend fun deleteWorkout(id: String) {

@@ -55,6 +55,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val app = application as SweatBuddyApp
     private val repo = app.repository
     private val health = app.health
+    private val busyGym = app.busyGym
 
     private val _state = MutableStateFlow(AppUiState())
     val state: StateFlow<AppUiState> = _state
@@ -125,6 +126,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setMethodologyOverride(workoutId: String, methodology: TrainingMethodology?) {
         viewModelScope.launch {
             repo.setMethodologyOverride(workoutId, methodology)
+            refresh()
+        }
+    }
+
+    fun setTakenEquipment(workoutId: String, listedKeys: List<String>, taken: Set<String>) {
+        val gymKeys = _state.value.today?.activeGym?.profile()?.enabledKeys ?: return
+        viewModelScope.launch {
+            busyGym.update(workoutId, listedKeys, taken, gymKeys)
             refresh()
         }
     }

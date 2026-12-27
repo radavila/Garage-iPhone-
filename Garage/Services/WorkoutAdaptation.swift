@@ -1,8 +1,30 @@
 import Foundation
 import SwiftData
 
-/// Convenience API for Phase 4b UI — adapt a workout for the active (or given) gym.
+/// Adapts a workout for the active (or given) gym, with the session's taken-equipment overlay and scale.
 enum WorkoutAdaptation {
+    static func render(
+        workout: Workout,
+        gym: Gym,
+        movements: [Movement],
+        substitutions: [MovementSubstitution]
+    ) -> [AdaptedSlot] {
+        let profile = gym.inventoryProfile
+        let adapted = SessionOverlay.render(
+            slots: workout.orderedSlots,
+            profile: profile,
+            unavailable: workout.unavailableEquipmentKeys,
+            movements: movements,
+            substitutions: substitutions
+        )
+        return WorkoutScaler.applyRenderScale(
+            slots: adapted,
+            workout: workout,
+            profile: profile.excluding(workout.unavailableEquipmentKeys),
+            movements: movements
+        )
+    }
+
     static func render(
         workout: Workout,
         gym: Gym,
@@ -10,18 +32,7 @@ enum WorkoutAdaptation {
     ) throws -> [AdaptedSlot] {
         let movements = try context.fetch(FetchDescriptor<Movement>())
         let substitutions = try context.fetch(FetchDescriptor<MovementSubstitution>())
-        let adapted = AdaptationEngine.render(
-            slots: workout.orderedSlots,
-            gym: gym,
-            movements: movements,
-            substitutions: substitutions
-        )
-        return WorkoutScaler.applyRenderScale(
-            slots: adapted,
-            workout: workout,
-            profile: gym.inventoryProfile,
-            movements: movements
-        )
+        return render(workout: workout, gym: gym, movements: movements, substitutions: substitutions)
     }
 
     static func renderForActiveGym(
@@ -30,18 +41,20 @@ enum WorkoutAdaptation {
     ) throws -> [AdaptedSlot] {
         guard let gym = try GymFactory.activeGym(context: context) else {
             // No gym yet — pass through prescribed movements unadapted.
-            return workout.orderedSlots.map { slot in
-                AdaptedSlot(
-                    position: slot.position,
-                    prescription: slot.prescription,
-                    originalMovementKey: slot.movementKey,
-                    originalMovementName: slot.movementName,
-                    renderedMovementKey: slot.movementKey,
-                    renderedMovementName: slot.movementName,
-                    pattern: slot.pattern
-                )
-            }
+            return workout.orderedSlots.map(passthrough)
         }
         return try render(workout: workout, gym: gym, context: context)
+    }
+
+    static func passthrough(_ slot: WorkoutSlot) -> AdaptedSlot {
+        AdaptedSlot(
+            position: slot.position,
+            prescription: slot.prescription,
+            originalMovementKey: slot.movementKey,
+            originalMovementName: slot.movementName,
+            renderedMovementKey: slot.movementKey,
+            renderedMovementName: slot.movementName,
+            pattern: slot.pattern
+        )
     }
 }

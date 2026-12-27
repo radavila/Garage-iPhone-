@@ -93,6 +93,9 @@ struct TodayView: View {
         .onChange(of: activeGym?.enabledPieceCount) { _, _ in
             refreshAdaptation()
         }
+        .onChange(of: todayWorkout?.unavailableEquipmentKeys) { _, _ in
+            refreshAdaptation()
+        }
         .onAppear {
             refreshAdaptation()
         }
@@ -123,6 +126,14 @@ struct TodayView: View {
                 }
             case .gymSwitcher:
                 ActiveGymSwitcherSheet {
+                    refreshAdaptation()
+                }
+            case .equipmentTaken(let workout, let gym, let slot):
+                TakenEquipmentSheet(mode: .slot(slot), workout: workout, gym: gym) {
+                    refreshAdaptation()
+                }
+            case .busyGym(let workout, let gym):
+                TakenEquipmentSheet(mode: .busyGym, workout: workout, gym: gym) {
                     refreshAdaptation()
                 }
             }
@@ -215,6 +226,16 @@ struct TodayView: View {
                 systemImage: "moon.zzz"
             )
         } else {
+            let swapGym = BusyGymService.canEdit(workout) ? activeGym : nil
+            if let swapGym {
+                BusyGymButton(
+                    takenCount: workout.unavailableEquipmentKeys.count,
+                    swappedCount: adaptedSlots.filter { $0.reason == .takenThisSession }.count
+                ) {
+                    presentedSheet = .busyGym(workout, swapGym)
+                }
+            }
+
             VStack(spacing: 0) {
                 let rows = adaptedSlots.isEmpty
                     ? workout.orderedSlots.map { passthroughSlot($0) }
@@ -230,7 +251,10 @@ struct TodayView: View {
                             movements: movements,
                             substitutions: substitutions,
                             inventory: guideContext.inventory
-                        )
+                        ),
+                        onEquipmentTaken: swapGym.map { gym in
+                            { presentedSheet = .equipmentTaken(workout, gym, slot) }
+                        }
                     )
                     if index < rows.count - 1 {
                         Divider().overlay(GarageTheme.divider)
@@ -441,16 +465,11 @@ struct TodayView: View {
             PhoneWatchBridge.shared.publishTodayIfPossible()
             return
         }
-        adaptedSlots = WorkoutScaler.applyRenderScale(
-            slots: AdaptationEngine.render(
-                slots: workout.orderedSlots,
-                gym: gym,
-                movements: Array(movements),
-                substitutions: Array(substitutions)
-            ),
+        adaptedSlots = WorkoutAdaptation.render(
             workout: workout,
-            profile: gym.inventoryProfile,
-            movements: Array(movements)
+            gym: gym,
+            movements: Array(movements),
+            substitutions: Array(substitutions)
         )
         PhoneWatchBridge.shared.publishTodayIfPossible()
     }
@@ -472,6 +491,8 @@ struct TodayView: View {
 private enum TodayPresentedSheet: Identifiable {
     case log(Workout)
     case gymSwitcher
+    case equipmentTaken(Workout, Gym, AdaptedSlot)
+    case busyGym(Workout, Gym)
 
     var id: String {
         switch self {
@@ -479,6 +500,10 @@ private enum TodayPresentedSheet: Identifiable {
             return "log-\(workout.id)"
         case .gymSwitcher:
             return "gym-switcher"
+        case .equipmentTaken(let workout, _, let slot):
+            return "equipment-taken-\(workout.id)-\(slot.position)"
+        case .busyGym(let workout, _):
+            return "busy-gym-\(workout.id)"
         }
     }
 }
