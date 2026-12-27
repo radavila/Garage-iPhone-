@@ -30,7 +30,7 @@ GarageWatchApp (watchOS)
 | `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
 | `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled` |
-| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start; optional methodology override, `timeBias`, `loadBias`, `baseEstimatedMinutes`, `fitnessLevelKey`; slots keep `basePrescription` for later time nudges |
+| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start; optional methodology override, `timeBias`, `loadBias`, `baseEstimatedMinutes`, `fitnessLevelKey`; `unavailableEquipmentKeys` (session-only taken gear, default empty); slots keep `basePrescription` for later time nudges |
 | `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`); scaling check writes `plannedMinutes`, biases, `timeFit`, and `loadFit` |
 | `Gym` / `GymEquipment` | Named profile + toggleable inventory; optional discrete `attributeValues` (`weightSet` / `heightSet`) + unit |
 | `MovementSubstitution` | Priority-ordered from→to movement swaps |
@@ -41,11 +41,14 @@ CloudKit forbids `@Attribute(.unique)`. Stable string ids/keys are still used; s
 
 1. Today loads the day’s `Workout` slots.
 2. Active gym comes from `UserSettings.activeGymId` (fallback: default gym).
-3. `AdaptationEngine.render(slots:gym:movements:substitutions:)` returns `[AdaptedSlot]`.
-4. UI shows `renderedMovementName` and, when substituted, `adaptedLabel` (`Adapted · was …`).
-5. Slots are **never omitted** — equipped keep → substitution table → same-pattern fallback → last-resort same-pattern movement.
+3. `WorkoutAdaptation.render(workout:gym:movements:substitutions:)` runs `SessionOverlay.render`, which calls `AdaptationEngine.render(slots:profile:movements:substitutions:)` and returns `[AdaptedSlot]`, then applies the workout's load bias.
+4. **Session overlay.** When `Workout.unavailableEquipmentKeys` is not empty, `SessionOverlay` renders twice: once on the gym's `GymInventoryProfile`, once on `profile.excluding(takenKeys)`. A swapped-in movement with no loadable gear drops the planned movement's trailing ` · 30 lb` stamp (`PrescriptionTuning.removingStamp`), on either render. A slot whose movement differs gets `takenEquipmentKeys` (the taken gear the gym-only render needed), so `AdaptedSlot.reason` is `takenThisSession`. Other substituted slots keep `gymLacksEquipment`. `excluding` only removes keys and their attribute values, so the overlay can never add gear. `AdaptationEngine` itself is unchanged.
+5. UI shows `renderedMovementName` and, when substituted, `adaptedLabel`: `Adapted · was …` (gym lacks it) or `Swapped · bench taken` (taken this session).
+6. Slots are **never omitted** — equipped keep → substitution table → same-pattern fallback → last-resort same-pattern movement.
 
-Helpers: `GymFactory` (templates, active/default gym), `WorkoutAdaptation` (context convenience), `WeekPlanSeeder` / `TodaySessionSeeder` / `GymSeedData` / `SeedData`.
+Today, Log suggestions, the Watch payload (`WatchSessionBuilder`), and the scaling check (`ScalingEvaluator`) all go through `WorkoutAdaptation`, so they see the same swaps. `BusyGymService` writes the overlay (normalized to keys this gym stores, never `floor_space`, only while the session is not completed). `WorkoutRebuildService` carries it onto a rebuilt day. Android mirrors this with `domain/SessionOverlay.kt`, `data/BusyGymRepository.kt`, and Room `workouts.unavailableEquipmentJson` (schema v3).
+
+Helpers: `GymFactory` (templates, active/default gym), `WorkoutAdaptation` (overlay + scale convenience), `WeekPlanSeeder` / `TodaySessionSeeder` / `GymSeedData` / `SeedData`.
 
 ## Movement guide
 

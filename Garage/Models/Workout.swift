@@ -24,6 +24,8 @@ final class Workout {
     var completedAt: Date?
     /// When the session began. Set by phone Complete or Watch Start. Not a time domain.
     var startedAt: Date? = nil
+    /// Gym equipment taken for this session only (Equipment taken / Busy gym). Never written to the gym.
+    var unavailableEquipmentKeys: [String] = []
     var createdAt: Date
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSlot.workout)

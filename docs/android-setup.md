@@ -2,7 +2,7 @@
 
 The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
 
-Android matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room schema version 2 migrates from version 1 so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
+Android matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, session-only **Equipment taken** and **Busy gym** swaps, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room migrates every older schema to the current version (3, which adds `workouts.unavailableEquipmentJson` for taken equipment) so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
 
 ## Requirements
 
@@ -56,7 +56,7 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 |---|---|
 | `ui/SweatBuddyRoot.kt` | Theme, loading screen, and the switch into `MainShell` |
 | `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
-| `ui/today/` | `TodayScreen`, `TodaySlotRow`, `GymSwitcherDialog` |
+| `ui/today/` | `TodayScreen`, `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen |
 | `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
 | `ui/components/` | `Wordmark`, `PrimaryButton`, `Field` |
@@ -73,6 +73,8 @@ Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatb
 
 `MovementGuideParityTest.kt` reads `content/movement-guides.json` from the repo path and runs the same content rules and tables as the iPhone `MovementGuideContentTests` and `GuideOptionResolverTests`: every catalog movement has a guide, three cues, valid easier and harder keys, no banned or medical terms, home garage versus hotel availability labels, and the Adapted sentence.
 
-`data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows, migrates to version 2, validates against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. No emulator is needed; see [testing.md](./testing.md).
+`BusyGymParityTest.kt` uses the same table as iPhone `SessionOverlayTests`: bench taken in a home garage swaps Bench press to Dumbbell press, Quiet corner keeps every slot in its pattern with free gear only, Cardio taken swaps Row and Bike to Run, Reset restores the original render, and labels read **Swapped · … taken** or **Adapted · was …**.
+
+`data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows and migrates to version 2, writes version 2 rows and migrates to version 3 (nothing taken on existing workouts), validates each step against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. `data/BusyGymRepositoryTest.kt` checks that the overlay is saved on the workout and never changes the gym's equipment rows. No emulator is needed; see [testing.md](./testing.md).
 
 Stimulus language stays movement patterns and equipment. Methodology labels are Strength, Hypertrophy, Power, General conditioning, Endurance, and HIIT · fat loss.

@@ -89,6 +89,7 @@ internal fun MainShell(viewModel: AppViewModel, state: AppUiState, healthPermiss
                         onTimeBias = { id, bias -> viewModel.setTimeBias(id, bias) },
                         onLoadBias = { id, bias -> viewModel.setLoadBias(id, bias) },
                         onMethodology = { id, methodology -> viewModel.setMethodologyOverride(id, methodology) },
+                        onTakenEquipment = { id, keys, taken -> viewModel.setTakenEquipment(id, keys, taken) },
                     )
                     tab == 1 -> WeekScreen(state, onGenerate = {
                         viewModel.previewGenerate()

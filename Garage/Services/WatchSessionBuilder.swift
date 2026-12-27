@@ -36,16 +36,11 @@ enum WatchSessionBuilder {
             if workout.isRestDay {
                 slots = []
             } else if let gym = activeGym {
-                let adapted = WorkoutScaler.applyRenderScale(
-                    slots: AdaptationEngine.render(
-                        slots: workout.orderedSlots,
-                        gym: gym,
-                        movements: movements,
-                        substitutions: substitutions
-                    ),
+                let adapted = WorkoutAdaptation.render(
                     workout: workout,
-                    profile: gym.inventoryProfile,
-                    movements: movements
+                    gym: gym,
+                    movements: movements,
+                    substitutions: substitutions
                 )
                 slots = adapted.map { slot in
                     WatchSlotPayload(

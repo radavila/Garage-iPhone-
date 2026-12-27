@@ -30,9 +30,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sweatbuddy.app.domain.AdaptationReason
 import com.sweatbuddy.app.domain.Dates
 import com.sweatbuddy.app.domain.LoadBias
 import com.sweatbuddy.app.domain.MethodologySource
+import com.sweatbuddy.app.domain.MovementRef
+import com.sweatbuddy.app.domain.SessionOverlay
 import com.sweatbuddy.app.domain.TimeBias
 import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.ui.AppUiState
@@ -49,8 +52,10 @@ internal fun TodayScreen(
     onTimeBias: (String, TimeBias) -> Unit,
     onLoadBias: (String, LoadBias) -> Unit,
     onMethodology: (String, TrainingMethodology?) -> Unit,
+    onTakenEquipment: (workoutId: String, listedKeys: List<String>, taken: Set<String>) -> Unit,
 ) {
     val today = state.today ?: return
+    var takenTarget by remember { mutableStateOf<TakenEquipmentTarget?>(null) }
     var confirmMethodology by remember { mutableStateOf<TrainingMethodology?>(null) }
     var confirmDefault by remember { mutableStateOf(false) }
     Column(
@@ -122,8 +127,23 @@ internal fun TodayScreen(
                 Text("No slots planned. Recover and check the Week tab for what’s next.", color = SweatColors.secondaryText)
             } else {
                 val guideContext = remember(today) { GuideContext.from(today) }
+                val canSwap = workout.workout.canSwapEquipment && today.activeGym != null
+                if (canSwap) {
+                    BusyGymButton(
+                        takenCount = workout.workout.unavailableEquipmentKeys.size,
+                        swappedCount = today.adaptedSlots.count { it.reason == AdaptationReason.TAKEN_THIS_SESSION },
+                    ) { takenTarget = TakenEquipmentTarget.BusyGym }
+                }
                 today.adaptedSlots.forEach { slot ->
-                    TodaySlotRow(slot, guideContext)
+                    TodaySlotRow(
+                        slot,
+                        guideContext,
+                        onEquipmentTaken = if (canSwap) {
+                            { takenTarget = TakenEquipmentTarget.Slot(slot) }
+                        } else {
+                            null
+                        },
+                    )
                 }
                 if (workout.workout.isCompleted) {
                     Column(
@@ -151,6 +171,31 @@ internal fun TodayScreen(
         Spacer(Modifier.height(24.dp))
     }
     val workoutId = today.workout?.workout?.id
+    val target = takenTarget
+    val gym = today.activeGym
+    if (workoutId != null && target != null && gym != null) {
+        val gymKeys = gym.profile().enabledKeys
+        val listed = when (target) {
+            is TakenEquipmentTarget.Slot -> SessionOverlay.slotEquipmentKeys(
+                target.slot,
+                today.movements.map { MovementRef(it.key, it.name, it.pattern, it.equipmentList()) },
+                gymKeys,
+            )
+            TakenEquipmentTarget.BusyGym -> busyGymKeys(gymKeys)
+        }
+        TakenEquipmentDialog(
+            target = target,
+            listedKeys = listed,
+            gymName = gym.gym.name,
+            gymKeys = gymKeys,
+            currentlyTaken = today.workout?.workout?.unavailableEquipmentKeys.orEmpty(),
+            onApply = { keys, taken ->
+                onTakenEquipment(workoutId, keys, taken)
+                takenTarget = null
+            },
+            onDismiss = { takenTarget = null },
+        )
+    }
     if (workoutId != null && (confirmMethodology != null || confirmDefault)) {
         AlertDialog(
             onDismissRequest = {

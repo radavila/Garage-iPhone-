@@ -29,6 +29,17 @@ data class GymInventoryProfile(
     val valuesByKey: Map<String, List<Double>>,
     val unitByKey: Map<String, EquipmentAttributeUnit>,
 ) {
+    /** Same gym with some equipment unavailable. Only removes keys; never adds gear the gym lacks. */
+    fun excluding(keys: Iterable<String>): GymInventoryProfile {
+        val removed = keys.toSet()
+        if (removed.isEmpty()) return this
+        return GymInventoryProfile(
+            enabledKeys = enabledKeys - removed,
+            valuesByKey = valuesByKey.filterKeys { it !in removed },
+            unitByKey = unitByKey.filterKeys { it !in removed },
+        )
+    }
+
     fun values(equipmentKey: String): List<Double> = valuesByKey[equipmentKey].orEmpty()
 
     fun unit(equipmentKey: String): EquipmentAttributeUnit =
@@ -48,6 +59,15 @@ data class GymInventoryProfile(
     }
 }
 
+/** Why a slot shows a different movement than planned. */
+enum class AdaptationReason {
+    /** The active gym does not store the planned movement's equipment. */
+    GYM_LACKS_EQUIPMENT,
+
+    /** The gym has it, but it is marked taken for this session only. */
+    TAKEN_THIS_SESSION,
+}
+
 data class AdaptedSlot(
     val position: Int,
     val prescription: String,
@@ -56,11 +76,25 @@ data class AdaptedSlot(
     val renderedMovementKey: String,
     val renderedMovementName: String,
     val pattern: String,
+    /** Gym equipment marked taken this session that forced this slot's swap. Empty when not swapped by the overlay. */
+    val takenEquipmentKeys: List<String> = emptyList(),
 ) {
     val id: String get() = "$position-$originalMovementKey-$renderedMovementKey"
     val wasAdapted: Boolean get() = originalMovementKey != renderedMovementKey
+    val reason: AdaptationReason?
+        get() = when {
+            takenEquipmentKeys.isNotEmpty() -> AdaptationReason.TAKEN_THIS_SESSION
+            wasAdapted -> AdaptationReason.GYM_LACKS_EQUIPMENT
+            else -> null
+        }
+
+    /** “Adapted · was Rope climb” (gym lacks it) or “Swapped · bench taken” (session overlay). */
     val adaptedLabel: String?
-        get() = if (wasAdapted) "Adapted · was $originalMovementName" else null
+        get() = when (reason) {
+            AdaptationReason.TAKEN_THIS_SESSION -> "Swapped · ${SessionOverlay.takenPhrase(takenEquipmentKeys)} taken"
+            AdaptationReason.GYM_LACKS_EQUIPMENT -> "Adapted · was $originalMovementName"
+            null -> null
+        }
 }
 
 object PrescriptionTuning {
@@ -108,6 +142,14 @@ object PrescriptionTuning {
         val stamp = "${EquipmentAttributeDefaults.formatValue(value)} ${unit.shortLabel}"
         return "$trimmed · $stamp"
     }
+
+    /** True when the movement uses gear whose weight or height can be stamped onto a prescription. */
+    fun canCarryStamp(requiredEquipmentKeys: List<String>): Boolean =
+        requiredEquipmentKeys.any { it in attributePreference }
+
+    /** Drops a trailing ` · 30 lb` stamp, the form [apply] appends from gym gear. */
+    fun removingStamp(text: String): String =
+        text.replace(Regex("""\s·\s\d+(?:\.\d+)?\s(?:lb|kg|in|cm)$""", RegexOption.IGNORE_CASE), "")
 
     fun nearest(target: Double, values: List<Double>): Double? =
         values.minByOrNull { kotlin.math.abs(it - target) }

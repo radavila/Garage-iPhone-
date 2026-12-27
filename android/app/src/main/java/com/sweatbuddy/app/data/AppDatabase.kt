@@ -161,7 +161,7 @@ interface TrainingDao {
         GymEquipmentEntity::class,
         SubstitutionEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -194,8 +194,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Session-only Equipment taken / Busy gym overlay. Existing workouts start with nothing taken. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE workouts ADD COLUMN unavailableEquipmentJson TEXT NOT NULL DEFAULT '[]'")
+            }
+        }
+
         /** Every migration in order. Each schema change appends one entry and commits its exported schema JSON. */
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2)
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "sweat-buddy.db")

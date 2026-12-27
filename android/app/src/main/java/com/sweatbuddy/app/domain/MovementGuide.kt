@@ -120,6 +120,9 @@ object AdaptationExplanation {
     /** Explanation for an adapted Today slot, or null when the planned movement is kept. */
     fun note(slot: AdaptedSlot, movements: Map<String, MovementRef>, inventory: Set<String>): String? {
         if (!slot.wasAdapted) return null
+        if (slot.reason == AdaptationReason.TAKEN_THIS_SESSION) {
+            return "${slot.renderedMovementName} keeps the ${slot.pattern} pattern. Taken this session: ${SessionOverlay.takenPhrase(slot.takenEquipmentKeys)}."
+        }
         val notes = SeedCatalog.substitutions
             .filter { it.from == slot.originalMovementKey && it.to == slot.renderedMovementKey }
             .minByOrNull { it.priority }

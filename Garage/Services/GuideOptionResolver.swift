@@ -106,6 +106,9 @@ enum AdaptationExplanation {
         inventory: Set<String>
     ) -> String? {
         guard slot.wasAdapted else { return nil }
+        if slot.reason == .takenThisSession {
+            return "\(slot.renderedMovementName) keeps the \(slot.pattern) pattern. Taken this session: \(SessionOverlay.takenPhrase(slot.takenEquipmentKeys))."
+        }
         let original = movements.first { $0.key == slot.originalMovementKey }
         let notes = substitutions
             .filter { $0.fromMovementKey == slot.originalMovementKey && $0.toMovementKey == slot.renderedMovementKey }

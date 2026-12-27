@@ -51,29 +51,14 @@ enum ScalingEvaluator {
 
         let adapted: [AdaptedSlot]
         if let gym {
-            adapted = WorkoutScaler.applyRenderScale(
-                slots: AdaptationEngine.render(
-                    slots: workout.orderedSlots,
-                    gym: gym,
-                    movements: movements,
-                    substitutions: substitutions
-                ),
+            adapted = WorkoutAdaptation.render(
                 workout: workout,
-                profile: gym.inventoryProfile,
-                movements: movements
+                gym: gym,
+                movements: movements,
+                substitutions: substitutions
             )
         } else {
-            adapted = workout.orderedSlots.map { slot in
-                AdaptedSlot(
-                    position: slot.position,
-                    prescription: slot.prescription,
-                    originalMovementKey: slot.movementKey,
-                    originalMovementName: slot.movementName,
-                    renderedMovementKey: slot.movementKey,
-                    renderedMovementName: slot.movementName,
-                    pattern: slot.pattern
-                )
-            }
+            adapted = workout.orderedSlots.map(WorkoutAdaptation.passthrough)
         }
 
         var ratios: [Double] = []

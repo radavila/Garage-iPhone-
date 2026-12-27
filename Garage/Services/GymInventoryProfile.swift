@@ -24,6 +24,17 @@ struct GymInventoryProfile: Equatable, Sendable {
         return GymInventoryProfile(enabledKeys: keys, valuesByKey: values, unitByKey: units)
     }
 
+    /// Same gym with some equipment unavailable. Only removes keys; never adds gear the gym lacks.
+    func excluding(_ keys: some Sequence<String>) -> GymInventoryProfile {
+        let removed = Set(keys)
+        guard !removed.isEmpty else { return self }
+        return GymInventoryProfile(
+            enabledKeys: enabledKeys.subtracting(removed),
+            valuesByKey: valuesByKey.filter { !removed.contains($0.key) },
+            unitByKey: unitByKey.filter { !removed.contains($0.key) }
+        )
+    }
+
     func values(for equipmentKey: String) -> [Double] {
         valuesByKey[equipmentKey] ?? []
     }
@@ -127,6 +138,20 @@ enum PrescriptionTuning {
             requiredEquipmentKeys: movement?.requiredEquipmentKeys ?? [],
             profile: profile,
             fitness: fitness
+        )
+    }
+
+    /// True when the movement uses gear whose weight or height can be stamped onto a prescription.
+    static func canCarryStamp(requiredEquipmentKeys: [String]) -> Bool {
+        requiredEquipmentKeys.contains(where: attributePreference.contains)
+    }
+
+    /// Drops a trailing ` · 30 lb` stamp, the form `apply` appends from gym gear.
+    static func removingStamp(_ text: String) -> String {
+        text.replacingOccurrences(
+            of: #"\s·\s\d+(?:\.\d+)?\s(?:lb|kg|in|cm)$"#,
+            with: "",
+            options: [.regularExpression, .caseInsensitive]
         )
     }
 

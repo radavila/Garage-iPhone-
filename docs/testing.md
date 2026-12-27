@@ -13,6 +13,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `WorkoutScalerTests` | Methodology and fitness labels, fitness minutes and sets, one bounded time step, heavier load snaps to stored gym values and never invents gear |
 | `MovementGuideContentTests` | The bundled `movement-guides.json` covers every catalog movement once, with a 2–3 sentence summary, three cues, one or two faults, catalog-valid easier and harder options, `patternArt` matching the catalog pattern, the required glossary terms, and no banned methodology names or medical wording |
 | `GuideOptionResolverTests` | Home garage versus hotel availability labels, unknown option keys skipped, Adapted sentence, first Watch cue, Watch slot payload without `cue` still decodes |
+| `SessionOverlayTests` | Equipment taken / Busy gym: bench taken swaps within the press pattern, Quiet corner never drops a slot and uses only free gear, Cardio taken, Reset restores the original render, reason labels, presets limited to the gym, the overlay never changes the gym |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -61,7 +62,9 @@ Requirements: JDK 17 or newer and an Android SDK with platform 36 (`ANDROID_HOME
 |---|---|
 | `ParityTest` | Seed counts, methodology and fitness labels, hotel-gym adaptation, scaling rules, coach-import sample |
 | `MovementGuideParityTest` | Reads `content/movement-guides.json` from the repo path; same content rules and tables as `MovementGuideContentTests` and `GuideOptionResolverTests` |
-| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
+| `BusyGymParityTest` | Same table as iPhone `SessionOverlayTests` |
+| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
+| `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 
 New shared rules get their own parity file (for example `SetLoggingParityTest.kt`) instead of growing `ParityTest.kt`, so parallel pull requests do not edit the same test file.
 
