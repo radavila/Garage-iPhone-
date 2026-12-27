@@ -39,6 +39,7 @@ import com.sweatbuddy.app.ui.AppUiState
 import com.sweatbuddy.app.ui.AppViewModel
 import com.sweatbuddy.app.ui.components.PrimaryButton
 import com.sweatbuddy.app.ui.components.Wordmark
+import com.sweatbuddy.app.ui.onboarding.SetupAgainSection
 import com.sweatbuddy.app.ui.theme.SweatColors
 
 @Composable
@@ -49,6 +50,7 @@ internal fun MoreScreen(
     onChooseFile: () -> Unit,
     onGenerate: () -> Unit,
     onConfirmGenerate: () -> Unit,
+    onRunSetupAgain: () -> Unit = {},
 ) {
     val methodology = state.today?.settings?.methodology ?: TrainingMethodology.DEFAULT
     val fitness = state.today?.settings?.fitnessLevel ?: FitnessLevel.DEFAULT
@@ -96,6 +98,8 @@ internal fun MoreScreen(
         }
 
         LearnSection(state)
+
+        state.today?.settings?.let { SetupAgainSection(it, onRunSetupAgain) }
 
         Text("Generate week", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("Build this week’s prescribed sessions from Settings methodology, fitness level, active gym equipment, and recent logged results. Per-day methodology overrides stay. Completed days stay put. Adaptation still happens on Today.", color = SweatColors.secondaryText, fontSize = 13.sp)

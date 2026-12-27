@@ -14,6 +14,12 @@ final class UserSettings {
     var activeGymId: String?
     /// When true and HealthKit write access is granted, completed sessions are saved to Apple Health.
     var appleHealthSyncEnabled: Bool = false
+    /// Set when first-run setup finishes or is skipped. Nil means onboarding still shows.
+    var onboardingCompletedAt: Date? = nil
+    /// Training days per week chosen in setup (2–6). 0 keeps the methodology's built-in week.
+    var trainingDaysPerWeek: Int = 0
+    /// Time bias applied to newly generated days — see `TimeBias.rawValue`.
+    var defaultTimeBiasKey: String = TimeBias.planned.rawValue
     var updatedAt: Date
 
     init(
@@ -47,4 +53,14 @@ final class UserSettings {
             updatedAt = .now
         }
     }
+
+    var defaultTimeBias: TimeBias {
+        get { TimeBias(rawValue: defaultTimeBiasKey) ?? .planned }
+        set {
+            defaultTimeBiasKey = newValue.rawValue
+            updatedAt = .now
+        }
+    }
+
+    var hasCompletedOnboarding: Bool { onboardingCompletedAt != nil }
 }

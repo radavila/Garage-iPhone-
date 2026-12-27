@@ -51,9 +51,17 @@ data class UserSettingsEntity(
     val activeGymId: String? = null,
     val healthSyncEnabled: Boolean = false,
     val updatedAt: Long = System.currentTimeMillis(),
+    /** Set when first-run setup finishes or is skipped. Null means onboarding still shows. */
+    val onboardingCompletedAt: Long? = null,
+    /** Training days per week chosen in setup (2–6). 0 keeps the methodology's built-in week. */
+    val trainingDaysPerWeek: Int = 0,
+    /** Time bias applied to newly generated days. */
+    val defaultTimeBias: String = TimeBias.PLANNED.key,
 ) {
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
     val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)
+    val defaultTimeBiasValue: TimeBias get() = TimeBias.from(defaultTimeBias)
+    val hasCompletedOnboarding: Boolean get() = onboardingCompletedAt != null
 }
 
 @Entity(tableName = "workouts")

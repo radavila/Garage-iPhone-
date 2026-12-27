@@ -33,6 +33,7 @@ import com.sweatbuddy.app.domain.SlotSpec
 import com.sweatbuddy.app.domain.SlotRef
 import com.sweatbuddy.app.domain.SubstitutionRef
 import com.sweatbuddy.app.domain.TodaySessionSpecs
+import com.sweatbuddy.app.domain.TrainingDaySchedule
 import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.domain.WeekPlanBlueprints
 import com.sweatbuddy.app.domain.WeekTemplate
@@ -191,6 +192,28 @@ class TrainingRepository(
                 )
             },
         )
+        markExistingUsersComplete()
+        if (!requireSettings().hasCompletedOnboarding) return
+        seedGyms()
+        ensureCurrentWeek()
+    }
+
+    /**
+     * Users upgrading from a build without onboarding already have gyms, a week, or results
+     * (older builds seeded gyms and a week on first launch), so they never see setup.
+     */
+    suspend fun markExistingUsersComplete(now: Long = now()): Boolean {
+        val settings = requireSettings()
+        if (settings.hasCompletedOnboarding) return false
+        val hasData = dao.gyms().isNotEmpty() || dao.results().isNotEmpty() || dao.workouts().isNotEmpty()
+        if (!hasData) return false
+        dao.upsertSettings(settings.copy(onboardingCompletedAt = now, updatedAt = now))
+        return true
+    }
+
+    /** Skip keeps the pre-onboarding behavior: sample gyms and the General conditioning week. */
+    suspend fun skipOnboarding() {
+        dao.upsertSettings(requireSettings().copy(onboardingCompletedAt = now(), updatedAt = now()))
         seedGyms()
         ensureCurrentWeek()
     }
@@ -219,8 +242,18 @@ class TrainingRepository(
         dao.upsertSettings(settings.copy(activeGymId = preferred?.id, updatedAt = now()))
     }
 
+    /**
+     * Does nothing until first-run setup is finished or skipped. After setup with a
+     * days-per-week choice, missing days come from the week generator instead of the sample week.
+     */
     suspend fun ensureCurrentWeek() {
         val settings = requireSettings()
+        if (!settings.hasCompletedOnboarding) return
+        if (settings.trainingDaysPerWeek > 0) {
+            fillMissingDays()
+            workoutOn(Dates.today())?.let { retuneTodayIfNeeded(it, settings, dao.movements().associateBy { m -> m.key }) }
+            return
+        }
         val methodology = settings.methodology
         val today = Dates.today()
         val weekStart = Dates.mondayStart(today)
@@ -349,7 +382,8 @@ class TrainingRepository(
         val takenThisSession = snapshot.workout.unavailableEquipmentJson
         deleteWorkout(workoutId)
         val movements = dao.movements().associateBy { it.key }
-        if (source == MethodologySource.SETTINGS && day == Dates.today()) {
+        val timeBias = settings.defaultTimeBiasValue
+        if (source == MethodologySource.SETTINGS && day == Dates.today() && settings.trainingDaysPerWeek == 0) {
             insertSession(
                 TodaySessionSpecs.spec(resolved),
                 day,
@@ -357,6 +391,7 @@ class TrainingRepository(
                 settings.fitnessLevel,
                 movements,
                 source,
+                timeBias,
             )
         } else {
             val ctx = generatorContext()
@@ -368,9 +403,10 @@ class TrainingRepository(
                 recentKeys = ctx.recentKeys,
                 movements = ctx.movements,
                 fitness = settings.fitnessLevel,
-                timeBias = TimeBias.PLANNED,
+                timeBias = timeBias,
+                trainingDaysPerWeek = ctx.trainingDaysPerWeek,
             )
-            insertPlan(plan, day, resolved.key, settings.fitnessLevel, movements, source)
+            insertPlan(plan, day, resolved.key, settings.fitnessLevel, movements, source, timeBias)
         }
         carryTakenEquipment(day, takenThisSession)
     }
@@ -643,7 +679,8 @@ class TrainingRepository(
                 recentKeys = ctx.recentKeys,
                 movements = ctx.movements,
                 fitness = ctx.fitness,
-                timeBias = TimeBias.PLANNED,
+                timeBias = ctx.defaultTimeBias,
+                trainingDaysPerWeek = ctx.trainingDaysPerWeek,
             )
             when {
                 existing?.workout?.isCompleted == true -> {
@@ -669,6 +706,9 @@ class TrainingRepository(
         val notes = mutableListOf(
             "Prescribed from Settings ${ctx.methodology.label} and fitness ${ctx.fitness.label}, with per-day methodology overrides kept. Adaptation still happens on Today for ${ctx.gymName ?: "active gym"}.",
         )
+        if (ctx.trainingDaysPerWeek > 0) {
+            notes += "Trains ${TrainingDaySchedule.clamp(ctx.trainingDaysPerWeek)} days a week from setup; the other days are Rest."
+        }
         if (ctx.recentKeys.isNotEmpty()) {
             notes += "Variety bias avoids ${minOf(ctx.recentKeys.size, 8)} recently logged movements when alternatives exist."
         }
@@ -701,7 +741,8 @@ class TrainingRepository(
                 recentKeys = ctx.recentKeys,
                 movements = ctx.movements,
                 fitness = ctx.fitness,
-                timeBias = TimeBias.PLANNED,
+                timeBias = ctx.defaultTimeBias,
+                trainingDaysPerWeek = ctx.trainingDaysPerWeek,
             )
             if (existing != null) {
                 deleteWorkout(existing.workout.id)
@@ -709,9 +750,30 @@ class TrainingRepository(
             } else {
                 inserted++
             }
-            insertPlan(plan, day, methodology.key, ctx.fitness, movements, source)
+            insertPlan(plan, day, methodology.key, ctx.fitness, movements, source, ctx.defaultTimeBias)
         }
         return GenerateApplyResult(refreshed, inserted, kept, ctx.methodology.label, ctx.gymName)
+    }
+
+    private suspend fun fillMissingDays() {
+        val ctx = generatorContext()
+        val movements = dao.movements().associateBy { it.key }
+        for (offset in 0 until 7) {
+            val day = ctx.weekStart.plusDays(offset.toLong())
+            if (workoutOn(day) != null) continue
+            val plan = WeekPlanBlueprints.dayPlan(
+                methodology = ctx.methodology,
+                offset = offset,
+                inventory = ctx.inventory,
+                profile = ctx.profile,
+                recentKeys = ctx.recentKeys,
+                movements = ctx.movements,
+                fitness = ctx.fitness,
+                timeBias = ctx.defaultTimeBias,
+                trainingDaysPerWeek = ctx.trainingDaysPerWeek,
+            )
+            insertPlan(plan, day, ctx.methodology.key, ctx.fitness, movements, timeBias = ctx.defaultTimeBias)
+        }
     }
 
     fun parseCoachImport(raw: String): CoachImportDocument = CoachImportParser.parse(raw)
@@ -934,13 +996,13 @@ class TrainingRepository(
         val fitnessChanged = existing.workout.fitnessLevelKey != settings.fitnessLevelKey
         if (!methodologyChanged && !fitnessChanged) return
         val keepScale = fitnessChanged && !methodologyChanged
-        val timeBias = if (keepScale) existing.workout.timeBiasValue else TimeBias.PLANNED
+        val timeBias = if (keepScale) existing.workout.timeBiasValue else settings.defaultTimeBiasValue
         val loadBias = if (keepScale) existing.workout.loadBiasValue else LoadBias.PRESCRIBED
         val methodology = if (followsSettings) settings.methodology else existing.workout.methodology
         val source = existing.workout.methodologySourceValue
         val takenThisSession = existing.workout.unavailableEquipmentJson
         deleteWorkout(existing.workout.id)
-        if (source == MethodologySource.SETTINGS) {
+        if (source == MethodologySource.SETTINGS && settings.trainingDaysPerWeek == 0) {
             insertSession(
                 TodaySessionSpecs.spec(methodology),
                 Dates.today(),
@@ -962,6 +1024,7 @@ class TrainingRepository(
                 movements = ctx.movements,
                 fitness = settings.fitnessLevel,
                 timeBias = timeBias,
+                trainingDaysPerWeek = ctx.trainingDaysPerWeek,
             )
             insertPlan(plan, Dates.today(), methodology.key, settings.fitnessLevel, movements, source, timeBias, loadBias)
         }
@@ -1029,6 +1092,8 @@ class TrainingRepository(
         return GeneratorContext(
             methodology = settings.methodology,
             fitness = settings.fitnessLevel,
+            trainingDaysPerWeek = settings.trainingDaysPerWeek,
+            defaultTimeBias = settings.defaultTimeBiasValue,
             gymName = refreshed?.gym?.name,
             inventory = profile.enabledKeys,
             profile = profile,
@@ -1041,6 +1106,8 @@ class TrainingRepository(
     private data class GeneratorContext(
         val methodology: TrainingMethodology,
         val fitness: FitnessLevel,
+        val trainingDaysPerWeek: Int,
+        val defaultTimeBias: TimeBias,
         val gymName: String?,
         val inventory: Set<String>,
         val profile: GymInventoryProfile,

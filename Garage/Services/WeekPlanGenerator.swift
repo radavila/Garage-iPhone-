@@ -29,6 +29,7 @@ enum WeekPlanGenerator {
         var blueprintMinutes: Int
         var methodology: TrainingMethodology
         var slots: [SlotSpec]
+        var timeBias: TimeBias = .planned
 
         var isRest: Bool { slots.isEmpty }
     }
@@ -126,6 +127,9 @@ enum WeekPlanGenerator {
         var notes: [String] = [
             "Prescribed from Settings \(ctx.methodology.label) and fitness \(ctx.fitness.label), with per-day methodology overrides kept. AdaptationEngine still adapts on Today for \(ctx.gym?.name ?? "active gym")."
         ]
+        if ctx.trainingDaysPerWeek > 0 {
+            notes.append("Trains \(TrainingDaySchedule.clamp(ctx.trainingDaysPerWeek)) days a week from setup; the other days are Rest.")
+        }
         if !ctx.recentMovementKeys.isEmpty {
             notes.append("Variety bias avoids \(min(ctx.recentMovementKeys.count, 8)) recently logged movements when alternatives exist.")
         }
@@ -197,11 +201,38 @@ enum WeekPlanGenerator {
         )
     }
 
+    /// Inserts generated plans only for days of the current week that have no workout yet.
+    @discardableResult
+    static func fillMissingDays(context: ModelContext) throws -> Int {
+        let ctx = try loadContext(context: context)
+        let plans = makeWeekPlans(ctx: ctx)
+        var inserted = 0
+        for offset in 0..<7 {
+            let day = ctx.calendar.date(byAdding: .day, value: offset, to: ctx.weekStart) ?? ctx.weekStart
+            guard ctx.workoutsByDay[ctx.calendar.startOfDay(for: day)] == nil else { continue }
+            let plan = plans[offset]
+            try insert(
+                plan: plan,
+                on: day,
+                methodology: plan.methodology,
+                source: .settings,
+                fitness: ctx.fitness,
+                movements: ctx.movementsByKey,
+                context: context
+            )
+            inserted += 1
+        }
+        try context.save()
+        return inserted
+    }
+
     // MARK: - Context
 
     private struct GeneratorContext {
         var methodology: TrainingMethodology
         var fitness: FitnessLevel
+        var trainingDaysPerWeek: Int
+        var defaultTimeBias: TimeBias
         var gym: Gym?
         var inventory: Set<String>
         var inventoryProfile: GymInventoryProfile
@@ -264,6 +295,8 @@ enum WeekPlanGenerator {
         return GeneratorContext(
             methodology: methodology,
             fitness: fitness,
+            trainingDaysPerWeek: settings.trainingDaysPerWeek,
+            defaultTimeBias: settings.defaultTimeBias,
             gym: gym,
             inventory: inventory,
             inventoryProfile: inventoryProfile,
@@ -298,15 +331,45 @@ enum WeekPlanGenerator {
         context: ModelContext
     ) throws -> DayPlan {
         let ctx = try loadContext(context: context)
-        let days = blueprints(for: methodology)
-        let index = min(max(offset, 0), days.count - 1)
+        let index = min(max(offset, 0), 6)
         return makeDayPlan(
-            blueprint: days[index],
+            blueprint: scheduledBlueprint(offset: index, methodology: methodology, ctx: ctx),
             methodology: methodology,
             fitness: fitness,
             timeBias: timeBias,
             ctx: ctx
         )
+    }
+
+    /// Pure week shape for tests and parity: titles per weekday after the days-per-week rule.
+    static func scheduledDayTitles(
+        methodology: TrainingMethodology,
+        trainingDaysPerWeek: Int
+    ) -> [String] {
+        let days = blueprints(for: methodology)
+        return (0..<7).map { offset in
+            TrainingDaySchedule.blueprintIndex(
+                offset: offset,
+                daysPerWeek: trainingDaysPerWeek,
+                methodology: methodology
+            ).map { days[$0].title } ?? restDay.title
+        }
+    }
+
+    private static let restDay = DayBlueprint(title: "Rest", estimatedMinutes: 0, slots: [])
+
+    private static func scheduledBlueprint(
+        offset: Int,
+        methodology: TrainingMethodology,
+        ctx: GeneratorContext
+    ) -> DayBlueprint {
+        let days = blueprints(for: methodology)
+        guard let index = TrainingDaySchedule.blueprintIndex(
+            offset: offset,
+            daysPerWeek: ctx.trainingDaysPerWeek,
+            methodology: methodology
+        ) else { return restDay }
+        return days[index]
     }
 
     private static func makeWeekPlans(ctx: GeneratorContext) -> [DayPlan] {
@@ -319,12 +382,11 @@ enum WeekPlanGenerator {
             } else {
                 methodology = ctx.methodology
             }
-            let days = blueprints(for: methodology)
             return makeDayPlan(
-                blueprint: days[offset],
+                blueprint: scheduledBlueprint(offset: offset, methodology: methodology, ctx: ctx),
                 methodology: methodology,
                 fitness: ctx.fitness,
-                timeBias: .planned,
+                timeBias: ctx.defaultTimeBias,
                 ctx: ctx
             )
         }
@@ -343,7 +405,8 @@ enum WeekPlanGenerator {
                 estimatedMinutes: 0,
                 blueprintMinutes: 0,
                 methodology: methodology,
-                slots: []
+                slots: [],
+                timeBias: timeBias
             )
         }
         var used = Set<String>()
@@ -380,7 +443,8 @@ enum WeekPlanGenerator {
             estimatedMinutes: WorkoutScaler.applyTimeBias(minutes: baseMinutes, bias: timeBias),
             blueprintMinutes: blueprint.estimatedMinutes,
             methodology: methodology,
-            slots: slots
+            slots: slots,
+            timeBias: timeBias
         )
     }
 
@@ -655,7 +719,7 @@ enum WeekPlanGenerator {
             estimatedMinutes: plan.estimatedMinutes,
             methodologyKey: methodology.rawValue,
             methodologySource: source.rawValue,
-            timeBias: TimeBias.planned.rawValue,
+            timeBias: plan.timeBias.rawValue,
             loadBias: LoadBias.prescribed.rawValue,
             baseEstimatedMinutes: baseMinutes,
             fitnessLevelKey: fitness.rawValue

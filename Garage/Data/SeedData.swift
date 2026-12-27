@@ -2,12 +2,26 @@ import Foundation
 import SwiftData
 
 enum SeedData {
-    static func seedIfNeeded(context: ModelContext) throws {
+    /// Catalog, movements, and substitutions seed on every launch. Sample gyms and the
+    /// default week wait for first-run setup: they seed for existing users, on Skip, or
+    /// immediately when `skipOnboarding` is true (previews, tests, screenshot runs).
+    static func seedIfNeeded(context: ModelContext, skipOnboarding: Bool = false) throws {
         try seedUserSettings(context: context)
         try seedEquipment(context: context)
         try seedMovements(context: context)
         try context.save()
-        try GymSeedData.seedIfNeeded(context: context)
+        try GymSeedData.seedSubstitutions(context: context)
+        try context.save()
+
+        try OnboardingService.markExistingUsersComplete(context: context)
+        guard try OnboardingService.hasCompletedOnboarding(context: context) else {
+            if skipOnboarding {
+                try OnboardingService.skip(context: context)
+            }
+            return
+        }
+        try GymSeedData.seedSampleGymsIfEmpty(context: context)
+        try context.save()
         try WeekPlanSeeder.ensureCurrentWeek(context: context)
     }
 

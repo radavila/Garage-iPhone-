@@ -2,6 +2,8 @@ import Foundation
 import SwiftData
 
 /// Seeds a calm Mon–Sun plan for the current week. Today still follows methodology.
+/// Does nothing until first-run setup is finished or skipped; after setup with a
+/// days-per-week choice, missing days come from `WeekPlanGenerator` instead.
 enum WeekPlanSeeder {
     struct DaySpec {
         let title: String
@@ -11,6 +13,13 @@ enum WeekPlanSeeder {
 
     static func ensureCurrentWeek(context: ModelContext) throws {
         let settings = try fetchSettings(context: context)
+        guard settings.hasCompletedOnboarding else { return }
+        if settings.trainingDaysPerWeek > 0 {
+            try WeekPlanGenerator.fillMissingDays(context: context)
+            try WorkoutRebuildService.ensureTodayFitsSettings(context: context)
+            try context.save()
+            return
+        }
         let methodology = settings.methodology
         let fitness = settings.fitnessLevel
         let calendar = Calendar.current

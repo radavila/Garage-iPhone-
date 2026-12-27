@@ -12,11 +12,12 @@ GarageApp (iPhone)
        ├─ PhoneWatchBridge (WCSession) ←→ GarageWatch
        └─ RootView
             ├─ GarageLoadingView (brief brand-forward startup)
+            ├─ OnboardingView (first run only: goal → experience → gym → schedule)
             └─ ContentView (TabView)
                  ├─ TodayView      → AdaptationEngine + scale controls + LogResultsView + Session complete / New best / Scaling + Watch publish
                  ├─ WeekView       → week plan query + Generate week
                  ├─ GymsView       → create / edit / default / delete
-                 └─ MoreView       → methodology + fitness level + Learn (Movement guide, Terms) + Generate week + iCloud Sync + Coach import + Apple Health + catalog
+                 └─ MoreView       → methodology + fitness level + Learn (Movement guide, Terms) + Run setup again + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 
 GarageWatchApp (watchOS)
   └─ WatchSessionStore (WCSession applicationContext + messages)
@@ -29,7 +30,7 @@ GarageWatchApp (watchOS)
 |---|---|
 | `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
-| `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled` |
+| `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled`, `onboardingCompletedAt` (nil until setup finishes or is skipped), `trainingDaysPerWeek` (0 = built-in week), `defaultTimeBiasKey` (default `planned`) |
 | `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start; optional methodology override, `timeBias`, `loadBias`, `baseEstimatedMinutes`, `fitnessLevelKey`; `unavailableEquipmentKeys` (session-only taken gear, default empty); slots keep `basePrescription` for later time nudges |
 | `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`); scaling check writes `plannedMinutes`, biases, `timeFit`, and `loadFit` |
 | `Gym` / `GymEquipment` | Named profile + toggleable inventory; optional discrete `attributeValues` (`weightSet` / `heightSet`) + unit |
@@ -62,6 +63,23 @@ Guide content is one bundled JSON file, `content/movement-guides.json`, shared b
 
 Authoring rules: [docs/movement-guide-content.md](docs/movement-guide-content.md).
 
+## Seeding and first-run onboarding
+
+Seeding order on every launch (`SeedData.seedIfNeeded`, Android `TrainingRepository.seedIfNeeded`):
+
+1. Settings row, equipment catalog, movements, and substitutions.
+2. `OnboardingService.markExistingUsersComplete` (Android `TrainingRepository.markExistingUsersComplete`): if `onboardingCompletedAt` is empty and any gym, workout, or session result exists, stamp it now. Older builds always seeded gyms and a week, so upgrading users never see setup. Android's Room `MIGRATION_3_5` also stamps existing rows.
+3. If setup is still pending, stop: no sample gyms, no week. `RootView` (Android `SweatBuddyRoot`) shows `OnboardingView` / `OnboardingScreen` instead of the tabs. `WeekPlanSeeder.ensureCurrentWeek` and Android `ensureCurrentWeek` also return early until setup is done.
+4. Otherwise seed sample gyms if none exist, then fill the current week.
+
+Setup outcomes (`OnboardingService`, Android `OnboardingRepository`):
+
+- **Finish** saves methodology, fitness level, `trainingDaysPerWeek` (clamped 2–6), and the default time bias; creates one gym from the template and the optional equipment selection (template rows outside the selection stay as disabled rows) or reuses an existing gym on **Run setup again**; makes it active (and default when it is the only gym); stamps `onboardingCompletedAt`; then runs `WeekPlanGenerator.generateCurrentWeek`.
+- **Skip** stamps `onboardingCompletedAt`, seeds the three sample gyms, and fills the default week, exactly like earlier builds.
+- `GarageModelContainer.make(inMemory: true)` skips setup by default so previews and tests keep sample data; `make(inMemory: true, skipOnboarding: false)` gives a fresh-install store. `-GarageSkipOnboarding` does the same for screenshot runs, and `-GarageOnboardingStep 1…4` opens setup on a given step.
+
+New iPhone files live under `Garage/Views/Onboarding/` plus `Services/OnboardingService.swift` and `Services/TrainingDaySchedule.swift`. Android adds `ui/onboarding/` (`OnboardingScreen`, `OnboardingViewModel`, `SetupAgainSection`), `data/OnboardingRepository.kt`, and `domain/Onboarding.kt`.
+
 ## Generative programming
 
 `WeekPlanGenerator` builds a Mon–Sun prescribed plan beyond static seed templates:
@@ -71,9 +89,10 @@ Authoring rules: [docs/movement-guide-content.md](docs/movement-guide-content.md
 3. **Scale** — fitness adjusts volume, planned minutes, effort language, and the starting load target. Time bias then rewrites planned minutes and timed prescriptions. Load bias is applied at Today render after gym retune, stepping only within stored inventory values.
 4. **Selection** — for each slot, score catalog movements by preferred key, gym-equipped, detailed weight/height sets, and not-recently-logged; stamp free-weight / box prescriptions via `PrescriptionTuning`.
 5. **Safety** — completed workouts (and their results) are never overwritten; incomplete days may refresh after explicit confirm in Week/More (`GenerateWeekSection`). Generate week keeps per-day methodology overrides.
-6. **Adaptation** — generation does **not** bake substitutions into storage. Today still runs `AdaptationEngine` for the active gym at render time, retunes loads/heights to inventory, then applies the saved load bias.
+6. **Days per week** — `TrainingDaySchedule` (same tables in Kotlin) maps weekdays to blueprint days. `trainingDaysPerWeek == 0` keeps the seven-day blueprint unchanged. For 2–6 it takes that many blueprint days from a per-methodology priority list, keeps their blueprint order, and places them on fixed weekdays (2: Mon Thu, 3: Mon Wed Fri, 4: Mon Tue Thu Fri, 5: Mon Tue Thu Fri Sun, 6: Mon–Fri + Sun); other days become Rest. Generated days use the settings default time bias from setup.
+7. **Adaptation** — generation does **not** bake substitutions into storage. Today still runs `AdaptationEngine` for the active gym at render time, retunes loads/heights to inventory, then applies the saved load bias.
 
-Initial empty-week fill remains `WeekPlanSeeder`; Generate week replaces incomplete days with the richer plan.
+Initial empty-week fill remains `WeekPlanSeeder` for Skip and existing users. After setup with a days-per-week choice, `WeekPlanSeeder` fills missing days with `WeekPlanGenerator.fillMissingDays` instead, and today's rebuild (methodology or fitness change) follows the same schedule, so a Rest day stays Rest. Generate week replaces incomplete days with the richer plan.
 
 ## Coach import
 
@@ -124,22 +143,22 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 
 ## Android
 
-`SweatBuddyApp` opens Room, seeds on first launch, and hosts one Compose activity with Today, Week, Gyms, and More.
+`SweatBuddyApp` opens Room, seeds on first launch, and hosts one Compose activity. `SweatBuddyRoot` shows the loading screen, then first-run setup (`OnboardingScreen`) until it finishes or is skipped, then Today, Week, Gyms, and More.
 
 - `AdaptationEngine`, `WeekPlanGenerator` rules, and coach import follow the iPhone behavior on `main`.
 - Log **Save** and **Skip** persist the Room result first. If **Save sessions to Health** is on and exercise write permission is granted, `HealthConnectService` inserts one exercise session and stores the record id on the result.
 - More shows Health Connect as **Not available**, **Not connected**, **Access denied**, or the connected toggle and light readout.
 - The finish moment is still the short **Session logged** card, then **Scaling**. iPhone and Watch use **Session complete**, **Completed**, **New best**, then **Scaling**.
-- Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1. Schemas are exported to `android/app/schemas/`; `AppDatabase.ALL_MIGRATIONS` lists every migration and `MigrationTest` checks them on the JVM.
-- Compose UI is split per screen: `ui/MainShell.kt` hosts the tabs, and `ui/today/`, `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/`, `ui/guide/`, and `ui/components/` hold the screens and shared pieces.
+- Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1. Version 3 adds `workouts.unavailableEquipmentJson` for the session-only Busy gym overlay. Version 4 is reserved for set-level logging. Version 5 (`MIGRATION_3_5`) adds `user_settings.onboardingCompletedAt`, `trainingDaysPerWeek`, and `defaultTimeBias`, and marks existing installs onboarded. Schemas are exported to `android/app/schemas/`; `AppDatabase.ALL_MIGRATIONS` lists every migration and `MigrationTest` checks them on the JVM.
+- Compose UI is split per screen: `ui/MainShell.kt` hosts the tabs, and `ui/onboarding/`, `ui/today/`, `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/`, `ui/guide/`, and `ui/components/` hold the screens and shared pieces.
 - The movement guide reads `assets/movement-guides.json` through `MovementGuideStore` and the same `MovementGuideCatalog`, `GuideOptionResolver`, and `AdaptationExplanation` rules as iPhone (`domain/MovementGuide.kt`).
 
 See [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
-- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, and `GuideOptionResolver`, using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
-- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, Robolectric `MigrationTest`), so verification needs no emulator.
+- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, and first-run onboarding with the days-per-week schedule (`OnboardingTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
+- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `OnboardingParityTest`, Robolectric `MigrationTest` and `OnboardingRepositoryTest`), so verification needs no emulator.
 - Shared rules use the same input tables on both platforms. See [docs/testing.md](docs/testing.md).
 
 ## Out of scope (current tree)

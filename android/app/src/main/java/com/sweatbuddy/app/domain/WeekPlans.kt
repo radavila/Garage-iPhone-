@@ -173,10 +173,21 @@ object WeekPlanBlueprints {
         movements: List<MovementRef>,
         fitness: FitnessLevel,
         timeBias: TimeBias,
+        trainingDaysPerWeek: Int = 0,
     ): DayPlan {
-        val days = blueprints(methodology)
-        val day = days[offset.coerceIn(0, days.lastIndex)]
+        val day = scheduledBlueprint(offset.coerceIn(0, 6), methodology, trainingDaysPerWeek)
         return dayPlan(day, methodology, inventory, profile, recentKeys, movements, movements.associateBy { it.key }, fitness, timeBias)
+    }
+
+    /** Pure week shape for tests and parity: titles per weekday after the days-per-week rule. */
+    fun scheduledDayTitles(methodology: TrainingMethodology, trainingDaysPerWeek: Int): List<String> =
+        (0 until 7).map { scheduledBlueprint(it, methodology, trainingDaysPerWeek).title }
+
+    private val restDay = DayBlueprint("Rest", 0, emptyList())
+
+    private fun scheduledBlueprint(offset: Int, methodology: TrainingMethodology, trainingDaysPerWeek: Int): DayBlueprint {
+        val index = TrainingDaySchedule.blueprintIndex(offset, trainingDaysPerWeek, methodology) ?: return restDay
+        return blueprints(methodology)[index]
     }
 
     private fun dayPlan(
