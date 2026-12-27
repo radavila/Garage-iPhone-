@@ -21,8 +21,9 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **10. First-run onboarding** | Goal, experience, gym, days per week → first week | Shipped (#23) |
 | **11. Set-level logging** | Sets, effort, last time, drafts, optional score; Watch **Last:** line | Shipped (#24) |
 | **12. Guided session (in-app)** | **Start session** on Today: one slot at a time, set checklist, rest timer by methodology, plate math from the gym's **Bar weights** and plates, Equipment taken in the session; iPhone and Android | Shipped (#25) |
-| **13. Progress** | Fifth tab: history and session detail, PR board with estimated 1RM, per-movement charts, weekly volume by pattern, gym / range / pattern filters, older free-text logs read as **from notes**; iPhone and Android | This change |
-| **5. Later** | Live Activity, Android ongoing rest notification, Watch **Set done** tap. Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
+| **13. Progress** | Fifth tab: history and session detail, PR board with estimated 1RM, per-movement charts, weekly volume by pattern, gym / range / pattern filters, older free-text logs read as **from notes**; iPhone and Android | Shipped (#26) |
+| **14. Guided session outside the app** | iPhone Live Activity (Lock Screen, Dynamic Island) with **Set done**, Android ongoing rest notification with **Set done** / **Skip rest**, Watch guided card with **Set done**; barbell prescriptions without plate-size stamps | This change |
+| **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant
 

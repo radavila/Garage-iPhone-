@@ -374,6 +374,36 @@ class GuidedSessionParityTest {
     }
 
     @Test
+    fun externalSetDoneAppliesOnceAndIgnoresARepeatedTap() {
+        val draft = GuidedSessionState.start(
+            LogDraft(slots = listOf(slot(1, "back_squat", "squat", "2×5 @ 185 lb"), slot(2, "row", "monostructural", "1×45 s"))),
+        )
+        val firstSet = draft.slots[0].sets[0].id
+        val (once, applied) = GuidedSessionState.completeSetExternally(draft, firstSet, TrainingMethodology.STRENGTH, start)
+        assertTrue(applied)
+        assertEquals(listOf(true, false), once.slots[0].sets.map { it.isCompleted })
+        assertEquals(GuidedPhase.REST, once.guided?.phase)
+
+        val (twice, repeated) = GuidedSessionState.completeSetExternally(once, firstSet, TrainingMethodology.STRENGTH, start + 1)
+        assertFalse(repeated)
+        assertEquals(once, twice)
+    }
+
+    @Test
+    fun externalSetDoneOnTheLastSetEndsRest() {
+        var draft = GuidedSessionState.start(
+            LogDraft(slots = listOf(slot(1, "back_squat", "squat", "2×5 @ 185 lb"), slot(2, "row", "monostructural", "1×45 s"))),
+        )
+        repeat(2) { draft = GuidedSessionState.completeSet(draft, TrainingMethodology.STRENGTH, start) }
+        val lastSet = draft.slots[1].sets[0].id
+        val (done, applied) = GuidedSessionState.completeSetExternally(draft, lastSet, TrainingMethodology.STRENGTH, start)
+        assertTrue(applied)
+        assertEquals(GuidedPhase.FINISHED, done.guided?.phase)
+        assertNull(done.guided?.restEndsAt)
+        assertFalse(GuidedSessionState.completeSetExternally(done, lastSet, TrainingMethodology.STRENGTH, start).second)
+    }
+
+    @Test
     fun draftRoundTripSurvivesRelaunch() {
         var draft = GuidedSessionState.completeSet(GuidedSessionState.start(strengthDraft), TrainingMethodology.STRENGTH, start)
         draft = GuidedSessionState.adjustRest(draft, 15, TrainingMethodology.STRENGTH, at(1.0))

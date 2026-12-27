@@ -164,6 +164,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         val workout = _state.value.logWorkout ?: return
         val score = scoreText.filter { it.isDigit() }.toIntOrNull()?.coerceIn(0, 100) ?: 0
         viewModelScope.launch {
+            app.guided.stop()
             val (result, healthError) = repo.completeSession(
                 workoutId = workout.workout.id,
                 score = score,

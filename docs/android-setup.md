@@ -42,7 +42,7 @@ After Log **SAVE RESULT** or **Skip**, the Room result is saved first. If the to
 
 More can also read recent exercise sessions, today’s exercise duration, and today’s active calories when those read permissions are granted. Read permission is separate from the write.
 
-Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_BURNED`, and `VIBRATE` (rest-end vibration in the guided session; granted at install). The privacy rationale activity is `PermissionsRationaleActivity`.
+Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_BURNED`, `VIBRATE` (rest-end vibration in the guided session; granted at install), and `POST_NOTIFICATIONS` (the ongoing guided notification and **Rest done**; Android 13 and later ask the first time the guided screen opens). `GuidedActionReceiver` is a non-exported receiver for the notification actions and the rest-end alarm. The alarm is inexact (`setAndAllowWhileIdle`), so no exact-alarm permission is declared. The privacy rationale activity is `PermissionsRationaleActivity`.
 
 ## What stays on iPhone
 
@@ -58,7 +58,7 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 | `ui/onboarding/` | `OnboardingScreen`, `OnboardingViewModel`, `SetupAgainSection` (More) |
 | `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
 | `ui/today/` | `TodayScreen` (**Start session** / **Log without guide**), `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
-| `ui/session/` | `GuidedSessionScreen` (full-screen guided session over Today), `GuidedSessionViewModel` (draft-backed state and the timer ticker), `RestAlert` (tone and vibration at rest end) |
+| `ui/session/` | `GuidedSessionScreen` (full-screen guided session over Today), `GuidedSessionViewModel` (draft-backed state and the timer ticker), `RestAlert` (tone and vibration at rest end), `GuidedSessionController` + `GuidedNotifier` (ongoing notification, actions, rest-end alarm), `GuidedActionReceiver` |
 | `ui/progress/` | `ProgressScreen` (summary, filters, PR board, weekly volume, history), `ProgressDetailScreens` (session and movement detail), `ProgressCharts` (Compose `Canvas` bar and line charts, no chart library), `ProgressViewModel` |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen. `ui/log/` holds `LogScreen`, `SetRow`, and `LogViewModel`; `ui/more/LoggingSection.kt` is More → Logging |
 | `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
@@ -99,7 +99,10 @@ Guided session parity lives in `GuidedSessionParityTest.kt`, with the same table
 | Rest by methodology | `RestDefaults` | `RestDefaults` |
 | Guided state machine (draft-backed) | `GuidedSessionState` | `GuidedSessionState` |
 | Rest end while the app is open | Haptic and sound | Tone and vibration (`VIBRATE` permission) |
-| Rest end in the background | Local notification | Not yet (ongoing notification comes with the Live Activity work) |
+| Rest end in the background | Local notification and the Live Activity | Ongoing notification with a countdown, plus a **Rest done** alert from an inexact alarm |
+| **Set done** outside the app | Live Activity (Lock Screen, Dynamic Island) and Watch | Ongoing notification actions **Set done** and **Skip rest** |
+| Repeated or late outside tap | Ignored (`completeSetExternally` checks the set id) | Ignored (same rule) |
+| Barbell prescriptions | No plate-size stamp (`PrescriptionTuning`, `BarbellStampTests`) | Same (`BarbellStampParityTest`) |
 
 `data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows and migrates to version 2, writes version 2 rows and migrates to version 3 (nothing taken on existing workouts), migrates version 1 rows through version 4 and checks that version 4 keeps existing results and adds an empty `set_results`, migrates version 4 to 5 (existing users marked onboarded with the built-in week), validates each step against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. `data/BusyGymRepositoryTest.kt` checks that the overlay is saved on the workout and never changes the gym's equipment rows. No emulator is needed; see [testing.md](./testing.md). `data/SetLogRepositoryTest.kt` proves that re-saving a result or slot result keeps its set rows, that Save records the performed (adapted) movement with its planned key, that drafts reopen, that an Equipment taken swap clears only that slot's draft sets, and that last time reads saved sets.
 

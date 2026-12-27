@@ -26,7 +26,8 @@ struct SessionLiveActivity: Widget {
                     .padding(.leading, 4)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    RestCountdown(state: context.state, isStale: context.isStale, size: 28)
+                    // The island's rounded corner clips a label here, so the countdown stands alone.
+                    RestCountdown(state: context.state, isStale: context.isStale, size: 28, showsLabel: false)
                         .padding(.trailing, 4)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
@@ -129,6 +130,7 @@ private struct RestCountdown: View {
     let state: SessionActivityAttributes.ContentState
     let isStale: Bool
     let size: CGFloat
+    var showsLabel = true
 
     var body: some View {
         if state.isFinished {
@@ -137,9 +139,11 @@ private struct RestCountdown: View {
                 .foregroundStyle(LiveActivityTheme.steel)
         } else if state.isResting, !isStale, let range = restRange(state) {
             VStack(alignment: .trailing, spacing: 0) {
-                Text("REST")
-                    .font(.caption2.weight(.bold))
-                    .foregroundStyle(LiveActivityTheme.steel)
+                if showsLabel {
+                    Text("REST")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(LiveActivityTheme.steel)
+                }
                 Text(timerInterval: range, countsDown: true)
                     .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
                     .foregroundStyle(.white)

@@ -86,6 +86,23 @@ object GuidedSessionState {
         return markDone(next, slotIndex, setIndex, methodology, now)
     }
 
+    /**
+     * **Set done** from outside the guided screen (the ongoing notification). The tap names the set it saw, so a
+     * repeated or late tap that no longer matches the current open set is ignored. Returns the draft and whether it applied.
+     */
+    fun completeSetExternally(
+        draft: LogDraft,
+        expectedSetId: String,
+        methodology: TrainingMethodology,
+        now: Double,
+    ): Pair<LogDraft, Boolean> {
+        val started = start(draft)
+        val slot = currentSlot(started) ?: return draft to false
+        val setIndex = currentSetIndex(started) ?: return draft to false
+        if (slot.sets[setIndex].id != expectedSetId) return draft to false
+        return completeSet(started, methodology, now) to true
+    }
+
     /** The checklist's done check. Marking a set done starts rest like **Set done**; clearing it reopens the set. */
     fun toggleSet(draft: LogDraft, slotId: String, setId: String, methodology: TrainingMethodology, now: Double): LogDraft {
         val next = start(draft)

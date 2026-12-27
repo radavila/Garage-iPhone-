@@ -23,16 +23,16 @@ Internal identifiers that stay unchanged: repo `Garage-iPhone-`, schemes/targets
 
 1. Clone the repo and open `Garage.xcodeproj` in Xcode.
 2. Select the **Garage** scheme and an iPhone simulator (or device).
-3. Set your Apple **Development Team** (Signing & Capabilities) on **Garage** and **GarageWatch** before running on device. Confirm **HealthKit** and **iCloud (CloudKit)** are listed under the iPhone target.
+3. Set your Apple **Development Team** (Signing & Capabilities) on **Garage**, **GarageWatch**, and **SweatBuddyLiveActivity** before running on device. Confirm **HealthKit** and **iCloud (CloudKit)** are listed under the iPhone target. The Live Activity extension needs its own App ID first; see [Live Activity signing](#live-activity-signing-one-time-apple-developer-step).
 4. Press **Run** (⌘R).
 
 ### Apple Watch companion
 
 1. Prefer launching **Sweat Buddy** (Garage scheme) on the paired iPhone first (seeds today + starts WatchConnectivity).
 2. Select the **GarageWatch** scheme and a **Watch** destination (simulator or device).
-3. Run (⌘R). Today’s adapted session, active gym name, a **Last:** line per slot (for example `Last: 3×5 @ 185 lb`), Start / Complete (optional score), and **Full log on iPhone** handoff appear on the wrist. After a wrist save, Watch shows the same **Session complete** celebration; **Completed** records the time domain.
+3. Run (⌘R). Today’s adapted session, active gym name, a **Last:** line per slot (for example `Last: 3×5 @ 185 lb`), Start / Complete (optional score), and **Full log on iPhone** handoff appear on the wrist. While a guided session runs on the phone, a card shows the current slot, set n of m, the rest countdown, and **Set done**. After a wrist save, Watch shows the same **Session complete** celebration; **Completed** records the time domain.
 
-Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
+Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp` · Live Activity extension `com.garage.Garage.LiveActivity`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
 
 ### Android
 
@@ -41,15 +41,15 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`.
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers first-run setup, Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers first-run setup, Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken, and an ongoing rest notification with **Set done** and **Skip rest**), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine), Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary) |
-| Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary) |
+| Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build (the Garage scheme also builds and embeds the `SweatBuddyLiveActivity` extension) |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -207,6 +207,7 @@ When something in the gym is in use, swap it for today's session without editing
 - Swapped slots read **Swapped · bench taken** (taken this session) instead of **Adapted · was Bench press** (the gym doesn't have it). Tapping the label explains it, for example “Dumbbell press keeps the press pattern. Taken this session: bench.” The Watch shows the same label.
 - The overlay is saved on that day's workout (`Workout.unavailableEquipmentKeys`, Android `workouts.unavailableEquipmentJson`). It survives relaunch, carries over if today's session is rebuilt, and never changes `Gym` or `GymEquipment`. It can change until the session is **Completed**, including after Start. Log suggestions and the scaling check use the swapped plan.
 - The guided session has the same **Equipment taken** action for its current slot; logged sets on a slot that swaps are cleared after a confirm.
+- Barbell lifts never get a load stamp. A plate size is not a working load, so `5×5 @ RPE 7` stays as written instead of reading `5×5 @ RPE 7 · 25 lb`. Older plans that still end in a plate size lighter than the gym's lightest bar drop it when Today renders them; coach loads at or above the bar (`5×5 · 135 lb`) stay, and **Lighter** / **Heavier** never step them into plate sizes.
 - A swapped-in movement with no loadable gear drops the planned movement's load stamp (Goblet squat `4×8 · 30 lb` becomes Air squat `4×8`). This applies to gym adaptation too.
 
 | Equipment taken | Busy gym | Today after swaps |
@@ -246,11 +247,39 @@ On-device how-to for all 41 catalog movements, on iPhone and Android, with no ne
 | **Bar weights** | The barbell row in gym edit lists the bars this gym has (for example 35 lb and 45 lb). Empty means one 45 lb bar, or 20 kg when the plates are in kg; **Fill typical set** writes that default. Plate counts are not tracked. |
 | **Equipment taken** | **Equipment taken** in the session reuses the session-only swap. If the slot already has logged sets, a confirm says they are cleared when it swaps; sets never move to a different movement. |
 | **Progress** | Saved in the Log draft on the workout, so it survives backgrounding and relaunch. Today then shows **Resume session**. **Close** keeps everything. **Finish** opens Log prefilled with the same sets, then the usual celebration, New best, and scaling flow. |
-| **Alerts** | iPhone keeps the screen awake, plays a haptic and sound when rest ends in the app, and schedules a local notification for the rest end (permission is asked the first time rest starts). Android keeps the screen on and plays a tone and vibration while the session is open. The Lock Screen Live Activity, an Android ongoing notification, and a Watch **Set done** tap come later. |
+| **Alerts** | iPhone keeps the screen awake, plays a haptic and sound when rest ends in the app, and schedules a local notification for the rest end (permission is asked the first time rest starts). Android keeps the screen on and plays a tone and vibration while the session is open, and posts a **Rest done** alert from the rest-end alarm when it is not. |
+| **Outside the app** | See [Live Activity, ongoing notification, and Watch](#live-activity-ongoing-notification-and-watch). |
 
 | Today | Set checklist + plate math | Rest | Closest here | Equipment taken | Bar weights |
 |---|---|---|---|---|---|
 | <img src="docs/screenshots/today-start-session.png" alt="Today with Start session" width="140" /> | <img src="docs/screenshots/guided-session.png" alt="Guided session set checklist with plate math" width="140" /> | <img src="docs/screenshots/guided-rest.png" alt="Guided session rest countdown" width="140" /> | <img src="docs/screenshots/guided-closest-here.png" alt="Closest buildable loads" width="140" /> | <img src="docs/screenshots/guided-equipment-taken.png" alt="Guided session after Equipment taken" width="140" /> | <img src="docs/screenshots/gym-bar-weights.png" alt="Gym edit Bar weights" width="140" /> |
+
+### Live Activity, ongoing notification, and Watch
+
+The rest countdown and the next set stay visible outside the app. Every **Set done** tap from these surfaces goes through the same state machine as the guided view. The tap carries the id of the set it showed, so a repeated or late tap that no longer matches the next open set is ignored and never marks two sets.
+
+| Surface | What it shows | Actions |
+|---|---|---|
+| **iPhone Lock Screen** (Live Activity) | Movement, slot n of m, set n of m with load and reps, **Up next**, a rest countdown with a progress bar | **Set done** (an App Intent that runs in the app's process; works from the Lock Screen) |
+| **Dynamic Island** | Compact: icon and rest countdown (or set n/m). Expanded: movement, set line, countdown, **Up next** | **Set done** |
+| **Android ongoing notification** | `1. Back squat` · `Set 2 of 5 · 185 lb × 5 · Lower Strength`, with a countdown chronometer during rest | **Set done**, **Skip rest**. An inexact rest-end alarm (`AlarmManager.setAndAllowWhileIdle`, no exact-alarm permission) posts **Rest done**. Android 13 and later ask for notification permission the first time the guided session opens. |
+| **Apple Watch** | A guided card on Today: current slot, set n of m, rest countdown | **Set done** sends `completeSet` to the phone. A haptic plays at rest end while the Watch app is open. |
+
+- The Live Activity starts when the guided view opens and updates with local `Activity.update` calls (no push server). It turns stale at rest end, so the Lock Screen reads **Rest done** even if the app is suspended. It ends when the session is saved or skipped, and launch ends any activity left from a completed session. **Close** keeps it, like the guided progress. On watchOS 11 and later the system also shows it in the Smart Stack.
+- The Android notification follows the same rules: it updates on every guided change, stays after **Close**, and is removed on Save or Skip.
+
+| Lock Screen | Dynamic Island (expanded) | Dynamic Island (compact) |
+|---|---|---|
+| <img src="docs/screenshots/live-activity-lock-screen.png" alt="Live Activity on the Lock Screen" width="200" /> | <img src="docs/screenshots/live-activity-island-expanded.png" alt="Expanded Dynamic Island with Set done" width="200" /> | <img src="docs/screenshots/live-activity-island-compact.png" alt="Compact Dynamic Island with rest countdown" width="200" /> |
+
+#### Live Activity signing (one-time Apple Developer step)
+
+The extension target `SweatBuddyLiveActivity` builds, tests, and runs on the Simulator unsigned or ad-hoc signed (`CODE_SIGN_IDENTITY=-`). Installing on a device, TestFlight, or the App Store needs its App ID on the team's Apple Developer account first:
+
+1. In [Certificates, Identifiers & Profiles](https://developer.apple.com/account/resources/identifiers/list), add an **App ID** (type **App**) with the explicit bundle ID **`com.garage.Garage.LiveActivity`** and a description such as "Sweat Buddy Live Activity". It must stay a child of the app's `com.garage.Garage`.
+2. Enable **no capabilities** on it. Live Activities need no capability: updates are local, there is no push, and the intent runs in the app, so no App Group and no Push Notifications are required. The app's existing App ID `com.garage.Garage` also needs no new capability; `NSSupportsLiveActivities` is an Info.plist key already set on the app target.
+3. In Xcode, select the **SweatBuddyLiveActivity** target → **Signing & Capabilities**, choose the same **Team** as **Garage**, and keep **Automatically manage signing** on. Xcode creates the development and distribution profiles. (With automatic signing, Xcode can register the App ID itself the first time; step 1 makes it explicit.) If the team signs manually, create a Development and an App Store profile for `com.garage.Garage.LiveActivity` and select them on the target.
+4. Archive the **Garage** scheme as usual. The extension is embedded in the app (`PlugIns/SweatBuddyLiveActivity.appex`), so no separate App Store Connect record is needed.
 
 ## Logging
 
@@ -314,8 +343,9 @@ Garage/                 # iPhone app
   Services/             # AdaptationEngine, set logging rules + LastTimeService, guided session (GuidedSessionState, RestDefaults, PlateMath), ProgressService + OneRepMaxEstimator, Watch bridge/builder, HealthKit, CloudSync, …
   Views/                # Onboarding, Today (incl. TodaySlotRow), Session (guided session), Week, Gyms, More, Log (SlotLogCard, SetRowView), Progress, Guide
 GarageTests/            # XCTest unit tests hosted in Garage.app
-GarageShared/           # Codable WatchConnectivity payload (both targets)
-GarageWatch/            # watchOS companion (Today + simple log)
+GarageShared/           # Codable WatchConnectivity payload (phone + Watch); Live Activity attributes and Set done intent (phone + extension)
+GarageWatch/            # watchOS companion (Today, simple log, guided Set done)
+SweatBuddyLiveActivity/ # Widget extension: guided Live Activity on the Lock Screen and Dynamic Island
 docs/                   # Phases, Watch setup, Android setup, coach import schema, mockups
 docs/examples/          # Sample coach import JSON
 docs/screenshots/       # Phase 0 mockup PNGs and live feature screenshots (onboarding, movement guide, logging, progress)
@@ -344,9 +374,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 11. Set-level logging (sets, effort, last time, drafts, optional score) | Shipped |
 | 12. Guided session, in-app (set checklist, rest timer, plate math, Bar weights) | Shipped |
 | 13. Progress tab (history, PR board, estimated 1RM, charts, per-gym filter) | Shipped |
-| Later | Live Activity, Android ongoing rest notification, and a Watch **Set done** tap; multiplayer / live coach push; Wear OS and Android backup |
+| 14. Guided session outside the app (Live Activity, Android ongoing notification, Watch **Set done**) | Shipped |
+| Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds the **Progress** tab on iPhone and Android: history, session detail, a PR board with estimated 1RM, per-movement charts, weekly volume by pattern, and gym, range, and pattern filters. It reads the existing results and set rows, so there is no SwiftData or Room schema change and no Watch change. Android gains a Kotlin port of the iPhone record rules.
+This change keeps the guided session visible outside the app: an iPhone Live Activity (Lock Screen and Dynamic Island) with **Set done**, an Android ongoing rest notification with **Set done** and **Skip rest**, and a Watch guided card with **Set done**. It also stops stamping plate sizes onto barbell prescriptions. No SwiftData or Room schema change; the Watch payload gains optional fields and stays version 1. Device installs wait on one Apple Developer step: [Live Activity signing](#live-activity-signing-one-time-apple-developer-step).
 
 ## Phase 0 mockups
 
@@ -378,5 +409,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), first-run onboarding (#23), set-level logging (#24), and the in-app guided session (#25). This change adds the Progress tab.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), first-run onboarding (#23), set-level logging (#24), the in-app guided session (#25), and the Progress tab (#26). This change adds the Live Activity, the Android ongoing notification, and Watch **Set done**.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

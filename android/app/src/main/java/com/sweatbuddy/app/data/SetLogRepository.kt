@@ -170,6 +170,9 @@ class SetLogRepository(
         saveDraft(workoutId, session.draft)
     }
 
+    /** The saved draft as is, without reconciling it against today's render. */
+    suspend fun savedDraft(workoutId: String): LogDraft? = LogDraft.decode(dao.draft(workoutId))
+
     suspend fun saveDraft(workoutId: String, draft: LogDraft) {
         dao.saveDraft(workoutId, draft.encode())
     }

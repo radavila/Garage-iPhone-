@@ -10,6 +10,7 @@ Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iP
 | **Active gym** | Name from phone `UserSettings.activeGymId` |
 | **Start** | Local “in progress” state + phone persists `Workout.startedAt` |
 | **Complete** | Optional wrist score (Digital Crown / steppers; starts blank, and blank saves as 0 = not scored) → phone marks workout complete + `SessionResult` score. This simple log writes no slot or set rows. Watch then shows compact **Session complete**. If Sweat Buddy on iPhone is in the foreground, the phone also shows the full celebration. **Completed** on Watch records duration and time domain. After that finish moment, Watch can show the one-line **Scaling** fit the phone wrote. |
+| **Guided session** | While a guided session runs on the phone, a card at the top of Today shows the current slot, set n of m with its load and reps, and the rest countdown (`WatchWorkoutPayload.guided`, optional). **Set done** sends `completeSet` with the set's id; the phone applies it only if that set is still the next open one, then republishes. A haptic plays at rest end while the Watch app is open. On watchOS 11 and later the phone's Live Activity also appears in the Smart Stack. |
 | **Full log on iPhone** | Asks phone to open the full Log results sheet for set-by-set logging. Saving or skipping on the phone shows the phone celebration. Watch shows the compact celebration when the completed session arrives. |
 
 Non-goals (v1): gym inventory editing, coach import, iCloud toggle, Health connect UI, complications.
@@ -26,6 +27,7 @@ Bundle IDs:
 
 - iPhone: `com.garage.Garage`
 - Watch: `com.garage.Garage.watchkitapp`
+- Live Activity extension (iPhone): `com.garage.Garage.LiveActivity` (needs its App ID registered before device installs; see the README's Live Activity signing step)
 
 The **Garage** scheme embeds `GarageWatch.app` under the iPhone app’s Watch content. Building Garage also builds the companion.
 
@@ -42,12 +44,12 @@ WatchSessionBuilder ──► WatchTodayPayload
         │
 PhoneWatchBridge ── WCSession.updateApplicationContext ──► WatchSessionStore
         ▲                                                      │
-        └── WCSession messages (start / complete / openLog / finishCelebration) ◄──┘
+        └── WCSession messages (start / complete / openLog / finishCelebration / completeSet) ◄──┘
 ```
 
-Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). New fields are optional and additive, so `payloadVersion` stays 1 and older Watch builds keep decoding: `WatchSlotPayload.lastTime` is a ready-to-show string, and `loggedScore` is nil when the session was not scored. Pattern/equipment language only — no branded methodology company names.
+Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). New fields are optional and additive, so `payloadVersion` stays 1 and older Watch builds keep decoding: `WatchSlotPayload.lastTime` is a ready-to-show string, `loggedScore` is nil when the session was not scored, and `WatchWorkoutPayload.guided` is nil unless a guided session is running. `WatchPhoneMessage.setId` is set only for `completeSet`. Pattern/equipment language only — no branded methodology company names.
 
 ## Offline / unpaired
 
 - If the phone is unreachable, Start/Complete queue via `transferUserInfo` when possible.
-- DEBUG builds show a small preview session when no application context has arrived yet so UI can be reviewed in Simulator alone.
+- DEBUG builds show a small preview session when no application context has arrived yet so UI can be reviewed in Simulator alone. Launch with `-GarageWatchGuidedPreview` to add a resting guided card to that preview.
