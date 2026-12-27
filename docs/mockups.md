@@ -24,6 +24,13 @@ Set-level Log on the iPhone simulator: each card shows the performed movement, i
 
 ![Log results with sets](./screenshots/log-sets.png)
 
+### Progress (shipped)
+Fifth tab on the iPhone simulator: this week’s sessions, sets, and conditioning minutes; gym, range, and pattern filters; the PR board with best load, estimated 1RM, reps at best load, and fastest time. Values read from older free-text logs carry a **from notes** badge. Tapping a card opens the movement chart; tapping a history row opens the session.
+
+![Progress tab](./screenshots/progress.png)
+
+![Back squat estimated 1RM chart](./screenshots/progress-movement.png)
+
 ## Gyms + adaptation
 
 ### Gyms management

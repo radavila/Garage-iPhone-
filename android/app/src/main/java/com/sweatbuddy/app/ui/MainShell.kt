@@ -11,6 +11,7 @@ import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.FitnessCenter
 import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.outlined.ShowChart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -36,6 +37,7 @@ import com.sweatbuddy.app.ui.log.LogScreen
 import com.sweatbuddy.app.ui.log.LoggedCard
 import com.sweatbuddy.app.ui.log.ScalingResultCard
 import com.sweatbuddy.app.ui.more.MoreScreen
+import com.sweatbuddy.app.ui.progress.ProgressScreen
 import com.sweatbuddy.app.ui.theme.SweatColors
 import com.sweatbuddy.app.ui.today.GymSwitcherDialog
 import com.sweatbuddy.app.ui.today.TodayScreen
@@ -77,8 +79,9 @@ internal fun MainShell(
                         )
                         NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Outlined.Place, "Today") }, label = { Text("Today") }, colors = colors, modifier = Modifier.testTag("tab-today"))
                         NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Outlined.CalendarMonth, "Week") }, label = { Text("Week") }, colors = colors, modifier = Modifier.testTag("tab-week"))
-                        NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Outlined.FitnessCenter, "Gyms") }, label = { Text("Gyms") }, colors = colors, modifier = Modifier.testTag("tab-gyms"))
-                        NavigationBarItem(tab == 3, { tab = 3 }, { Icon(Icons.Outlined.MoreHoriz, "More") }, label = { Text("More") }, colors = colors, modifier = Modifier.testTag("tab-more"))
+                        NavigationBarItem(tab == 2, { tab = 2 }, { Icon(Icons.Outlined.ShowChart, "Progress") }, label = { Text("Progress") }, colors = colors, modifier = Modifier.testTag("tab-progress"))
+                        NavigationBarItem(tab == 3, { tab = 3 }, { Icon(Icons.Outlined.FitnessCenter, "Gyms") }, label = { Text("Gyms") }, colors = colors, modifier = Modifier.testTag("tab-gyms"))
+                        NavigationBarItem(tab == 4, { tab = 4 }, { Icon(Icons.Outlined.MoreHoriz, "More") }, label = { Text("More") }, colors = colors, modifier = Modifier.testTag("tab-more"))
                     }
                 }
             },
@@ -101,7 +104,8 @@ internal fun MainShell(
                         viewModel.previewGenerate()
                         confirmGenerate = true
                     }, onMethodology = { id, methodology -> viewModel.setMethodologyOverride(id, methodology) })
-                    tab == 2 -> GymsScreen(state, onOpen = { gymEditorId = it }, onCreate = { showCreateGym = true })
+                    tab == 2 -> ProgressScreen()
+                    tab == 3 -> GymsScreen(state, onOpen = { gymEditorId = it }, onCreate = { showCreateGym = true })
                     else -> MoreScreen(
                         viewModel = viewModel,
                         state = state,
