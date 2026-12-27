@@ -28,6 +28,8 @@ struct MoreView: View {
 
                 fitnessSection
 
+                MovementGuideMoreSection()
+
                 GenerateWeekSection()
 
                 CloudSyncView(sync: cloudSync)

@@ -1,0 +1,898 @@
+{
+  "version": 1,
+  "movements": [
+    {
+      "key": "back_squat",
+      "patternArt": "squat",
+      "summary": "A barbell squat with the bar resting across the upper back. It trains the legs and trunk together and is a main strength builder in the squat pattern.",
+      "cues": [
+        "Set the bar on the upper back, grip tight, and brace your trunk before each rep.",
+        "Sit down and slightly back, knees tracking over the toes.",
+        "Drive up through the whole foot, keeping the chest and hips rising together."
+      ],
+      "faults": [
+        { "fault": "Hips shoot up first and the chest drops out of the bottom.", "fix": "Lighten the load and lead with the chest and upper back as you stand." },
+        { "fault": "Heels lift or weight shifts to the toes.", "fix": "Keep the whole foot planted and control the lowering." }
+      ],
+      "easier": [
+        { "movementKey": "goblet_squat" },
+        { "movementKey": "box_squat" }
+      ],
+      "harder": [
+        { "movementKey": "front_squat" },
+        { "text": "Pause back squat: hold two seconds at the bottom", "needs": ["barbell", "plates", "rack"] }
+      ]
+    },
+    {
+      "key": "front_squat",
+      "patternArt": "squat",
+      "summary": "A barbell squat with the bar held on the front of the shoulders. The front load keeps the torso upright and asks more of the upper back and trunk.",
+      "cues": [
+        "Rest the bar on the front of the shoulders with elbows high.",
+        "Brace, then sit straight down between the heels.",
+        "Keep the elbows up as you drive out of the bottom."
+      ],
+      "faults": [
+        { "fault": "Elbows drop and the bar rolls forward.", "fix": "Think elbows up the whole rep, and use a lighter load until you can hold the position." }
+      ],
+      "easier": [
+        { "movementKey": "goblet_squat" },
+        { "text": "Front squat with an empty bar", "needs": ["barbell", "rack"] }
+      ],
+      "harder": [
+        { "text": "Pause front squat: hold two seconds at the bottom", "needs": ["barbell", "plates", "rack"] }
+      ]
+    },
+    {
+      "key": "goblet_squat",
+      "patternArt": "squat",
+      "summary": "A squat holding one dumbbell vertically at the chest. The front load makes it easy to find an upright, balanced squat.",
+      "cues": [
+        "Hold the dumbbell close to the chest with both hands under the top end.",
+        "Sit down between the knees, keeping the chest tall.",
+        "Stand up by pressing the floor away through the whole foot."
+      ],
+      "faults": [
+        { "fault": "The dumbbell drifts away from the body.", "fix": "Keep it touching the chest and elbows tucked in." }
+      ],
+      "easier": [
+        { "movementKey": "air_squat" },
+        { "text": "Goblet squat to a box", "needs": ["dumbbells", "box"] }
+      ],
+      "harder": [
+        { "movementKey": "front_squat" },
+        { "text": "Goblet squat with a three-second lowering", "needs": ["dumbbells"] }
+      ]
+    },
+    {
+      "key": "air_squat",
+      "patternArt": "squat",
+      "summary": "A bodyweight squat. It builds the squat pattern, leg endurance, and the range of motion every loaded squat depends on.",
+      "cues": [
+        "Feet about shoulder width, toes turned out slightly.",
+        "Reach the hips back and down while the arms come forward for balance.",
+        "Stand all the way up and squeeze the glutes at the top."
+      ],
+      "faults": [
+        { "fault": "Knees cave inward as you stand.", "fix": "Push the knees out over the toes and slow the tempo." }
+      ],
+      "easier": [
+        { "text": "Squat to a box, standing up without bouncing", "needs": ["box"] },
+        { "text": "Shallower squat holding a post or rack for balance", "needs": ["floor_space"] }
+      ],
+      "harder": [
+        { "movementKey": "goblet_squat" },
+        { "text": "Jump squat: land softly and reset each rep", "needs": ["floor_space"] }
+      ]
+    },
+    {
+      "key": "box_squat",
+      "patternArt": "squat",
+      "summary": "A barbell back squat to a box set at the target depth. The box teaches sitting back and gives a consistent depth every rep.",
+      "cues": [
+        "Brace with the bar on the upper back and reach the hips back to the box.",
+        "Touch the box under control; stay tight without fully relaxing.",
+        "Drive up from the box through the whole foot."
+      ],
+      "faults": [
+        { "fault": "Dropping onto the box.", "fix": "Lower with control so you touch the box, not crash onto it." }
+      ],
+      "easier": [
+        { "text": "Bodyweight squat to a box", "needs": ["box"] },
+        { "movementKey": "goblet_squat" }
+      ],
+      "harder": [
+        { "movementKey": "back_squat" }
+      ]
+    },
+    {
+      "key": "lunges",
+      "patternArt": "squat",
+      "summary": "Alternating forward steps into a split squat, traveling across the floor. Lunges train each leg on its own and challenge balance.",
+      "cues": [
+        "Step forward far enough that both knees can bend to about 90 degrees.",
+        "Lower the back knee toward the floor with the torso tall.",
+        "Push through the front foot to bring the back leg through."
+      ],
+      "faults": [
+        { "fault": "Front heel lifts and the knee drives far past the toes.", "fix": "Take a longer step and keep the front heel down." }
+      ],
+      "easier": [
+        { "text": "Reverse lunge in place, holding a support if needed", "needs": ["floor_space"] },
+        { "movementKey": "air_squat" }
+      ],
+      "harder": [
+        { "text": "Walking lunge holding dumbbells at the sides", "needs": ["dumbbells"] }
+      ]
+    },
+    {
+      "key": "dumbbell_thruster",
+      "patternArt": "squat",
+      "summary": "A front squat with dumbbells at the shoulders that flows straight into an overhead press. It links the squat and press into one conditioning movement.",
+      "cues": [
+        "Hold the dumbbells on the shoulders with elbows slightly forward.",
+        "Squat down, then stand up fast and use that drive to press overhead.",
+        "Finish with arms locked out and biceps by the ears, then return to the shoulders."
+      ],
+      "faults": [
+        { "fault": "Pressing before standing up.", "fix": "Let the legs finish the drive first, then press." }
+      ],
+      "easier": [
+        { "movementKey": "goblet_squat" },
+        { "text": "Thruster with lighter dumbbells", "needs": ["dumbbells"] }
+      ],
+      "harder": [
+        { "text": "Barbell thruster", "needs": ["barbell", "plates"] },
+        { "movementKey": "wall_ball" }
+      ]
+    },
+    {
+      "key": "deadlift",
+      "patternArt": "hinge",
+      "summary": "Lifting a loaded barbell from the floor to standing. It is the main strength builder for the hinge pattern, training the back of the legs, back, and grip.",
+      "cues": [
+        "Bar over the middle of the foot, shins close, hands just outside the legs.",
+        "Brace, pull the slack out of the bar, and keep the back flat.",
+        "Push the floor away and stand tall with the bar close to the legs."
+      ],
+      "faults": [
+        { "fault": "Back rounds as the bar leaves the floor.", "fix": "Reduce the load, brace harder, and take the slack out before you pull." },
+        { "fault": "Bar drifts forward away from the legs.", "fix": "Keep the bar brushing the shins and thighs the whole way." }
+      ],
+      "easier": [
+        { "text": "Kettlebell deadlift from the floor", "needs": ["kettlebells"] },
+        { "text": "Rack pull from just below the knee", "needs": ["barbell", "plates", "rack"] }
+      ],
+      "harder": [
+        { "text": "Pause deadlift: hold one second just off the floor", "needs": ["barbell", "plates"] },
+        { "text": "Deficit deadlift standing on a plate", "needs": ["barbell", "plates"] }
+      ]
+    },
+    {
+      "key": "romanian_deadlift",
+      "patternArt": "hinge",
+      "summary": "A hinge that starts standing and lowers the bar along the thighs with soft knees. It targets the hamstrings and glutes through a long range.",
+      "cues": [
+        "Start tall with soft knees and the bar against the thighs.",
+        "Push the hips back while the bar slides down the legs.",
+        "Stop when the hamstrings are stretched and the back is still flat, then drive the hips forward."
+      ],
+      "faults": [
+        { "fault": "Bending the knees into a squat.", "fix": "Keep the knee angle fixed and send the hips back instead." }
+      ],
+      "easier": [
+        { "movementKey": "hip_hinge" },
+        { "text": "Dumbbell Romanian deadlift", "needs": ["dumbbells"] }
+      ],
+      "harder": [
+        { "text": "Single-leg Romanian deadlift with dumbbells", "needs": ["dumbbells"] },
+        { "text": "Romanian deadlift with a three-second lowering", "needs": ["barbell", "plates"] }
+      ]
+    },
+    {
+      "key": "kettlebell_swing",
+      "patternArt": "hinge",
+      "summary": "A fast, repeated hip hinge that swings a kettlebell to about chest height. The power comes from the hips, not the arms.",
+      "cues": [
+        "Hike the bell back between the legs like a football snap.",
+        "Snap the hips forward to float the bell; arms just guide it.",
+        "Stand tall and brace at the top, then let the bell fall back into the hinge."
+      ],
+      "faults": [
+        { "fault": "Squatting the swing or lifting with the arms.", "fix": "Keep the shins near vertical and drive with a hard hip snap." }
+      ],
+      "easier": [
+        { "movementKey": "hip_hinge" },
+        { "text": "Kettlebell deadlift", "needs": ["kettlebells"] }
+      ],
+      "harder": [
+        { "text": "Single-arm swing or a heavier bell", "needs": ["kettlebells"] }
+      ]
+    },
+    {
+      "key": "good_morning",
+      "patternArt": "hinge",
+      "summary": "A barbell hinge with the bar on the upper back, bowing forward from the hips. It builds the hamstrings and the back's ability to hold position.",
+      "cues": [
+        "Bar on the upper back, soft knees, trunk braced.",
+        "Push the hips back and lower the chest while the back stays flat.",
+        "Drive the hips forward to stand tall."
+      ],
+      "faults": [
+        { "fault": "Lowering past the point where the back can stay flat.", "fix": "Shorten the range and use a lighter bar." }
+      ],
+      "easier": [
+        { "movementKey": "hip_hinge" },
+        { "text": "Banded good morning", "needs": ["bands"] }
+      ],
+      "harder": [
+        { "text": "Pause good morning: hold one second at the bottom", "needs": ["barbell", "plates"] }
+      ]
+    },
+    {
+      "key": "hip_hinge",
+      "patternArt": "hinge",
+      "summary": "A bodyweight drill for the hinge pattern: hips back, flat back, soft knees. It grooves the position used by deadlifts and swings.",
+      "cues": [
+        "Stand tall with hands on the hips and soft knees.",
+        "Push the hips back as the chest tips forward, keeping the back flat.",
+        "Squeeze the glutes to return to standing."
+      ],
+      "faults": [
+        { "fault": "Rounding the back to reach lower.", "fix": "Stop when the hips stop moving back; depth comes from the hips." }
+      ],
+      "easier": [
+        { "text": "Wall hinge: reach the hips back to touch a wall", "needs": ["floor_space"] }
+      ],
+      "harder": [
+        { "movementKey": "kettlebell_swing" },
+        { "text": "Single-leg hip hinge", "needs": ["floor_space"] }
+      ]
+    },
+    {
+      "key": "strict_press",
+      "patternArt": "press",
+      "summary": "Pressing a barbell from the shoulders to overhead with no leg drive. It builds shoulder and arm strength in the vertical press pattern.",
+      "cues": [
+        "Bar on the front of the shoulders, grip just outside them, glutes squeezed.",
+        "Press straight up and move the head back so the bar passes the face.",
+        "Finish with the bar over the middle of the foot and the head through the arms."
+      ],
+      "faults": [
+        { "fault": "Leaning back to finish the rep.", "fix": "Squeeze the glutes and brace; lower the load if the ribs flare." }
+      ],
+      "easier": [
+        { "movementKey": "dumbbell_press" },
+        { "movementKey": "push_up" }
+      ],
+      "harder": [
+        { "movementKey": "handstand_push_up" },
+        { "text": "Strict press with a three-second lowering", "needs": ["barbell", "plates"] }
+      ]
+    },
+    {
+      "key": "push_press",
+      "patternArt": "press",
+      "summary": "An overhead press that starts with a short dip and drive of the legs. The legs help move heavier loads than a strict press.",
+      "cues": [
+        "Dip straight down a few inches with the torso upright.",
+        "Drive hard through the legs and press as the bar leaves the shoulders.",
+        "Lock out overhead with the bar over the middle of the foot."
+      ],
+      "faults": [
+        { "fault": "Knees push forward and the torso tips during the dip.", "fix": "Keep the dip short and straight down, weight through the whole foot." }
+      ],
+      "easier": [
+        { "movementKey": "strict_press" },
+        { "text": "Dumbbell push press", "needs": ["dumbbells"] }
+      ],
+      "harder": [
+        { "text": "Push jerk: dip, drive, and catch in a partial squat", "needs": ["barbell", "plates"] }
+      ]
+    },
+    {
+      "key": "bench_press",
+      "patternArt": "press",
+      "summary": "Lying on a bench and pressing a barbell from the chest. It is the main strength builder for the horizontal press pattern.",
+      "cues": [
+        "Eyes under the bar, feet planted, shoulder blades pulled together.",
+        "Lower the bar to the lower chest with elbows slightly tucked.",
+        "Press up and slightly back toward the face to lock out."
+      ],
+      "faults": [
+        { "fault": "Hips lift off the bench.", "fix": "Keep the glutes on the bench and drive through the feet into the floor." }
+      ],
+      "easier": [
+        { "movementKey": "push_up" },
+        { "text": "Dumbbell bench press", "needs": ["dumbbells", "bench"] }
+      ],
+      "harder": [
+        { "text": "Pause bench press: one-second pause on the chest", "needs": ["barbell", "plates", "bench"] },
+        { "movementKey": "ring_dip" }
+      ]
+    },
+    {
+      "key": "dumbbell_press",
+      "patternArt": "press",
+      "summary": "Pressing a pair of dumbbells from the shoulders to overhead, standing or seated. Each arm works on its own, which evens out side-to-side strength.",
+      "cues": [
+        "Dumbbells at shoulder height, palms forward or facing each other.",
+        "Brace the trunk and press straight up until the arms lock out.",
+        "Lower under control back to the shoulders."
+      ],
+      "faults": [
+        { "fault": "Arching the lower back to finish.", "fix": "Squeeze the glutes, brace, or sit on a bench for support." }
+      ],
+      "easier": [
+        { "text": "Seated press with lighter dumbbells", "needs": ["dumbbells", "bench"] },
+        { "movementKey": "push_up" }
+      ],
+      "harder": [
+        { "movementKey": "strict_press" },
+        { "movementKey": "handstand_push_up" }
+      ]
+    },
+    {
+      "key": "push_up",
+      "patternArt": "press",
+      "summary": "A bodyweight press from the floor in a straight plank. It trains the chest, shoulders, arms, and trunk together.",
+      "cues": [
+        "Hands under the shoulders, body straight from head to heels.",
+        "Lower the chest to just above the floor with elbows angled back.",
+        "Press the floor away and finish with straight arms."
+      ],
+      "faults": [
+        { "fault": "Hips sag or pike up.", "fix": "Squeeze the glutes and brace like a plank, or raise the hands." }
+      ],
+      "easier": [
+        { "text": "Incline push-up with hands on a box", "needs": ["box"] },
+        { "text": "Push-up from the knees", "needs": ["floor_space"] }
+      ],
+      "harder": [
+        { "text": "Ring push-up", "needs": ["rings"] },
+        { "movementKey": "handstand_push_up" }
+      ]
+    },
+    {
+      "key": "handstand_push_up",
+      "patternArt": "press",
+      "summary": "An upside-down press with the feet against a wall, lowering the head toward the floor and pressing back up. It is an advanced bodyweight vertical press.",
+      "cues": [
+        "Hands just wider than the shoulders, about a hand's length from the wall.",
+        "Lower with control until the head lightly touches a pad or the floor.",
+        "Press back up to straight arms, keeping the body tight."
+      ],
+      "faults": [
+        { "fault": "Dropping fast into the bottom.", "fix": "Lower slowly and use a thicker pad or a pike push-up until you can control it." }
+      ],
+      "easier": [
+        { "text": "Pike push-up with feet on a box", "needs": ["box"] },
+        { "movementKey": "push_up" }
+      ],
+      "harder": [
+        { "text": "Deficit handstand push-up with hands on plates", "needs": ["plates", "floor_space"] }
+      ]
+    },
+    {
+      "key": "ring_dip",
+      "patternArt": "press",
+      "summary": "A dip performed on gymnastic rings. The unstable rings demand control at the shoulders as well as pressing strength.",
+      "cues": [
+        "Start in a support hold with arms straight and rings close to the body.",
+        "Lower until the shoulders are just below the elbows, keeping the rings in.",
+        "Press back up and turn the rings out slightly at the top."
+      ],
+      "faults": [
+        { "fault": "Rings drift wide and the shoulders roll forward.", "fix": "Keep the rings against the sides and shorten the range." }
+      ],
+      "easier": [
+        { "text": "Banded ring dip", "needs": ["rings", "bands"] },
+        { "movementKey": "push_up" }
+      ],
+      "harder": [
+        { "text": "Ring dip with a one-second pause at the bottom", "needs": ["rings"] }
+      ]
+    },
+    {
+      "key": "pull_up",
+      "patternArt": "pull",
+      "summary": "Pulling the body up from a dead hang until the chin clears the bar, palms facing away. It is the main bodyweight vertical pull.",
+      "cues": [
+        "Start from a full hang with the shoulders set down and back.",
+        "Pull the elbows down toward the ribs until the chin clears the bar.",
+        "Lower all the way to straight arms under control."
+      ],
+      "faults": [
+        { "fault": "Half reps that never reach straight arms.", "fix": "Finish every rep in a full hang, using a band if needed." }
+      ],
+      "easier": [
+        { "movementKey": "ring_row" },
+        { "text": "Banded pull-up", "needs": ["pull_up_bar", "bands"] }
+      ],
+      "harder": [
+        { "text": "Weighted pull-up holding a dumbbell between the feet", "needs": ["pull_up_bar", "dumbbells"] },
+        { "movementKey": "rope_climb" }
+      ]
+    },
+    {
+      "key": "chin_up",
+      "patternArt": "pull",
+      "summary": "A pull-up with palms facing you. The grip brings the biceps in more and is often a little easier than a pull-up.",
+      "cues": [
+        "Grip shoulder width, palms toward you, from a full hang.",
+        "Pull the chest toward the bar until the chin clears it.",
+        "Lower slowly to straight arms."
+      ],
+      "faults": [
+        { "fault": "Swinging the legs to get up.", "fix": "Keep the legs still and the trunk braced; use fewer reps per set." }
+      ],
+      "easier": [
+        { "movementKey": "ring_row" },
+        { "text": "Negative chin-up: jump to the top and lower for 3 to 5 seconds", "needs": ["pull_up_bar"] }
+      ],
+      "harder": [
+        { "movementKey": "pull_up" },
+        { "text": "Weighted chin-up holding a dumbbell between the feet", "needs": ["pull_up_bar", "dumbbells"] }
+      ]
+    },
+    {
+      "key": "barbell_row",
+      "patternArt": "pull",
+      "summary": "Bent over at the hips, pulling a barbell to the stomach. It builds the upper back in the horizontal pull pattern.",
+      "cues": [
+        "Hinge until the torso is near 45 degrees, back flat, bar hanging at the knees.",
+        "Pull the bar to the lower ribs, driving the elbows back.",
+        "Lower under control without standing up."
+      ],
+      "faults": [
+        { "fault": "Standing up and jerking the bar with the hips.", "fix": "Hold the torso angle and use a load you can pull cleanly." }
+      ],
+      "easier": [
+        { "movementKey": "dumbbell_row" },
+        { "movementKey": "ring_row" }
+      ],
+      "harder": [
+        { "text": "Pause row: hold the bar at the stomach for one second", "needs": ["barbell", "plates"] }
+      ]
+    },
+    {
+      "key": "dumbbell_row",
+      "patternArt": "pull",
+      "summary": "A single-arm row with one hand and knee braced on a bench or the other hand on a support. It trains each side of the upper back on its own.",
+      "cues": [
+        "Brace one hand on a bench or support with the back flat.",
+        "Pull the dumbbell toward the hip, elbow close to the body.",
+        "Lower to a full stretch without twisting the torso."
+      ],
+      "faults": [
+        { "fault": "Twisting the trunk to lift the weight.", "fix": "Keep the shoulders square to the floor and lighten the dumbbell." }
+      ],
+      "easier": [
+        { "movementKey": "band_pull_apart" },
+        { "text": "Chest-supported dumbbell row on an inclined bench", "needs": ["dumbbells", "bench"] }
+      ],
+      "harder": [
+        { "movementKey": "barbell_row" },
+        { "text": "Heavier single-arm row with a one-second hold at the top", "needs": ["dumbbells"] }
+      ]
+    },
+    {
+      "key": "ring_row",
+      "patternArt": "pull",
+      "summary": "Hanging under gymnastic rings with a straight body and pulling the chest to the hands. Foot position sets the difficulty.",
+      "cues": [
+        "Hold the rings with arms straight and the body in a straight line.",
+        "Pull the chest up to the hands, squeezing the shoulder blades together.",
+        "Lower until the arms are straight again."
+      ],
+      "faults": [
+        { "fault": "Hips sag toward the floor.", "fix": "Squeeze the glutes and keep the body rigid, or walk the feet back." }
+      ],
+      "easier": [
+        { "text": "Ring row with the feet walked back for a more upright body", "needs": ["rings"] },
+        { "movementKey": "band_pull_apart" }
+      ],
+      "harder": [
+        { "text": "Ring row with the feet raised on a box", "needs": ["rings", "box"] },
+        { "movementKey": "pull_up" }
+      ]
+    },
+    {
+      "key": "rope_climb",
+      "patternArt": "pull",
+      "summary": "Climbing a hanging rope using the arms and a foot lock. It builds grip, pulling strength, and coordination.",
+      "cues": [
+        "Reach high, then pull the knees up and pinch the rope between the feet.",
+        "Stand up on the foot lock and reach high again.",
+        "Come down hand under hand, using the feet to control speed."
+      ],
+      "faults": [
+        { "fault": "Climbing with the arms alone.", "fix": "Practice the foot lock from a seated start until it holds your weight." }
+      ],
+      "easier": [
+        { "text": "Seated rope pull to standing", "needs": ["climbing_rope"] },
+        { "movementKey": "pull_up" }
+      ],
+      "harder": [
+        { "text": "Rope climb using the arms only", "needs": ["climbing_rope"] }
+      ]
+    },
+    {
+      "key": "towel_pull_up",
+      "patternArt": "pull",
+      "summary": "A pull-up holding towels draped over the bar. The thick, shifting grip makes the hands and forearms work hard.",
+      "cues": [
+        "Drape two towels over the bar and grip each one tightly.",
+        "Pull the elbows down until the hands reach the chin.",
+        "Lower to straight arms with the grip still tight."
+      ],
+      "faults": [
+        { "fault": "Grip gives out before the back does.", "fix": "Use shorter sets or a single towel and one hand on the bar." }
+      ],
+      "easier": [
+        { "movementKey": "pull_up" },
+        { "text": "Towel hang for time", "needs": ["pull_up_bar"] }
+      ],
+      "harder": [
+        { "movementKey": "rope_climb" },
+        { "text": "Towel pull-up with a two-second hold at the top", "needs": ["pull_up_bar"] }
+      ]
+    },
+    {
+      "key": "band_pull_apart",
+      "patternArt": "pull",
+      "summary": "Holding a resistance band at shoulder height and pulling it apart to the chest. It trains the upper back and rear shoulders with light, controlled reps.",
+      "cues": [
+        "Hold the band at shoulder height with straight arms.",
+        "Pull the hands apart by squeezing the shoulder blades together.",
+        "Return slowly, keeping tension on the band."
+      ],
+      "faults": [
+        { "fault": "Shrugging the shoulders up toward the ears.", "fix": "Keep the shoulders down and use a lighter band." }
+      ],
+      "easier": [
+        { "text": "Lighter band or a wider grip", "needs": ["bands"] }
+      ],
+      "harder": [
+        { "movementKey": "ring_row" },
+        { "text": "Band pull-apart with a two-second hold", "needs": ["bands"] }
+      ]
+    },
+    {
+      "key": "row",
+      "patternArt": "monostructural",
+      "summary": "Steady work on a rowing machine. Each stroke uses the legs, then the trunk, then the arms.",
+      "cues": [
+        "Drive with the legs first, then swing the torso back, then pull the handle to the ribs.",
+        "Return in reverse: arms, torso, then bend the knees.",
+        "Keep a steady rhythm, with the drive quicker than the return."
+      ],
+      "faults": [
+        { "fault": "Pulling with the arms before the legs finish.", "fix": "Keep the arms straight until the legs are almost flat." }
+      ],
+      "easier": [
+        { "text": "Easy pace, focusing on stroke order", "needs": ["rower"] },
+        { "movementKey": "bike" }
+      ],
+      "harder": [
+        { "text": "Intervals at a faster split with set rest", "needs": ["rower"] },
+        { "movementKey": "ski" }
+      ]
+    },
+    {
+      "key": "run",
+      "patternArt": "monostructural",
+      "summary": "Running outdoors, on a track, or on a treadmill. It builds aerobic fitness with no equipment needed.",
+      "cues": [
+        "Run tall with a slight forward lean from the ankles.",
+        "Land with the foot under the hips, using quick, light steps.",
+        "Relax the shoulders and swing the arms front to back."
+      ],
+      "faults": [
+        { "fault": "Overstriding with the foot landing far in front.", "fix": "Shorten the stride and quicken the step rate." }
+      ],
+      "easier": [
+        { "text": "Run-walk intervals", "needs": ["floor_space"] },
+        { "text": "Treadmill run at a steady, set pace", "needs": ["treadmill"] }
+      ],
+      "harder": [
+        { "text": "Faster intervals with walking rest", "needs": ["floor_space"] },
+        { "text": "Incline treadmill run", "needs": ["treadmill"] }
+      ]
+    },
+    {
+      "key": "bike",
+      "patternArt": "monostructural",
+      "summary": "Pedaling an air bike, which uses both the arms and the legs. Resistance rises the harder you push.",
+      "cues": [
+        "Set the seat so the knee stays slightly bent at the bottom of the pedal stroke.",
+        "Push and pull the handles in rhythm with the legs.",
+        "Hold a pace you can sustain for the whole interval."
+      ],
+      "faults": [
+        { "fault": "Going all out early and fading.", "fix": "Start a little slower and build speed in the second half." }
+      ],
+      "easier": [
+        { "text": "Steady, conversational pace", "needs": ["bike"] }
+      ],
+      "harder": [
+        { "text": "Short sprints with full recovery between them", "needs": ["bike"] },
+        { "movementKey": "row" }
+      ]
+    },
+    {
+      "key": "ski",
+      "patternArt": "monostructural",
+      "summary": "Pulling the handles of a ski erg down from overhead. It is cardio driven by the trunk, the lats, and a small hip hinge.",
+      "cues": [
+        "Start tall with arms reaching up and slightly forward.",
+        "Pull down by hinging at the hips and driving the hands past the thighs.",
+        "Stand back up tall as the handles return."
+      ],
+      "faults": [
+        { "fault": "Pulling with only the arms.", "fix": "Let the hips hinge and the trunk crunch slightly with each pull." }
+      ],
+      "easier": [
+        { "text": "Shorter pulls at an easy pace", "needs": ["ski_erg"] },
+        { "movementKey": "row" }
+      ],
+      "harder": [
+        { "text": "Sprint intervals with set rest", "needs": ["ski_erg"] }
+      ]
+    },
+    {
+      "key": "jump_rope",
+      "patternArt": "monostructural",
+      "summary": "Jumping a rope with small, quick bounces. It builds rhythm, foot speed, and conditioning.",
+      "cues": [
+        "Keep the elbows close and turn the rope with the wrists.",
+        "Jump just high enough for the rope to pass, landing on the balls of the feet.",
+        "Stay relaxed and find a steady rhythm."
+      ],
+      "faults": [
+        { "fault": "Jumping too high or kicking the feet back.", "fix": "Keep the legs nearly straight and the jumps small." }
+      ],
+      "easier": [
+        { "text": "Same rhythm without a rope", "needs": ["floor_space"] }
+      ],
+      "harder": [
+        { "text": "Double-unders: the rope passes twice per jump", "needs": ["jump_rope"] }
+      ]
+    },
+    {
+      "key": "burpee",
+      "patternArt": "monostructural",
+      "summary": "Dropping to the floor, then standing and jumping, repeated for reps. It works the whole body and drives the heart rate up fast.",
+      "cues": [
+        "Place the hands down and jump or step the feet back to a plank.",
+        "Lower the chest to the floor, then push up.",
+        "Bring the feet under the hips, stand, and finish with a small jump."
+      ],
+      "faults": [
+        { "fault": "Sagging hips and a flopping chest.", "fix": "Slow down and step back one foot at a time." }
+      ],
+      "easier": [
+        { "text": "Step back and step in instead of jumping", "needs": ["floor_space"] },
+        { "text": "Burpee with hands on a box", "needs": ["box"] }
+      ],
+      "harder": [
+        { "text": "Burpee box jump-over", "needs": ["box"] }
+      ]
+    },
+    {
+      "key": "box_jump",
+      "patternArt": "monostructural",
+      "summary": "Jumping from the floor onto a box and standing tall on top. It trains power and coordination.",
+      "cues": [
+        "Stand close to the box, swing the arms back, and dip.",
+        "Jump and land softly with the whole foot on the box.",
+        "Stand up fully on top, then step down."
+      ],
+      "faults": [
+        { "fault": "Landing in a deep squat or with heels off the edge.", "fix": "Use a lower box so you land in an athletic stance." }
+      ],
+      "easier": [
+        { "text": "Step-up onto the box", "needs": ["box"] },
+        { "text": "Jump onto a lower box", "needs": ["box"] }
+      ],
+      "harder": [
+        { "text": "Higher box", "needs": ["box"] },
+        { "text": "Box jump-over", "needs": ["box"] }
+      ]
+    },
+    {
+      "key": "wall_ball",
+      "patternArt": "monostructural",
+      "summary": "A squat holding a soft medicine ball at the chest, then throwing it to a target on a wall. It combines a squat and a throw for conditioning.",
+      "cues": [
+        "Hold the ball at the chest and squat to full depth.",
+        "Drive up and throw the ball to the target in one motion.",
+        "Catch the ball at the chest and flow into the next squat."
+      ],
+      "faults": [
+        { "fault": "Throwing with the arms only.", "fix": "Let the legs drive the ball and release it as you stand." }
+      ],
+      "easier": [
+        { "text": "Lighter ball to a lower target", "needs": ["wall_ball"] },
+        { "movementKey": "goblet_squat" }
+      ],
+      "harder": [
+        { "text": "Heavier ball or a higher target", "needs": ["wall_ball"] },
+        { "movementKey": "dumbbell_thruster" }
+      ]
+    },
+    {
+      "key": "ghd_sit_up",
+      "patternArt": "core",
+      "summary": "A sit-up on a glute-ham developer, lowering back past parallel and sitting up to touch the footplate. It trains the hip flexors and abdominals through a long range.",
+      "cues": [
+        "Lock the feet in with the hips just off the pad.",
+        "Lower back with control, arms reaching overhead.",
+        "Sit up quickly and touch the footplate."
+      ],
+      "faults": [
+        { "fault": "Too much range and volume too soon.", "fix": "Start by stopping at parallel and keep early sets short." }
+      ],
+      "easier": [
+        { "movementKey": "ab_mat_sit_up" },
+        { "text": "GHD sit-up stopping at parallel", "needs": ["ghd"] }
+      ],
+      "harder": [
+        { "text": "GHD sit-up holding a medicine ball at the chest", "needs": ["ghd", "medicine_ball"] }
+      ]
+    },
+    {
+      "key": "v_up",
+      "patternArt": "core",
+      "summary": "Lying flat, then lifting the arms and legs together to meet over the hips. It trains the abdominals and hip flexors.",
+      "cues": [
+        "Lie flat with arms overhead and legs straight.",
+        "Lift the hands and feet at the same time to meet above the hips.",
+        "Lower with control back to the start."
+      ],
+      "faults": [
+        { "fault": "Lower back arches as the legs lower.", "fix": "Keep the lower back pressed down and bend the knees if needed." }
+      ],
+      "easier": [
+        { "text": "Tuck-up: bend the knees as you reach", "needs": ["floor_space"] },
+        { "movementKey": "ab_mat_sit_up" }
+      ],
+      "harder": [
+        { "text": "V-up holding a light dumbbell", "needs": ["dumbbells"] }
+      ]
+    },
+    {
+      "key": "plank",
+      "patternArt": "core",
+      "summary": "Holding a straight line from head to heels on the forearms or hands. It trains the trunk to resist sagging.",
+      "cues": [
+        "Elbows under the shoulders, body straight from head to heels.",
+        "Squeeze the glutes and brace as if about to be pushed.",
+        "Breathe steadily and keep the hips level."
+      ],
+      "faults": [
+        { "fault": "Hips sag or pike up high.", "fix": "Reset the line and hold shorter, higher-quality sets." }
+      ],
+      "easier": [
+        { "text": "Plank from the knees", "needs": ["floor_space"] },
+        { "text": "Plank with hands on a box", "needs": ["box"] }
+      ],
+      "harder": [
+        { "movementKey": "hollow_hold" },
+        { "text": "Plank with an alternating arm reach", "needs": ["floor_space"] }
+      ]
+    },
+    {
+      "key": "hanging_knee_raise",
+      "patternArt": "core",
+      "summary": "Hanging from a bar and raising the knees toward the chest. It trains the abdominals and grip.",
+      "cues": [
+        "Hang with active shoulders, pulling them slightly down.",
+        "Raise the knees toward the chest without swinging.",
+        "Lower under control to a still hang."
+      ],
+      "faults": [
+        { "fault": "Swinging to lift the legs.", "fix": "Pause in the hang between reps and slow the lowering." }
+      ],
+      "easier": [
+        { "text": "Lying knee tuck on the floor", "needs": ["floor_space"] }
+      ],
+      "harder": [
+        { "text": "Hanging leg raise with straight legs", "needs": ["pull_up_bar"] },
+        { "text": "Toes to bar", "needs": ["pull_up_bar"] }
+      ]
+    },
+    {
+      "key": "ab_mat_sit_up",
+      "patternArt": "core",
+      "summary": "A sit-up with an abdominal mat under the lower back. The mat supports the curve of the back and lets you move through a full range.",
+      "cues": [
+        "Place the mat under the lower back, soles of the feet together or flat.",
+        "Reach the arms overhead to touch the floor behind you.",
+        "Sit up and reach forward to touch past the feet."
+      ],
+      "faults": [
+        { "fault": "Yanking up with the arms and neck.", "fix": "Lead with the chest and let the arms follow." }
+      ],
+      "easier": [
+        { "text": "Crunch with feet flat and a shorter range", "needs": ["floor_space"] }
+      ],
+      "harder": [
+        { "movementKey": "v_up" },
+        { "movementKey": "ghd_sit_up" }
+      ]
+    },
+    {
+      "key": "hollow_hold",
+      "patternArt": "core",
+      "summary": "Lying on the back with arms and legs raised and the lower back pressed into the floor. It builds trunk tension for many bodyweight skills.",
+      "cues": [
+        "Press the lower back into the floor and lift the shoulders.",
+        "Extend the arms overhead and the legs long, just off the floor.",
+        "Hold the shape and breathe without letting the back arch."
+      ],
+      "faults": [
+        { "fault": "Lower back lifts off the floor.", "fix": "Raise the legs higher or bend the knees until the back stays down." }
+      ],
+      "easier": [
+        { "text": "Tuck hollow: knees bent, arms by the sides", "needs": ["floor_space"] }
+      ],
+      "harder": [
+        { "text": "Hollow rock", "needs": ["floor_space"] },
+        { "movementKey": "v_up" }
+      ]
+    }
+  ],
+  "glossary": [
+    {
+      "key": "score",
+      "term": "Score",
+      "definition": "Your own 1 to 100 rating of how the session went. Sweat Buddy stores it with the log so you can compare sessions; it is not a test result."
+    },
+    {
+      "key": "rpe",
+      "term": "RPE",
+      "definition": "Rate of perceived exertion: how hard a set felt on a 1 to 10 scale. RPE 10 means no more good reps were possible. RPE 8 means about two good reps were left."
+    },
+    {
+      "key": "rir",
+      "term": "Reps in reserve",
+      "definition": "How many more good reps you could have done when you stopped the set. Two reps in reserve is about RPE 8."
+    },
+    {
+      "key": "sets_reps",
+      "term": "5×5",
+      "definition": "Sets × reps. 5×5 means five sets of five reps. 3×45 s means three sets of 45 seconds."
+    },
+    {
+      "key": "at_rpe",
+      "term": "@ RPE 8",
+      "definition": "Choose a load where each set ends at about that effort. @ RPE 8 means you finish with roughly two good reps left."
+    },
+    {
+      "key": "time_domain",
+      "term": "Time domain",
+      "definition": "How long a session took, grouped as short (under 10 minutes), medium (10 to 20 minutes), or long (over 20 minutes)."
+    },
+    {
+      "key": "estimated_1rm",
+      "term": "Estimated 1RM",
+      "definition": "A calculated estimate of the most you could lift for one rep, based on a set of 1 to 10 reps. It is always labeled estimated; Sweat Buddy never asks you to test a true max."
+    },
+    {
+      "key": "adapted",
+      "term": "Adapted",
+      "definition": "The active gym does not have the equipment for the planned movement, so Sweat Buddy shows a movement with the same pattern instead. Slots are never dropped."
+    },
+    {
+      "key": "pattern",
+      "term": "Pattern",
+      "definition": "The family a movement belongs to: squat, hinge, press, pull, monostructural, or core. Swaps stay inside the same pattern."
+    },
+    {
+      "key": "monostructural",
+      "term": "Monostructural",
+      "definition": "Steady, repeating whole-body work such as running, rowing, biking, skiing, or jumping rope."
+    }
+  ]
+}

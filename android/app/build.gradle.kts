@@ -48,6 +48,8 @@ android {
     }
 
     sourceSets {
+        // Movement guide content is shared with iPhone from the repo-root content/ folder.
+        getByName("main").assets.srcDir("$projectDir/../../content")
         // Robolectric reads assets from the debug variant; MigrationTestHelper loads the exported schemas from there.
         getByName("debug").assets.srcDir("$projectDir/schemas")
     }

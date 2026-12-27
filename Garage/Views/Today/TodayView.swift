@@ -219,9 +219,19 @@ struct TodayView: View {
                 let rows = adaptedSlots.isEmpty
                     ? workout.orderedSlots.map { passthroughSlot($0) }
                     : adaptedSlots
+                let guideContext = MovementGuideContext(movements: movements, gym: activeGym)
 
                 ForEach(Array(rows.enumerated()), id: \.element.id) { index, slot in
-                    TodaySlotRow(slot: slot)
+                    TodaySlotRow(
+                        slot: slot,
+                        guideContext: guideContext,
+                        adaptationNote: AdaptationExplanation.note(
+                            for: slot,
+                            movements: movements,
+                            substitutions: substitutions,
+                            inventory: guideContext.inventory
+                        )
+                    )
                     if index < rows.count - 1 {
                         Divider().overlay(GarageTheme.divider)
                     }

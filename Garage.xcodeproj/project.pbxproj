@@ -93,6 +93,16 @@
 		C10000000000000000000001 /* SlotValueParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000001 /* SlotValueParserTests.swift */; };
 		C10000000000000000000002 /* AdaptationEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000002 /* AdaptationEngineTests.swift */; };
 		C10000000000000000000003 /* WorkoutScalerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C20000000000000000000003 /* WorkoutScalerTests.swift */; };
+		D10000000000000000000201 /* MovementGuideCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000201 /* MovementGuideCatalog.swift */; };
+		D10000000000000000000202 /* GuideOptionResolver.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000202 /* GuideOptionResolver.swift */; };
+		D10000000000000000000203 /* PatternArtView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000203 /* PatternArtView.swift */; };
+		D10000000000000000000204 /* MovementGuideSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000204 /* MovementGuideSheet.swift */; };
+		D10000000000000000000205 /* MovementGuideListView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000205 /* MovementGuideListView.swift */; };
+		D10000000000000000000206 /* GlossaryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000206 /* GlossaryView.swift */; };
+		D10000000000000000000207 /* MovementGuideMoreSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000207 /* MovementGuideMoreSection.swift */; };
+		D10000000000000000000208 /* movement-guides.json in Resources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000208 /* movement-guides.json */; };
+		D10000000000000000000209 /* MovementGuideContentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D20000000000000000000209 /* MovementGuideContentTests.swift */; };
+		D1000000000000000000020A /* GuideOptionResolverTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2000000000000000000020A /* GuideOptionResolverTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -183,6 +193,16 @@
 		C20000000000000000000002 /* AdaptationEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AdaptationEngineTests.swift; sourceTree = "<group>"; };
 		C20000000000000000000003 /* WorkoutScalerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkoutScalerTests.swift; sourceTree = "<group>"; };
 		C30000000000000000000001 /* GarageTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = GarageTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D20000000000000000000201 /* MovementGuideCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementGuideCatalog.swift; sourceTree = "<group>"; };
+		D20000000000000000000202 /* GuideOptionResolver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideOptionResolver.swift; sourceTree = "<group>"; };
+		D20000000000000000000203 /* PatternArtView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PatternArtView.swift; sourceTree = "<group>"; };
+		D20000000000000000000204 /* MovementGuideSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementGuideSheet.swift; sourceTree = "<group>"; };
+		D20000000000000000000205 /* MovementGuideListView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementGuideListView.swift; sourceTree = "<group>"; };
+		D20000000000000000000206 /* GlossaryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GlossaryView.swift; sourceTree = "<group>"; };
+		D20000000000000000000207 /* MovementGuideMoreSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementGuideMoreSection.swift; sourceTree = "<group>"; };
+		D20000000000000000000209 /* MovementGuideContentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementGuideContentTests.swift; sourceTree = "<group>"; };
+		D2000000000000000000020A /* GuideOptionResolverTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuideOptionResolverTests.swift; sourceTree = "<group>"; };
+		D20000000000000000000208 /* movement-guides.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "movement-guides.json"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -221,6 +241,7 @@
 				B50000000000000000000001 /* GarageShared */,
 				B50000000000000000000002 /* GarageWatch */,
 				C50000000000000000000001 /* GarageTests */,
+				D50000000000000000000202 /* content */,
 				A50000000000000000000003 /* Products */,
 				A5000000000000000000000F /* Frameworks */,
 			);
@@ -304,6 +325,7 @@
 				A5000000000000000000000D /* Log */,
 				A5000000000000000000000B /* Gyms */,
 				A5000000000000000000000C /* More */,
+				D50000000000000000000201 /* Guide */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -393,6 +415,8 @@
 				A20000000000000000000041 /* ScalingEvaluator.swift */,
 				A20000000000000000000042 /* WorkoutPlanWriter.swift */,
 				A20000000000000000000043 /* WorkoutRebuildService.swift */,
+				D20000000000000000000201 /* MovementGuideCatalog.swift */,
+				D20000000000000000000202 /* GuideOptionResolver.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -439,8 +463,30 @@
 				C20000000000000000000001 /* SlotValueParserTests.swift */,
 				C20000000000000000000002 /* AdaptationEngineTests.swift */,
 				C20000000000000000000003 /* WorkoutScalerTests.swift */,
+				D20000000000000000000209 /* MovementGuideContentTests.swift */,
+				D2000000000000000000020A /* GuideOptionResolverTests.swift */,
 			);
 			path = GarageTests;
+			sourceTree = "<group>";
+		};
+		D50000000000000000000201 /* Guide */ = {
+			isa = PBXGroup;
+			children = (
+				D20000000000000000000203 /* PatternArtView.swift */,
+				D20000000000000000000204 /* MovementGuideSheet.swift */,
+				D20000000000000000000205 /* MovementGuideListView.swift */,
+				D20000000000000000000206 /* GlossaryView.swift */,
+				D20000000000000000000207 /* MovementGuideMoreSection.swift */,
+			);
+			path = Guide;
+			sourceTree = "<group>";
+		};
+		D50000000000000000000202 /* content */ = {
+			isa = PBXGroup;
+			children = (
+				D20000000000000000000208 /* movement-guides.json */,
+			);
+			path = content;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -592,6 +638,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000000000000000000010 /* Assets.xcassets in Resources */,
+				D10000000000000000000208 /* movement-guides.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -675,6 +722,13 @@
 				A10000000000000000000036 /* PhoneWatchBridge.swift in Sources */,
 				A10000000000000000000037 /* WatchSessionBuilder.swift in Sources */,
 				A10000000000000000000038 /* SessionCompletionService.swift in Sources */,
+				D10000000000000000000201 /* MovementGuideCatalog.swift in Sources */,
+				D10000000000000000000202 /* GuideOptionResolver.swift in Sources */,
+				D10000000000000000000203 /* PatternArtView.swift in Sources */,
+				D10000000000000000000204 /* MovementGuideSheet.swift in Sources */,
+				D10000000000000000000205 /* MovementGuideListView.swift in Sources */,
+				D10000000000000000000206 /* GlossaryView.swift in Sources */,
+				D10000000000000000000207 /* MovementGuideMoreSection.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -702,6 +756,8 @@
 				C10000000000000000000001 /* SlotValueParserTests.swift in Sources */,
 				C10000000000000000000002 /* AdaptationEngineTests.swift in Sources */,
 				C10000000000000000000003 /* WorkoutScalerTests.swift in Sources */,
+				D10000000000000000000209 /* MovementGuideContentTests.swift in Sources */,
+				D1000000000000000000020A /* GuideOptionResolverTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

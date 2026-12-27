@@ -27,10 +27,15 @@ struct NewBestView: View {
                         .accessibilityAddTraits(.isHeader)
 
                     if let durationLine = SessionDurationFormat.line(seconds: durationSeconds, timeDomain: timeDomain) {
-                        Text(durationLine)
-                            .font(.subheadline)
-                            .foregroundStyle(GarageTheme.secondaryText)
-                            .frame(maxWidth: .infinity)
+                        HStack(spacing: 6) {
+                            Text(durationLine)
+                                .font(.subheadline)
+                                .foregroundStyle(GarageTheme.secondaryText)
+                            if timeDomain?.isEmpty == false {
+                                GlossaryInfoButton(termKey: "time_domain")
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
                     }
 
                     VStack(alignment: .leading, spacing: 0) {
