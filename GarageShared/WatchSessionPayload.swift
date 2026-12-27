@@ -45,6 +45,8 @@ struct WatchWorkoutPayload: Codable, Equatable, Sendable, Identifiable {
     var timeDomain: String? = nil
     var newRecords: [WatchPersonalRecord]? = nil
     var scalingLine: String? = nil
+    /// Guided session state while it runs on the phone. Optional, so older Watch builds ignore it.
+    var guided: WatchGuidedPayload? = nil
 
     var summaryLine: String {
         if isRestDay { return "Rest day" }
@@ -65,6 +67,24 @@ struct WatchSlotPayload: Codable, Equatable, Sendable, Identifiable {
     var lastTime: String? = nil
 }
 
+/// Current guided slot and set, mirrored from the phone's guided session.
+struct WatchGuidedPayload: Codable, Equatable, Sendable {
+    var currentSlotPosition: Int
+    var movementName: String
+    /// 0-based index of the next open set in the slot.
+    var setIndex: Int
+    var setCount: Int
+    /// Sent back with **Set done** so a stale tap is ignored. Nil when every set is done.
+    var setId: String?
+    /// `work`, `rest`, or `finished`.
+    var phase: String
+    var restEndsAt: Date?
+    /// `185 lb × 5`, `0:45`, or nil.
+    var setDetail: String?
+
+    var isResting: Bool { phase == "rest" && restEndsAt != nil }
+}
+
 /// Commands Watch → Phone over WatchConnectivity messages / userInfo.
 enum WatchPhoneCommand: String, Codable, Sendable {
     /// Watch began the session (UI state); phone acknowledges.
@@ -75,6 +95,8 @@ enum WatchPhoneCommand: String, Codable, Sendable {
     case openFullLog
     /// Watch Completed: record time domains on the saved result.
     case finishCelebration
+    /// Guided session **Set done** for `setId`.
+    case completeSet
 }
 
 struct WatchPhoneMessage: Codable, Sendable {
@@ -82,6 +104,7 @@ struct WatchPhoneMessage: Codable, Sendable {
     var workoutId: String
     var score: Int?
     var skipDetails: Bool?
+    var setId: String? = nil
 
     static func start(workoutId: String) -> WatchPhoneMessage {
         WatchPhoneMessage(command: .startSession, workoutId: workoutId, score: nil, skipDetails: nil)
@@ -97,6 +120,10 @@ struct WatchPhoneMessage: Codable, Sendable {
 
     static func finishCelebration(workoutId: String) -> WatchPhoneMessage {
         WatchPhoneMessage(command: .finishCelebration, workoutId: workoutId, score: nil, skipDetails: nil)
+    }
+
+    static func completeSet(workoutId: String, setId: String) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .completeSet, workoutId: workoutId, score: nil, skipDetails: nil, setId: setId)
     }
 
     func asDictionary() throws -> [String: Any] {

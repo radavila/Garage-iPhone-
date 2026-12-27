@@ -151,6 +151,17 @@
 		E1F30000000000000000000C /* MovementDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F30000000000000000000C /* MovementDetailView.swift */; };
 		E3F300000000000000000001 /* OneRepMaxEstimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F300000000000000000001 /* OneRepMaxEstimatorTests.swift */; };
 		E3F300000000000000000002 /* ProgressServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F300000000000000000002 /* ProgressServiceTests.swift */; };
+		F4B0000000000000000000B1 /* SessionActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A1 /* SessionActivityAttributes.swift */; };
+		F4B0000000000000000000B2 /* GuidedSetDoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A2 /* GuidedSetDoneIntent.swift */; };
+		F4B0000000000000000000B3 /* GuidedLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A3 /* GuidedLiveActivity.swift */; };
+		F4B0000000000000000000B4 /* GuidedSessionCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A4 /* GuidedSessionCenter.swift */; };
+		F4B0000000000000000000C1 /* SessionActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A1 /* SessionActivityAttributes.swift */; };
+		F4B0000000000000000000C2 /* GuidedSetDoneIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A2 /* GuidedSetDoneIntent.swift */; };
+		F4B0000000000000000000C3 /* SweatBuddyLiveActivityBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A5 /* SweatBuddyLiveActivityBundle.swift */; };
+		F4B0000000000000000000C4 /* SessionLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A6 /* SessionLiveActivity.swift */; };
+		F4B0000000000000000000D1 /* BarbellStampTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A8 /* BarbellStampTests.swift */; };
+		F4B0000000000000000000D2 /* GuidedExternalActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A9 /* GuidedExternalActionTests.swift */; };
+		F4B0000000000000000000E1 /* SweatBuddyLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000AA /* SweatBuddyLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -299,6 +310,16 @@
 		E2F30000000000000000000C /* MovementDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementDetailView.swift; sourceTree = "<group>"; };
 		E4F300000000000000000001 /* OneRepMaxEstimatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneRepMaxEstimatorTests.swift; sourceTree = "<group>"; };
 		E4F300000000000000000002 /* ProgressServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressServiceTests.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A1 /* SessionActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionActivityAttributes.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A2 /* GuidedSetDoneIntent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedSetDoneIntent.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A3 /* GuidedLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedLiveActivity.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A4 /* GuidedSessionCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedSessionCenter.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A5 /* SweatBuddyLiveActivityBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SweatBuddyLiveActivityBundle.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A6 /* SessionLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLiveActivity.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		F4B0000000000000000000A8 /* BarbellStampTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarbellStampTests.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000A9 /* GuidedExternalActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedExternalActionTests.swift; sourceTree = "<group>"; };
+		F4B0000000000000000000AA /* SweatBuddyLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SweatBuddyLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -327,6 +348,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F4B000000000000000000F01 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -336,6 +364,7 @@
 				A50000000000000000000002 /* Garage */,
 				B50000000000000000000001 /* GarageShared */,
 				B50000000000000000000002 /* GarageWatch */,
+				F4B000000000000000000001 /* SweatBuddyLiveActivity */,
 				C50000000000000000000001 /* GarageTests */,
 				D50000000000000000000202 /* content */,
 				A50000000000000000000003 /* Products */,
@@ -365,6 +394,7 @@
 				A30000000000000000000001 /* Garage.app */,
 				B30000000000000000000001 /* GarageWatch.app */,
 				C30000000000000000000001 /* GarageTests.xctest */,
+				F4B0000000000000000000AA /* SweatBuddyLiveActivity.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -547,6 +577,8 @@
 				A2000000000000000004A002 /* RestDefaults.swift */,
 				A2000000000000000004A003 /* GuidedSessionState.swift */,
 				A2000000000000000004A004 /* RestAlertScheduler.swift */,
+				F4B0000000000000000000A3 /* GuidedLiveActivity.swift */,
+				F4B0000000000000000000A4 /* GuidedSessionCenter.swift */,
 				A20000000000000000000041 /* ScalingEvaluator.swift */,
 				A20000000000000000000042 /* WorkoutPlanWriter.swift */,
 				A20000000000000000000043 /* WorkoutRebuildService.swift */,
@@ -575,6 +607,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000035 /* WatchSessionPayload.swift */,
+				F4B0000000000000000000A1 /* SessionActivityAttributes.swift */,
+				F4B0000000000000000000A2 /* GuidedSetDoneIntent.swift */,
 			);
 			path = GarageShared;
 			sourceTree = "<group>";
@@ -606,6 +640,8 @@
 				C2000000000000000004A001 /* PlateMathTests.swift */,
 				C2000000000000000004A002 /* RestDefaultsTests.swift */,
 				C2000000000000000004A003 /* GuidedSessionStateTests.swift */,
+				F4B0000000000000000000A8 /* BarbellStampTests.swift */,
+				F4B0000000000000000000A9 /* GuidedExternalActionTests.swift */,
 				C20000000000000000000003 /* WorkoutScalerTests.swift */,
 				D20000000000000000000209 /* MovementGuideContentTests.swift */,
 				D2000000000000000000020A /* GuideOptionResolverTests.swift */,
@@ -657,6 +693,16 @@
 			path = Progress;
 			sourceTree = "<group>";
 		};
+		F4B000000000000000000001 /* SweatBuddyLiveActivity */ = {
+			isa = PBXGroup;
+			children = (
+				F4B0000000000000000000A5 /* SweatBuddyLiveActivityBundle.swift */,
+				F4B0000000000000000000A6 /* SessionLiveActivity.swift */,
+				F4B0000000000000000000A7 /* Info.plist */,
+			);
+			path = SweatBuddyLiveActivity;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 
@@ -675,6 +721,13 @@
 			remoteGlobalIDString = A60000000000000000000001;
 			remoteInfo = Garage;
 		};
+		F4B000000000000000000201 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A90000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F4B000000000000000000101;
+			remoteInfo = SweatBuddyLiveActivity;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -687,6 +740,17 @@
 				B1000000000000000000000A /* GarageWatch.app in Embed Watch Content */,
 			);
 			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4B000000000000000000301 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F4B0000000000000000000E1 /* SweatBuddyLiveActivity.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXCopyFilesBuildPhase section */
@@ -702,6 +766,11 @@
 			target = A60000000000000000000001 /* Garage */;
 			targetProxy = C90000000000000000000001 /* PBXContainerItemProxy */;
 		};
+		F4B000000000000000000202 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F4B000000000000000000101 /* SweatBuddyLiveActivity */;
+			targetProxy = F4B000000000000000000201 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXNativeTarget section */
@@ -713,11 +782,13 @@
 				A40000000000000000000001 /* Frameworks */,
 				A70000000000000000000002 /* Resources */,
 				B70000000000000000000003 /* Embed Watch Content */,
+				F4B000000000000000000301 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				B90000000000000000000002 /* PBXTargetDependency */,
+				F4B000000000000000000202 /* PBXTargetDependency */,
 			);
 			name = Garage;
 			productName = Garage;
@@ -758,6 +829,22 @@
 			productReference = C30000000000000000000001 /* GarageTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
+		F4B000000000000000000101 /* SweatBuddyLiveActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F4B000000000000000000401 /* Build configuration list for PBXNativeTarget "SweatBuddyLiveActivity" */;
+			buildPhases = (
+				F4B000000000000000000E01 /* Sources */,
+				F4B000000000000000000F01 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = SweatBuddyLiveActivity;
+			productName = SweatBuddyLiveActivity;
+			productReference = F4B0000000000000000000AA /* SweatBuddyLiveActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -778,6 +865,9 @@
 						CreatedOnToolsVersion = 16.0;
 						TestTargetID = A60000000000000000000001;
 					};
+					F4B000000000000000000101 = {
+						CreatedOnToolsVersion = 16.0;
+					};
 				};
 			};
 			buildConfigurationList = A80000000000000000000001 /* Build configuration list for PBXProject "Garage" */;
@@ -796,6 +886,7 @@
 				A60000000000000000000001 /* Garage */,
 				B60000000000000000000001 /* GarageWatch */,
 				C60000000000000000000001 /* GarageTests */,
+				F4B000000000000000000101 /* SweatBuddyLiveActivity */,
 			);
 		};
 /* End PBXProject section */
@@ -910,6 +1001,10 @@
 				A10000000000000000000033 /* EquipmentAttributeKind.swift in Sources */,
 				A10000000000000000000034 /* GymInventoryProfile.swift in Sources */,
 				A10000000000000000000035 /* WatchSessionPayload.swift in Sources */,
+				F4B0000000000000000000B1 /* SessionActivityAttributes.swift in Sources */,
+				F4B0000000000000000000B2 /* GuidedSetDoneIntent.swift in Sources */,
+				F4B0000000000000000000B3 /* GuidedLiveActivity.swift in Sources */,
+				F4B0000000000000000000B4 /* GuidedSessionCenter.swift in Sources */,
 				A10000000000000000000036 /* PhoneWatchBridge.swift in Sources */,
 				A10000000000000000000037 /* WatchSessionBuilder.swift in Sources */,
 				A10000000000000000000038 /* SessionCompletionService.swift in Sources */,
@@ -968,12 +1063,25 @@
 				C1000000000000000004A001 /* PlateMathTests.swift in Sources */,
 				C1000000000000000004A002 /* RestDefaultsTests.swift in Sources */,
 				C1000000000000000004A003 /* GuidedSessionStateTests.swift in Sources */,
+				F4B0000000000000000000D1 /* BarbellStampTests.swift in Sources */,
+				F4B0000000000000000000D2 /* GuidedExternalActionTests.swift in Sources */,
 				C10000000000000000000003 /* WorkoutScalerTests.swift in Sources */,
 				D10000000000000000000209 /* MovementGuideContentTests.swift in Sources */,
 				D1000000000000000000020A /* GuideOptionResolverTests.swift in Sources */,
 				5B1000000000000000000006 /* OnboardingTests.swift in Sources */,
 				E3F300000000000000000001 /* OneRepMaxEstimatorTests.swift in Sources */,
 				E3F300000000000000000002 /* ProgressServiceTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4B000000000000000000E01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4B0000000000000000000C1 /* SessionActivityAttributes.swift in Sources */,
+				F4B0000000000000000000C2 /* GuidedSetDoneIntent.swift in Sources */,
+				F4B0000000000000000000C3 /* SweatBuddyLiveActivityBundle.swift in Sources */,
+				F4B0000000000000000000C4 /* SessionLiveActivity.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1114,6 +1222,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Sweat Buddy reads recent workouts and activity so you can see them in Settings.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Sweat Buddy saves completed training sessions as workouts in Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -1149,6 +1258,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_NSHealthShareUsageDescription = "Sweat Buddy reads recent workouts and activity so you can see them in Settings.";
 				INFOPLIST_KEY_NSHealthUpdateUsageDescription = "Sweat Buddy saves completed training sessions as workouts in Apple Health.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -1275,6 +1385,65 @@
 			};
 			name = Release;
 		};
+		F4B000000000000000000402 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SweatBuddyLiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.garage.Garage.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		F4B000000000000000000403 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = SweatBuddyLiveActivity/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.garage.Garage.LiveActivity;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1311,6 +1480,15 @@
 			buildConfigurations = (
 				C80000000000000000000004 /* Debug */,
 				C80000000000000000000005 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F4B000000000000000000401 /* Build configuration list for PBXNativeTarget "SweatBuddyLiveActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F4B000000000000000000402 /* Debug */,
+				F4B000000000000000000403 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

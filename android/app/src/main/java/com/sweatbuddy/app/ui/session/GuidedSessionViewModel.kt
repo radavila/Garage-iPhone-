@@ -51,6 +51,15 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     private var ticker: Job? = null
     private var autosave: Job? = null
+    private var published: GuidedNotificationContent? = null
+
+    init {
+        viewModelScope.launch {
+            app.guided.changes.collect { workoutId ->
+                if (_state.value?.workoutId == workoutId) load(workoutId)
+            }
+        }
+    }
 
     fun open(workoutId: String) {
         viewModelScope.launch { load(workoutId) }
@@ -81,7 +90,14 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
         flush()
         ticker?.cancel()
         ticker = null
+        published = null
         _state.value = null
+    }
+
+    /** After notification permission is granted, show the ongoing notification for the current state. */
+    fun republish() {
+        published = null
+        _state.value?.let { publishIfChanged(it) }
     }
 
     fun primaryAction() {
@@ -143,6 +159,7 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
             plateProfiles = session.plateProfiles,
         )
         setLog.saveDraft(workoutId, draft)
+        publishIfChanged(_state.value ?: return)
     }
 
     private fun tick() {
@@ -168,11 +185,20 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     private fun replace(next: GuidedUiState, debounce: Boolean) {
         _state.value = next
+        publishIfChanged(next)
         autosave?.cancel()
         autosave = viewModelScope.launch {
             if (debounce) delay(AUTOSAVE_DELAY_MS)
             setLog.saveDraft(next.workoutId, next.draft)
         }
+    }
+
+    /** Ongoing notification and rest alarm, only when what they show changed (not on every keystroke). */
+    private fun publishIfChanged(state: GuidedUiState) {
+        val content = GuidedNotificationContent.from(state.title, state.draft)
+        if (content == published) return
+        published = content
+        app.guided.publish(state.workoutId, state.title, state.draft)
     }
 
     private companion object {

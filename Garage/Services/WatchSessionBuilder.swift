@@ -88,7 +88,8 @@ enum WatchSessionBuilder {
                 durationSeconds: todayResult?.durationSeconds,
                 timeDomain: todayResult?.timeDomain,
                 newRecords: records.isEmpty ? nil : records.map(\.watchPayload),
-                scalingLine: todayResult?.timeFit == nil ? nil : todayResult?.scalingLine
+                scalingLine: todayResult?.timeFit == nil ? nil : todayResult?.scalingLine,
+                guided: workout.isCompleted ? nil : guidedPayload(draft: LogDraft.decode(workout.logDraftJSON))
             )
         }
 
@@ -98,6 +99,21 @@ enum WatchSessionBuilder {
             activeGymName: activeGym?.name,
             activeGymId: activeGym?.id,
             workout: workoutPayload
+        )
+    }
+
+    /// The Watch guided card, from the same content as the Live Activity.
+    static func guidedPayload(draft: LogDraft?) -> WatchGuidedPayload? {
+        guard let draft, let state = GuidedActivityContent.state(for: draft) else { return nil }
+        return WatchGuidedPayload(
+            currentSlotPosition: state.slotPosition,
+            movementName: state.movementName,
+            setIndex: state.setNumber - 1,
+            setCount: state.setCount,
+            setId: state.setId,
+            phase: state.phase,
+            restEndsAt: state.restEndsAt,
+            setDetail: state.setDetail
         )
     }
 }

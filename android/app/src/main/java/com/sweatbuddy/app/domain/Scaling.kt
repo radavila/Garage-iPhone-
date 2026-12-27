@@ -208,8 +208,7 @@ object WorkoutScaler {
         profile: GymInventoryProfile,
         requiredEquipmentKeys: List<String>,
     ): String {
-        val preference = listOf("dumbbells", "kettlebells", "medicine_ball", "wall_ball", "box", "plates", "bumper_plates")
-        val key = preference.firstOrNull { requiredEquipmentKeys.contains(it) && profile.hasDetailedAttributes(it) }
+        val key = PrescriptionTuning.attributePreference.firstOrNull { requiredEquipmentKeys.contains(it) && profile.hasDetailedAttributes(it) }
             ?: return text
         val available = profile.values(key)
         val unit = profile.unit(key)

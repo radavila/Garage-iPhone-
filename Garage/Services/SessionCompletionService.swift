@@ -73,6 +73,7 @@ enum SessionCompletionService {
         workout.isCompleted = true
         workout.completedAt = .now
         workout.logDraftJSON = nil
+        GuidedSessionCenter.shared.end(workoutId: workout.id)
 
         let activeGymId = (try? GymFactory.activeGym(context: context))?.id
         let result = SessionResult(

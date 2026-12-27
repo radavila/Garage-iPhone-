@@ -30,6 +30,10 @@ Live iPhone Simulator captures (Sweat Buddy wordmark):
 | `guided-rest.png` | Guided session rest countdown with ±15 s and **Skip rest** |
 | `guided-closest-here.png` | 182.5 lb on set 2: **Closest here: 180 lb 185 lb** with one-tap change, and the slot's adjusted rest |
 | `guided-equipment-taken.png` | Guided session after **Equipment taken** (rack): Goblet squat, **Swapped · rack taken**, sets reset |
+| `today-barbell-no-plate-stamp.png` | Today (Strength) with barbell prescriptions and no plate-size stamp (`5×5 @ RPE 7`) |
+| `live-activity-lock-screen.png` | Guided Live Activity on the Lock Screen: Back squat, set 3 of 5, rest countdown, **Set done** |
+| `live-activity-island-expanded.png` | Expanded Dynamic Island with the rest countdown and **Set done** |
+| `live-activity-island-compact.png` | Compact Dynamic Island with the rest countdown |
 | `gym-bar-weights.png` | Gym edit: barbell row **Bar weights** with 35 lb and 45 lb bars |
 | `progress.png` | Progress tab: this week, gym / range / pattern filters, and the PR board with estimated 1RM |
 | `progress-movement.png` | Movement detail for Back squat: estimated 1RM chart (square points are from older notes), records, and recent logs |

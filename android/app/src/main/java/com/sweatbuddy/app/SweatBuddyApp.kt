@@ -8,6 +8,7 @@ import com.sweatbuddy.app.data.ProgressRepository
 import com.sweatbuddy.app.data.SetLogRepository
 import com.sweatbuddy.app.data.TrainingRepository
 import com.sweatbuddy.app.health.HealthConnectService
+import com.sweatbuddy.app.ui.session.GuidedSessionController
 
 class SweatBuddyApp : Application() {
     lateinit var repository: TrainingRepository
@@ -22,6 +23,8 @@ class SweatBuddyApp : Application() {
         private set
     lateinit var progress: ProgressRepository
         private set
+    lateinit var guided: GuidedSessionController
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -32,5 +35,6 @@ class SweatBuddyApp : Application() {
         onboarding = OnboardingRepository(database, repository)
         setLog = SetLogRepository(database, repository)
         progress = ProgressRepository(database)
+        guided = GuidedSessionController(this, setLog, repository)
     }
 }

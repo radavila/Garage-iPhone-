@@ -22,6 +22,8 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `PersonalRecordServiceTests` | Sets beat text, legacy fallback, baseline rule, reps at or above best load, kg vs lb, fastest time over the same distance |
 | `PlateMathTests` | Plates per side on a 45 lb bar with the default plates, a kg gym with the default 20 kg bar, unreachable targets snapping to the nearest totals, limited plate sets that never use unlisted sizes, empty Bar weights as the default bar, no plates (bar only), no barbell (no plate math), taken plates, bumper plates, several bars, kg plates for a lb target, the plates (not the bar) deciding the load unit |
 | `RestDefaultsTests` | Rest per methodology, conditioning slots capped at the General conditioning value, ±15 s clamp |
+| `GuidedExternalActionTests` | Live Activity / Watch **Set done** applies once and ignores a repeated tap, the last set ends rest, Live Activity content from the draft, Watch guided payload round trip and older payloads without it, `GuidedSessionCenter` against an in-memory store |
+| `BarbellStampTests` | Barbell lifts get no plate-size stamp, older plate stamps lighter than the bar drop at render, coach loads at or above the bar stay, kg gyms, heavier bars, free-weight stamps unchanged, load bias never steps a barbell load into plate sizes |
 | `GuidedSessionStateTests` | Start at the first open slot, Set done starts rest, the last set of a slot moves on, the last set of the session finishes with no rest, tick ends rest on time, ±15 s keeps the slot's new rest, timed sets run a work timer then rest, checklist toggle, slot navigation, draft round-trip after relaunch, older drafts without guided progress, reconcile keeps progress |
 | `OneRepMaxEstimatorTests` | Epley table (RIR adjustment and cap, singles, 1–10 reps only, barbell only, completed sets only, kg kept), best estimate compared in pounds |
 | `ProgressServiceTests` | Gym filter with deleted and unknown gyms, 8-week and 6-month ranges, pattern filter, PR board values and order, legacy rows marked from notes, Adapted marks, history grouped by Monday week, weekly volume buckets and the 26-week cap, this-week summary, metric per movement, last 10 entries |
@@ -37,6 +39,8 @@ xcodebuild test \
 ```
 
 Pick any installed simulator for `-destination` (`xcrun simctl list devices available`).
+
+The **Garage** scheme also builds and embeds the `SweatBuddyLiveActivity` widget extension; the unsigned flags above cover it. For Simulator screenshots of the Live Activity, build ad-hoc signed instead (`CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=`), start a guided session, then press Home (Dynamic Island) or lock the Simulator (Lock Screen). Device installs need the extension's App ID; see the README's Live Activity signing step.
 
 A fresh simulator install opens first-run setup. Pass `-GarageSkipOnboarding` to land on Today with the sample gyms (for screenshots of the tabs), or `-GarageOnboardingStep 1…4` to open setup on one step (add `-GarageOnboardingEquipment` on step 3 to expand the equipment check):
 
@@ -101,7 +105,9 @@ settingsEvaluated {
 | `BusyGymParityTest` | Same table as iPhone `SessionOverlayTests` |
 | `OnboardingParityTest` | Same days-per-week tables as iPhone `OnboardingTests`, template and gym-name rules, setup copy |
 | `SetLoggingParityTest` | Same tables as the iPhone set-logging suites: prescription parser, summary formatter, legacy interpreter, last time, effort scale, duration input |
-| `GuidedSessionParityTest` | Same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, and `GuidedSessionStateTests`, plus Bar weights staying empty by default |
+| `GuidedSessionParityTest` | Same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`, and the external **Set done** cases in `GuidedExternalActionTests`, plus Bar weights staying empty by default |
+| `BarbellStampParityTest` | Same table as iPhone `BarbellStampTests` |
+| `GuidedNotificationTest` (Robolectric) | Ongoing notification content, count-down chronometer, **Set done** / **Skip rest** action intents and extras, notification actions applied once to the saved draft, the rest-end alarm posting **Rest done**, completed workouts removing the notification |
 | `ProgressParityTest` | Same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests` |
 | `PersonalRecordsParityTest` | Same cases as iPhone `PersonalRecordServiceTests`, for the Kotlin record rules used by the PR board |
 | `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |

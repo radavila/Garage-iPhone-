@@ -1,5 +1,11 @@
 package com.sweatbuddy.app.ui.session
 
+import android.Manifest
+import android.content.Context
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.edit
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -85,6 +91,18 @@ internal fun GuidedSessionScreen(
     val now by viewModel.now.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(viewModel) { viewModel.events.collect { RestAlert.play(context) } }
+    val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.republish()
+    }
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !GuidedNotifier.canPost(context)) {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (!prefs.getBoolean(ASKED_NOTIFICATIONS, false)) {
+                prefs.edit { putBoolean(ASKED_NOTIFICATIONS, true) }
+                notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
 
     var guideSlot by remember { mutableStateOf<AdaptedSlot?>(null) }
     var takenSlot by remember { mutableStateOf<AdaptedSlot?>(null) }
@@ -226,6 +244,9 @@ internal fun GuidedSessionScreen(
         }
     }
 }
+
+private const val PREFS = "guided_session"
+private const val ASKED_NOTIFICATIONS = "askedNotificationPermission"
 
 private fun primaryTitle(draft: LogDraft, finished: Boolean): String {
     if (finished) return "Finish"
