@@ -4,6 +4,7 @@ import android.app.Application
 import com.sweatbuddy.app.data.AppDatabase
 import com.sweatbuddy.app.data.BusyGymRepository
 import com.sweatbuddy.app.data.OnboardingRepository
+import com.sweatbuddy.app.data.ProgressRepository
 import com.sweatbuddy.app.data.SetLogRepository
 import com.sweatbuddy.app.data.TrainingRepository
 import com.sweatbuddy.app.health.HealthConnectService
@@ -19,6 +20,8 @@ class SweatBuddyApp : Application() {
         private set
     lateinit var busyGym: BusyGymRepository
         private set
+    lateinit var progress: ProgressRepository
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -28,5 +31,6 @@ class SweatBuddyApp : Application() {
         busyGym = BusyGymRepository(database)
         onboarding = OnboardingRepository(database, repository)
         setLog = SetLogRepository(database, repository)
+        progress = ProgressRepository(database)
     }
 }

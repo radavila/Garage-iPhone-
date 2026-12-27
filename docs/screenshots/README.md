@@ -31,3 +31,7 @@ Live iPhone Simulator captures (Sweat Buddy wordmark):
 | `guided-closest-here.png` | 182.5 lb on set 2: **Closest here: 180 lb 185 lb** with one-tap change, and the slot's adjusted rest |
 | `guided-equipment-taken.png` | Guided session after **Equipment taken** (rack): Goblet squat, **Swapped · rack taken**, sets reset |
 | `gym-bar-weights.png` | Gym edit: barbell row **Bar weights** with 35 lb and 45 lb bars |
+| `progress.png` | Progress tab: this week, gym / range / pattern filters, and the PR board with estimated 1RM |
+| `progress-movement.png` | Movement detail for Back squat: estimated 1RM chart (square points are from older notes), records, and recent logs |
+| `progress-session.png` | Session detail: every set with effort, and **Adapted · was …** on swapped slots |
+| `progress-volume.png` | Weekly volume by pattern and the start of History |

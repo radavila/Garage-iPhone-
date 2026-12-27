@@ -13,6 +13,9 @@ struct GarageApp: App {
         }
         // Refresh published sync state after preferences may have changed during store open.
         CloudSyncService.shared.refreshFromPreferences()
+        #if DEBUG
+        ProgressDemoSeeder.seedIfRequested(context: container.mainContext)
+        #endif
         PhoneWatchBridge.shared.activate(modelContext: container.mainContext)
     }
 

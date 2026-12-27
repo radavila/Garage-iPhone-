@@ -2,7 +2,7 @@
 
 The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
 
-Android matches the iPhone training loop for first-run setup, Today, Week, Generate week, set-level Log (set rows, optional effort, last time, autosaved drafts, optional score) with Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, session-only **Equipment taken** and **Busy gym** swaps, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room migrates every older schema to the current version (5, which adds the onboarding settings to `user_settings`; 3 added `workouts.unavailableEquipmentJson` for taken equipment, and 4 added set-level logging) so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
+Android matches the iPhone training loop for first-run setup, Today, Week, Generate week, set-level Log (set rows, optional effort, last time, autosaved drafts, optional score) with Save / Skip / Close, the **Progress** tab (history, session detail, PR board with estimated 1RM, movement charts, weekly volume, and gym, range, and pattern filters), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, session-only **Equipment taken** and **Busy gym** swaps, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room migrates every older schema to the current version (5, which adds the onboarding settings to `user_settings`; 3 added `workouts.unavailableEquipmentJson` for taken equipment, and 4 added set-level logging) so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
 
 ## Requirements
 
@@ -59,11 +59,12 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 | `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
 | `ui/today/` | `TodayScreen` (**Start session** / **Log without guide**), `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
 | `ui/session/` | `GuidedSessionScreen` (full-screen guided session over Today), `GuidedSessionViewModel` (draft-backed state and the timer ticker), `RestAlert` (tone and vibration at rest end) |
+| `ui/progress/` | `ProgressScreen` (summary, filters, PR board, weekly volume, history), `ProgressDetailScreens` (session and movement detail), `ProgressCharts` (Compose `Canvas` bar and line charts, no chart library), `ProgressViewModel` |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen. `ui/log/` holds `LogScreen`, `SetRow`, and `LogViewModel`; `ui/more/LoggingSection.kt` is More → Logging |
 | `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
 | `ui/components/` | `Wordmark`, `PrimaryButton`, `Field` |
-| `data/` | Room entities, DAOs (`TrainingDao`, `SetLogDao`), migrations, `TrainingRepository`, `OnboardingRepository`, `SetLogRepository` (Log drafts, last time, effort scale, plate math inventory), `BusyGymRepository`, `GuidedSessionState` (guided progress inside the Log draft) |
-| `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`), set logging rules (`SetLogging.kt`), rest defaults and plate math (`GuidedSession.kt`) |
+| `data/` | Room entities, DAOs (`TrainingDao`, `SetLogDao`, `ProgressDao`), migrations, `TrainingRepository`, `OnboardingRepository`, `SetLogRepository` (Log drafts, last time, effort scale, plate math inventory), `BusyGymRepository`, `ProgressRepository` (read-only snapshots for Progress), `GuidedSessionState` (guided progress inside the Log draft) |
+| `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`), set logging rules (`SetLogging.kt`), rest defaults and plate math (`GuidedSession.kt`), Progress rules (`Progress.kt`, `OneRepMax.kt`), record rules (`PersonalRecords.kt`) |
 
 New features add their own folder, ViewModel, and DAO or repository file. See [testing.md](./testing.md).
 
@@ -86,7 +87,9 @@ Set logging parity lives in `SetLoggingParityTest.kt` with the same input tables
 | Old free text → estimated sets | `LegacyLoadInterpreter` | `LegacyLoadInterpreter` |
 | Last time line | `LastTimeService` | `LastTimeService` |
 | Effort scale (stored as RPE) | `EffortScale` | `EffortScale` |
-| New best from sets | `PersonalRecordService` | Not yet (Progress PR ports it) |
+| Record rules (load, reps at best load, time, score) | `PersonalRecordService` / `SlotRecordRules` | `PersonalRecords.kt` (`PersonalRecordsParityTest`); the **New best** screen itself is still iPhone-only |
+
+Progress parity lives in `ProgressParityTest.kt` with the same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests`: Epley values, the reps-in-reserve adjustment and cap, sets over 10 reps excluded, barbell only, the gym filter including deleted and unknown gyms, 8-week and 6-month ranges on Monday weeks, the pattern filter, PR board values and order, legacy rows marked estimated, metric choice per movement, weekly volume buckets, and the this-week summary. Robolectric `data/ProgressRepositoryTest.kt` reads set rows, legacy text, and a deleted gym out of Room into the same snapshots.
 
 Guided session parity lives in `GuidedSessionParityTest.kt`, with the same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, and `GuidedSessionStateTests`:
 

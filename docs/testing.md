@@ -23,6 +23,8 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `PlateMathTests` | Plates per side on a 45 lb bar with the default plates, a kg gym with the default 20 kg bar, unreachable targets snapping to the nearest totals, limited plate sets that never use unlisted sizes, empty Bar weights as the default bar, no plates (bar only), no barbell (no plate math), taken plates, bumper plates, several bars, kg plates for a lb target, the plates (not the bar) deciding the load unit |
 | `RestDefaultsTests` | Rest per methodology, conditioning slots capped at the General conditioning value, ±15 s clamp |
 | `GuidedSessionStateTests` | Start at the first open slot, Set done starts rest, the last set of a slot moves on, the last set of the session finishes with no rest, tick ends rest on time, ±15 s keeps the slot's new rest, timed sets run a work timer then rest, checklist toggle, slot navigation, draft round-trip after relaunch, older drafts without guided progress, reconcile keeps progress |
+| `OneRepMaxEstimatorTests` | Epley table (RIR adjustment and cap, singles, 1–10 reps only, barbell only, completed sets only, kg kept), best estimate compared in pounds |
+| `ProgressServiceTests` | Gym filter with deleted and unknown gyms, 8-week and 6-month ranges, pattern filter, PR board values and order, legacy rows marked from notes, Adapted marks, history grouped by Monday week, weekly volume buckets and the 26-week cap, this-week summary, metric per movement, last 10 entries |
 | `SetLoggingCompletionTests` | Adapted movement saved as performed with `plannedMovementKey`, set rows plus summary, draft autosave and reload, Skip clears the draft, unscored sessions set no score record, Watch payload decodes with and without `lastTime` |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
@@ -41,6 +43,14 @@ A fresh simulator install opens first-run setup. Pass `-GarageSkipOnboarding` to
 ```bash
 xcrun simctl launch booted com.garage.Garage -GarageOnboardingStep 3 -GarageOnboardingEquipment
 ```
+
+For Progress screenshots, a Debug build accepts `-GarageProgressDemo`, which seeds eight weeks of logs into a store with no results (including an older free-text log, a log from a deleted gym, and an Adapted swap). `-GarageTab 2` opens Progress (tabs are 0 Today, 1 Week, 2 Progress, 3 Gyms, 4 More), and `-GarageProgressRoute back_squat` or `-GarageProgressRoute session:0` opens a movement or the newest session:
+
+```bash
+xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageProgressDemo -GarageTab 2
+```
+
+Unsigned builds crash at launch outside XCTest, so build screenshot runs ad-hoc signed (`CODE_SIGN_IDENTITY=-`).
 
 Unsigned builds (`CODE_SIGNING_ALLOWED=NO`) carry no CloudKit entitlement. When the simulator app is hosting XCTest, `CloudSyncService` treats CloudKit as unavailable and never creates a `CKContainer`, so the test host launches instead of crashing in `GarageApp.init`. Signed simulator runs outside tests still use CloudKit as before.
 
@@ -92,9 +102,12 @@ settingsEvaluated {
 | `OnboardingParityTest` | Same days-per-week tables as iPhone `OnboardingTests`, template and gym-name rules, setup copy |
 | `SetLoggingParityTest` | Same tables as the iPhone set-logging suites: prescription parser, summary formatter, legacy interpreter, last time, effort scale, duration input |
 | `GuidedSessionParityTest` | Same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, and `GuidedSessionStateTests`, plus Bar weights staying empty by default |
+| `ProgressParityTest` | Same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests` |
+| `PersonalRecordsParityTest` | Same cases as iPhone `PersonalRecordServiceTests`, for the Kotlin record rules used by the PR board |
 | `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |
+| `ProgressRepositoryTest` (Robolectric) | Progress snapshots read set rows, legacy text, planned movement names, and results from deleted or unknown gyms out of Room |
 | `SetLogRepositoryTest` (Robolectric) | Re-saving a result or slot result keeps its set rows (no `REPLACE` cascade); Save records the adapted movement with its planned key and sets; drafts reopen and stay cleared after completion; last time reads saved sets |
 
 New shared rules get their own parity file (for example `SetLoggingParityTest.kt`) instead of growing `ParityTest.kt`, so parallel pull requests do not edit the same test file.

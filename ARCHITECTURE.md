@@ -16,6 +16,7 @@ GarageApp (iPhone)
             └─ ContentView (TabView)
                  ├─ TodayView      → AdaptationEngine + scale controls + LogResultsView + Session complete / New best / Scaling + Watch publish
                  ├─ WeekView       → week plan query + Generate week
+                 ├─ ProgressTabView → ProgressSnapshots → ProgressService (summary, PR board, weekly volume, history) → Session / Movement detail
                  ├─ GymsView       → create / edit / default / delete
                  └─ MoreView       → methodology + fitness level + Learn (Movement guide, Terms) + Run setup again + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 
@@ -62,6 +63,20 @@ Shared rules (Swift in `Garage/Services/SetEntry.swift`, `SetLoggingRules.swift`
 5. **Equipment taken in the guided view** reuses `TakenEquipmentSheet` / `TakenEquipmentDialog` and `BusyGymService` / `BusyGymRepository`. If the slot has logged sets, a confirm explains they are cleared when it swaps; `LogDraftBuilder.reconcileSavedDraft` resets only the swapped slot, and the guided view reloads the draft with its progress.
 
 Gym edit labels the barbell row **Bar weights**. `ensureDefaultAttributesIfNeeded` / `withDefaultsIfNeeded` leave it empty, and **Fill typical set** writes 45 lb or 20 kg from the gym's plate unit. `LogDraftBuilder.defaultUnit` ignores the bar's own unit, so the plates still decide a slot's load unit.
+
+## Progress
+
+Read-only, with no model change. `ProgressTabView` queries `SessionResult`, `Workout`, `Gym`, `Movement`, and `UserSettings`; `ProgressSnapshots` copies them into value types (`ProgressSession` → `ProgressSlot` with `SetEntry` rows), and pure functions do the rest (Swift `ProgressService.swift` and `OneRepMaxEstimator.swift`; Kotlin `domain/Progress.kt` and `domain/OneRepMax.kt`; same test tables).
+
+1. **Effective sets** — every rule reads `EffectiveSets`: completed set rows first, else `LegacyLoadInterpreter` on the old `loadText`, flagged as estimated and shown **from notes**.
+2. **Filters** — `ProgressGymFilter`: all, one gym, **deleted** (`gymId` set but no longer a saved gym), **unknown** (`gymId` nil). `ProgressRange`: 8 weeks from the Monday seven weeks before this week, 6 months by calendar, or all. Pattern filtering keeps only matching slots and drops sessions with none.
+3. **`OneRepMaxEstimator`** — Epley, `load × (1 + reps / 30)`, on completed `reps` sets of 1–10 logged reps with a load, for movements whose catalog equipment includes `barbell`. Logged effort adds reps in reserve (`10 − RPE`, capped at 4) to the reps first. A single with nothing in reserve returns the load. The label rounds to a whole number in the set’s own unit; comparisons use pounds.
+4. **PR board** — per performed `movementKey`: best load (heaviest completed set, pounds), best estimated 1RM, most reps at the best load (or most unloaded reps), and fastest time over the distance logged most recently (old text times match any distance). Each value keeps whether it came from notes. Rows sort by last logged.
+5. **Movement detail** — metric per movement: estimated 1RM (barbell), top-set load (other loads), time (monostructural), else best reps. Load points convert to the unit of the latest loaded set. Last 10 entries, newest first.
+6. **Weekly volume** — completed effective sets per pattern per Monday week, from the range start (or first log) to this week, capped at 26 weeks.
+7. **This week** — training days planned versus completed this Monday week, effective sets logged this week, and minutes from `durationSeconds` on monostructural sets. Planned or estimated minutes never count.
+
+Charts are Swift Charts on iPhone and a small Compose `Canvas` line and bar chart on Android (no chart dependency). Android adds `PersonalRecords.kt`, a port of `SlotRecordRules` and the score rule, and the Progress tab reads through `data/ProgressDao` and `ProgressRepository` into `ui/progress/ProgressViewModel`, which rebuilds when `session_results` changes. Debug iPhone builds accept `-GarageProgressDemo` to seed eight weeks of logs into an empty store for screenshots.
 
 ## Adaptation flow
 
@@ -168,7 +183,7 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 
 ## Android
 
-`SweatBuddyApp` opens Room, seeds on first launch, and hosts one Compose activity. `SweatBuddyRoot` shows the loading screen, then first-run setup (`OnboardingScreen`) until it finishes or is skipped, then Today, Week, Gyms, and More.
+`SweatBuddyApp` opens Room, seeds on first launch, and hosts one Compose activity. `SweatBuddyRoot` shows the loading screen, then first-run setup (`OnboardingScreen`) until it finishes or is skipped, then Today, Week, Progress, Gyms, and More.
 
 - `AdaptationEngine`, `WeekPlanGenerator` rules, and coach import follow the iPhone behavior on `main`.
 - Log uses its own `ui/log/LogViewModel` and `data/SetLogRepository` (drafts in `workouts.logDraftJson`, last-time hints, effort scale). `TrainingRepository.completeSession` writes `slot_results` with performed and planned movement keys and `set_results` through `SetLogDao`. Results and slot results are written with `@Upsert`, never `REPLACE`, because REPLACE deletes and reinserts the parent row and cascades away its children.
@@ -176,16 +191,17 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 - More shows Health Connect as **Not available**, **Not connected**, **Access denied**, or the connected toggle and light readout.
 - The finish moment is still the short **Session logged** card, then **Scaling**. iPhone and Watch use **Session complete**, **Completed**, **New best**, then **Scaling**.
 - Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1. Version 3 adds `workouts.unavailableEquipmentJson` for the session-only Busy gym overlay. Version 4 (`MIGRATION_3_4`) adds `set_results` (foreign key to `slot_results` with `ON DELETE CASCADE`), `slot_results.plannedMovementKey` / `plannedPrescription` plus an index on `movementKey`, `workouts.logDraftJson`, and `user_settings.effortScaleKey` (default `rir`). Version 5 (`MIGRATION_4_5`) adds `user_settings.onboardingCompletedAt`, `trainingDaysPerWeek`, and `defaultTimeBias`, and marks existing installs onboarded. Schemas are exported to `android/app/schemas/`; `AppDatabase.ALL_MIGRATIONS` lists every migration and `MigrationTest` checks them on the JVM.
-- Compose UI is split per screen: `ui/MainShell.kt` hosts the tabs, and `ui/onboarding/`, `ui/today/`, `ui/session/` (guided session), `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/`, `ui/guide/`, and `ui/components/` hold the screens and shared pieces.
+- Compose UI is split per screen: `ui/MainShell.kt` hosts the tabs, and `ui/onboarding/`, `ui/today/`, `ui/session/` (guided session), `ui/week/`, `ui/log/`, `ui/progress/`, `ui/gyms/`, `ui/more/`, `ui/guide/`, and `ui/components/` hold the screens and shared pieces.
 - The guided session has its own `ui/session/GuidedSessionViewModel` on top of `SetLogRepository` (same draft, plus a 0.5 s ticker for the timers). `SetLogRepository.openSession` also returns the plate math inventory for each barbell movement.
+- Progress uses `ui/progress/ProgressViewModel`, `data/ProgressRepository`, and `data/ProgressDao` (read-only queries; no schema change), with the same rules as iPhone in `domain/Progress.kt`, `domain/OneRepMax.kt`, and `domain/PersonalRecords.kt`.
 - The movement guide reads `assets/movement-guides.json` through `MovementGuideStore` and the same `MovementGuideCatalog`, `GuideOptionResolver`, and `AdaptationExplanation` rules as iPhone (`domain/MovementGuide.kt`).
 
 See [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
-- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, the Equipment taken overlay, set logging (`PrescriptionParser`, `SetSummaryFormatter`, `LegacyLoadInterpreter`, `LastTimeService`, record rules, and saving the performed movement with its plan), the guided session (`PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`), and first-run onboarding with the days-per-week schedule (`OnboardingTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
-- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, Robolectric `MigrationTest`, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, and `SetLogRepositoryTest`), so verification needs no emulator.
+- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, the Equipment taken overlay, set logging (`PrescriptionParser`, `SetSummaryFormatter`, `LegacyLoadInterpreter`, `LastTimeService`, record rules, and saving the performed movement with its plan), the guided session (`PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`), Progress (`OneRepMaxEstimatorTests`, `ProgressServiceTests`), and first-run onboarding with the days-per-week schedule (`OnboardingTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
+- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, Robolectric `MigrationTest`, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`), so verification needs no emulator.
 - Shared rules use the same input tables on both platforms. See [docs/testing.md](docs/testing.md).
 
 ## Out of scope (current tree)

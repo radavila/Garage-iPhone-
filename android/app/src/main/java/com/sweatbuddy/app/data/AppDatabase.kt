@@ -170,6 +170,7 @@ interface TrainingDao {
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): TrainingDao
     abstract fun setLogDao(): SetLogDao
+    abstract fun progressDao(): ProgressDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {

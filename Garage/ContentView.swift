@@ -21,17 +21,23 @@ struct ContentView: View {
                 }
                 .tag(1)
 
+            ProgressTabView()
+                .tabItem {
+                    Label("Progress", systemImage: "chart.line.uptrend.xyaxis")
+                }
+                .tag(2)
+
             GymsView()
                 .tabItem {
                     Label("Gyms", systemImage: "dumbbell.fill")
                 }
-                .tag(2)
+                .tag(3)
 
             MoreView()
                 .tabItem {
                     Label("More", systemImage: "ellipsis")
                 }
-                .tag(3)
+                .tag(4)
         }
         .tint(GarageTheme.steelBright)
         .toolbarBackground(GarageTheme.charcoal.opacity(0.95), for: .tabBar)
@@ -74,7 +80,7 @@ enum ScreenshotLaunch {
         if let arg = intArg("-GarageTab") { return arg }
         if UserDefaults.standard.object(forKey: "GarageTab") != nil {
             let defaults = UserDefaults.standard.integer(forKey: "GarageTab")
-            if (0...3).contains(defaults) { return defaults }
+            if (0...4).contains(defaults) { return defaults }
         }
         return 0
     }
@@ -95,7 +101,7 @@ enum ScreenshotLaunch {
         guard let idx = args.firstIndex(of: flag),
               args.indices.contains(idx + 1),
               let value = Int(args[idx + 1]),
-              (0...3).contains(value) else { return nil }
+              (0...4).contains(value) else { return nil }
         return value
     }
 

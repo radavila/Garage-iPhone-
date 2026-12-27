@@ -137,6 +137,20 @@
 		C1000000000000000004A001 /* PlateMathTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000000000000000004A001 /* PlateMathTests.swift */; };
 		C1000000000000000004A002 /* RestDefaultsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000000000000000004A002 /* RestDefaultsTests.swift */; };
 		C1000000000000000004A003 /* GuidedSessionStateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2000000000000000004A003 /* GuidedSessionStateTests.swift */; };
+		E1F300000000000000000001 /* OneRepMaxEstimator.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000001 /* OneRepMaxEstimator.swift */; };
+		E1F300000000000000000002 /* ProgressService.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000002 /* ProgressService.swift */; };
+		E1F300000000000000000003 /* ProgressSnapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000003 /* ProgressSnapshots.swift */; };
+		E1F300000000000000000004 /* ProgressDemoSeeder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000004 /* ProgressDemoSeeder.swift */; };
+		E1F300000000000000000005 /* ProgressComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000005 /* ProgressComponents.swift */; };
+		E1F300000000000000000006 /* ProgressTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000006 /* ProgressTabView.swift */; };
+		E1F300000000000000000007 /* ProgressFilterBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000007 /* ProgressFilterBar.swift */; };
+		E1F300000000000000000008 /* PRBoardSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000008 /* PRBoardSection.swift */; };
+		E1F300000000000000000009 /* WeeklyVolumeChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F300000000000000000009 /* WeeklyVolumeChart.swift */; };
+		E1F30000000000000000000A /* ProgressHistorySection.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F30000000000000000000A /* ProgressHistorySection.swift */; };
+		E1F30000000000000000000B /* SessionDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F30000000000000000000B /* SessionDetailView.swift */; };
+		E1F30000000000000000000C /* MovementDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2F30000000000000000000C /* MovementDetailView.swift */; };
+		E3F300000000000000000001 /* OneRepMaxEstimatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F300000000000000000001 /* OneRepMaxEstimatorTests.swift */; };
+		E3F300000000000000000002 /* ProgressServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4F300000000000000000002 /* ProgressServiceTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -271,6 +285,20 @@
 		C2000000000000000004A001 /* PlateMathTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateMathTests.swift; sourceTree = "<group>"; };
 		C2000000000000000004A002 /* RestDefaultsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestDefaultsTests.swift; sourceTree = "<group>"; };
 		C2000000000000000004A003 /* GuidedSessionStateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedSessionStateTests.swift; sourceTree = "<group>"; };
+		E2F300000000000000000001 /* OneRepMaxEstimator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneRepMaxEstimator.swift; sourceTree = "<group>"; };
+		E2F300000000000000000002 /* ProgressService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressService.swift; sourceTree = "<group>"; };
+		E2F300000000000000000003 /* ProgressSnapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressSnapshots.swift; sourceTree = "<group>"; };
+		E2F300000000000000000004 /* ProgressDemoSeeder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressDemoSeeder.swift; sourceTree = "<group>"; };
+		E2F300000000000000000005 /* ProgressComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressComponents.swift; sourceTree = "<group>"; };
+		E2F300000000000000000006 /* ProgressTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressTabView.swift; sourceTree = "<group>"; };
+		E2F300000000000000000007 /* ProgressFilterBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressFilterBar.swift; sourceTree = "<group>"; };
+		E2F300000000000000000008 /* PRBoardSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PRBoardSection.swift; sourceTree = "<group>"; };
+		E2F300000000000000000009 /* WeeklyVolumeChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyVolumeChart.swift; sourceTree = "<group>"; };
+		E2F30000000000000000000A /* ProgressHistorySection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressHistorySection.swift; sourceTree = "<group>"; };
+		E2F30000000000000000000B /* SessionDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionDetailView.swift; sourceTree = "<group>"; };
+		E2F30000000000000000000C /* MovementDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MovementDetailView.swift; sourceTree = "<group>"; };
+		E4F300000000000000000001 /* OneRepMaxEstimatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OneRepMaxEstimatorTests.swift; sourceTree = "<group>"; };
+		E4F300000000000000000002 /* ProgressServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressServiceTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -380,6 +408,7 @@
 				A20000000000000000000013 /* TodaySessionSeeder.swift */,
 				A20000000000000000000016 /* WeekPlanSeeder.swift */,
 				A20000000000000000000020 /* GymSeedData.swift */,
+				E2F300000000000000000004 /* ProgressDemoSeeder.swift */,
 			);
 			path = Data;
 			sourceTree = "<group>";
@@ -407,6 +436,7 @@
 				A5000000000000000000000C /* More */,
 				D50000000000000000000201 /* Guide */,
 				5B5000000000000000000001 /* Onboarding */,
+				E5F300000000000000000001 /* Progress */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -524,6 +554,9 @@
 				D20000000000000000000202 /* GuideOptionResolver.swift */,
 				5B2000000000000000000002 /* OnboardingService.swift */,
 				5B2000000000000000000001 /* TrainingDaySchedule.swift */,
+				E2F300000000000000000001 /* OneRepMaxEstimator.swift */,
+				E2F300000000000000000002 /* ProgressService.swift */,
+				E2F300000000000000000003 /* ProgressSnapshots.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -583,6 +616,8 @@
 				C25E70000000000000000003 /* LegacyLoadInterpreterTests.swift */,
 				C25E70000000000000000002 /* SetSummaryFormatterTests.swift */,
 				C25E70000000000000000001 /* PrescriptionParserTests.swift */,
+				E4F300000000000000000001 /* OneRepMaxEstimatorTests.swift */,
+				E4F300000000000000000002 /* ProgressServiceTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -605,6 +640,21 @@
 				D20000000000000000000208 /* movement-guides.json */,
 			);
 			path = content;
+			sourceTree = "<group>";
+		};
+		E5F300000000000000000001 /* Progress */ = {
+			isa = PBXGroup;
+			children = (
+				E2F300000000000000000005 /* ProgressComponents.swift */,
+				E2F300000000000000000006 /* ProgressTabView.swift */,
+				E2F300000000000000000007 /* ProgressFilterBar.swift */,
+				E2F300000000000000000008 /* PRBoardSection.swift */,
+				E2F300000000000000000009 /* WeeklyVolumeChart.swift */,
+				E2F30000000000000000000A /* ProgressHistorySection.swift */,
+				E2F30000000000000000000B /* SessionDetailView.swift */,
+				E2F30000000000000000000C /* MovementDetailView.swift */,
+			);
+			path = Progress;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -870,6 +920,18 @@
 				D10000000000000000000205 /* MovementGuideListView.swift in Sources */,
 				D10000000000000000000206 /* GlossaryView.swift in Sources */,
 				D10000000000000000000207 /* MovementGuideMoreSection.swift in Sources */,
+				E1F300000000000000000001 /* OneRepMaxEstimator.swift in Sources */,
+				E1F300000000000000000002 /* ProgressService.swift in Sources */,
+				E1F300000000000000000003 /* ProgressSnapshots.swift in Sources */,
+				E1F300000000000000000004 /* ProgressDemoSeeder.swift in Sources */,
+				E1F300000000000000000005 /* ProgressComponents.swift in Sources */,
+				E1F300000000000000000006 /* ProgressTabView.swift in Sources */,
+				E1F300000000000000000007 /* ProgressFilterBar.swift in Sources */,
+				E1F300000000000000000008 /* PRBoardSection.swift in Sources */,
+				E1F300000000000000000009 /* WeeklyVolumeChart.swift in Sources */,
+				E1F30000000000000000000A /* ProgressHistorySection.swift in Sources */,
+				E1F30000000000000000000B /* SessionDetailView.swift in Sources */,
+				E1F30000000000000000000C /* MovementDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -910,6 +972,8 @@
 				D10000000000000000000209 /* MovementGuideContentTests.swift in Sources */,
 				D1000000000000000000020A /* GuideOptionResolverTests.swift in Sources */,
 				5B1000000000000000000006 /* OnboardingTests.swift in Sources */,
+				E3F300000000000000000001 /* OneRepMaxEstimatorTests.swift in Sources */,
+				E3F300000000000000000002 /* ProgressServiceTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
