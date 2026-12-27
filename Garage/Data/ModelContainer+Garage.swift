@@ -5,7 +5,10 @@ enum GarageModelContainer {
     /// Builds the app store. When iCloud sync is enabled (and not in-memory),
     /// SwiftData mirrors the private CloudKit database for gyms, settings,
     /// workouts, and session results. HealthKit data is never stored here.
-    static func make(inMemory: Bool = false) throws -> ModelContainer {
+    /// `skipOnboarding` defaults to true for in-memory stores (previews and tests get sample
+    /// gyms and a week) and for `-GarageSkipOnboarding` screenshot runs.
+    static func make(inMemory: Bool = false, skipOnboarding: Bool? = nil) throws -> ModelContainer {
+        let skip = skipOnboarding ?? (inMemory || ScreenshotLaunch.skipOnboarding)
         let schema = Schema([
             EquipmentCatalogItem.self,
             Movement.self,
@@ -34,7 +37,7 @@ enum GarageModelContainer {
         do {
             let container = try ModelContainer(for: schema, configurations: [configuration])
             let context = ModelContext(container)
-            try SeedData.seedIfNeeded(context: context)
+            try SeedData.seedIfNeeded(context: context, skipOnboarding: skip)
             // Relaunch already applied the preferred configuration.
             CloudSyncPreferences.pendingRestart = false
             return container
@@ -53,7 +56,7 @@ enum GarageModelContainer {
                 )
                 let container = try ModelContainer(for: schema, configurations: [local])
                 let context = ModelContext(container)
-                try SeedData.seedIfNeeded(context: context)
+                try SeedData.seedIfNeeded(context: context, skipOnboarding: skip)
                 return container
             }
             throw error

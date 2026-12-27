@@ -2,7 +2,7 @@
 
 The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
 
-Android matches the iPhone training loop for Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, session-only **Equipment taken** and **Busy gym** swaps, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room migrates every older schema to the current version (3, which adds `workouts.unavailableEquipmentJson` for taken equipment) so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
+Android matches the iPhone training loop for first-run setup, Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, session-only **Equipment taken** and **Busy gym** swaps, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room migrates every older schema to the current version (5, which adds the onboarding settings to `user_settings`; 3 added `workouts.unavailableEquipmentJson` for taken equipment, and 4 is reserved for set-level logging) so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
 
 ## Requirements
 
@@ -17,7 +17,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n com.sweatbuddy.app/.MainActivity
 ```
 
-On first launch the app seeds the same equipment, movements, sample gyms, substitutions, and current-week sessions as iPhone `main`. A short Sweat Buddy loading screen shows, then the four tabs.
+On first launch the app seeds the same equipment, movements, and substitutions as iPhone, shows a short Sweat Buddy loading screen, then opens first-run setup: **Goal**, **Experience**, **Where you train**, and **Schedule**. **Generate my first week** creates the gym, makes it active, generates the week, and opens Today. **Skip** seeds the same sample gyms and current-week sessions as earlier builds. **More → Run setup again** reopens the steps. Upgrading installs are marked onboarded by `MIGRATION_3_5` and never see setup.
 
 ## Health Connect
 
@@ -54,14 +54,15 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 
 | Path under `app/src/main/java/com/sweatbuddy/app/` | Holds |
 |---|---|
-| `ui/SweatBuddyRoot.kt` | Theme, loading screen, and the switch into `MainShell` |
+| `ui/SweatBuddyRoot.kt` | Theme, loading screen, and the switch into onboarding or `MainShell` |
+| `ui/onboarding/` | `OnboardingScreen`, `OnboardingViewModel`, `SetupAgainSection` (More) |
 | `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
 | `ui/today/` | `TodayScreen`, `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen |
 | `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
 | `ui/components/` | `Wordmark`, `PrimaryButton`, `Field` |
-| `data/` | Room entities, DAO, migrations, repository |
-| `domain/` | Catalog, adaptation, scaling, week plans, coach import, movement guide rules (`MovementGuide.kt`) |
+| `data/` | Room entities, DAO, migrations, `TrainingRepository`, `OnboardingRepository` |
+| `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`) |
 
 New features add their own folder, ViewModel, and DAO or repository file. See [testing.md](./testing.md).
 
@@ -69,12 +70,12 @@ The movement guide content is not copied into `android/`. `app/build.gradle.kts`
 
 ## Parity and tests
 
-Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, the four fitness-level labels, hotel-gym adaptation of Row to Run, bounded time and load scaling, and the coach-import sample. The iPhone `GarageTests` target checks the same tables.
+Shared catalog and behavior checks live in `android/app/src/test/java/com/sweatbuddy/app/ParityTest.kt`. They lock the seed counts, the six methodology labels, the four fitness-level labels, hotel-gym adaptation of Row to Run, bounded time and load scaling, and the coach-import sample. The iPhone `GarageTests` target checks the same tables. `OnboardingParityTest.kt` locks the days-per-week schedule (same tables as iPhone `OnboardingTests`), and Robolectric `data/OnboardingRepositoryTest.kt` covers Skip, Finish, Run setup again, and the existing-user rule against an in-memory Room database.
 
 `MovementGuideParityTest.kt` reads `content/movement-guides.json` from the repo path and runs the same content rules and tables as the iPhone `MovementGuideContentTests` and `GuideOptionResolverTests`: every catalog movement has a guide, three cues, valid easier and harder keys, no banned or medical terms, home garage versus hotel availability labels, and the Adapted sentence.
 
 `BusyGymParityTest.kt` uses the same table as iPhone `SessionOverlayTests`: bench taken in a home garage swaps Bench press to Dumbbell press, Quiet corner keeps every slot in its pattern with free gear only, Cardio taken swaps Row and Bike to Run, Reset restores the original render, and labels read **Swapped · … taken** or **Adapted · was …**.
 
-`data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows and migrates to version 2, writes version 2 rows and migrates to version 3 (nothing taken on existing workouts), validates each step against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. `data/BusyGymRepositoryTest.kt` checks that the overlay is saved on the workout and never changes the gym's equipment rows. No emulator is needed; see [testing.md](./testing.md).
+`data/MigrationTest.kt` runs under Robolectric on the JVM. It writes version 1 rows and migrates to version 2, writes version 2 rows and migrates to version 3 (nothing taken on existing workouts), migrates version 3 to 5 (existing users marked onboarded with the built-in week), validates each step against the exported schema, and opens a version 1 database through `AppDatabase.ALL_MIGRATIONS`. `data/BusyGymRepositoryTest.kt` checks that the overlay is saved on the workout and never changes the gym's equipment rows. No emulator is needed; see [testing.md](./testing.md).
 
 Stimulus language stays movement patterns and equipment. Methodology labels are Strength, Hypertrophy, Power, General conditioning, Endurance, and HIIT · fat loss.

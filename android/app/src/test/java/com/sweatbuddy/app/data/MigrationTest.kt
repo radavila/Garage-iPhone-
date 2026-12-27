@@ -9,7 +9,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -89,6 +91,27 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate3To5MarksExistingUsersOnboardedAndKeepsBuiltInWeek() {
+        helper.createDatabase(DB_NAME_3_5, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(DB_NAME_3_5, 3, true, AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_3_5, 5, true, AppDatabase.MIGRATION_3_5)
+
+        db.query("SELECT onboardingCompletedAt, trainingDaysPerWeek, defaultTimeBias, methodologyKey FROM user_settings WHERE id = 'default'").use { cursor ->
+            cursor.moveToFirst()
+            assertFalse(cursor.isNull(0))
+            assertEquals(0, cursor.getInt(1))
+            assertEquals("planned", cursor.getString(2))
+            assertEquals("strength", cursor.getString(3))
+        }
+        db.query("SELECT loadText FROM slot_results WHERE id = 'sr1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("3×5 @ 185 lb", cursor.getString(0))
+        }
+        db.close()
+    }
+
+    @Test
     fun version1DatabaseOpensOnLatestThroughAllMigrations() {
         helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
 
@@ -111,6 +134,7 @@ class MigrationTest {
                 assertEquals(listOf("3×5 @ 185 lb"), dao.slotResultsFor("r1").map { it.loadText })
                 assertEquals("gym-home", dao.result("r1")?.gymId)
                 assertEquals("Home Garage", dao.gyms().single().name)
+                assertTrue("Existing users skip onboarding", dao.settings()!!.hasCompletedOnboarding)
             }
         } finally {
             database.close()
@@ -129,6 +153,7 @@ class MigrationTest {
     private companion object {
         const val DB_NAME = "migration-test.db"
         const val DB_NAME_2_3 = "migration-2-3-test.db"
+        const val DB_NAME_3_5 = "migration-3-5-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }

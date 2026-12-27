@@ -30,6 +30,8 @@ struct MoreView: View {
 
                 MovementGuideMoreSection()
 
+                SetupAgainSection()
+
                 GenerateWeekSection()
 
                 CloudSyncView(sync: cloudSync)

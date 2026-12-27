@@ -42,7 +42,12 @@ import com.sweatbuddy.app.ui.today.TodayScreen
 import com.sweatbuddy.app.ui.week.WeekScreen
 
 @Composable
-internal fun MainShell(viewModel: AppViewModel, state: AppUiState, healthPermissions: Set<String>) {
+internal fun MainShell(
+    viewModel: AppViewModel,
+    state: AppUiState,
+    healthPermissions: Set<String>,
+    onRunSetupAgain: () -> Unit = {},
+) {
     var tab by remember { mutableIntStateOf(0) }
     var gymEditorId by remember { mutableStateOf<String?>(null) }
     var showCreateGym by remember { mutableStateOf(false) }
@@ -105,6 +110,7 @@ internal fun MainShell(viewModel: AppViewModel, state: AppUiState, healthPermiss
                             viewModel.previewGenerate()
                         },
                         onConfirmGenerate = { confirmGenerate = true },
+                        onRunSetupAgain = onRunSetupAgain,
                     )
                 }
             }

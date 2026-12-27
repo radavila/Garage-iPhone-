@@ -161,7 +161,7 @@ interface TrainingDao {
         GymEquipmentEntity::class,
         SubstitutionEntity::class,
     ],
-    version = 3,
+    version = 5,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -201,8 +201,21 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /**
+         * First-run onboarding. Existing installs already have gyms and a week, so they are marked complete.
+         * Version 4 is reserved for set-level logging; when it lands this becomes MIGRATION_4_5 with the same statements.
+         */
+        val MIGRATION_3_5 = object : Migration(3, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN onboardingCompletedAt INTEGER")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN trainingDaysPerWeek INTEGER NOT NULL DEFAULT 0")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN defaultTimeBias TEXT NOT NULL DEFAULT 'planned'")
+                db.execSQL("UPDATE user_settings SET onboardingCompletedAt = ${System.currentTimeMillis()}")
+            }
+        }
+
         /** Every migration in order. Each schema change appends one entry and commits its exported schema JSON. */
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_5)
 
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "sweat-buddy.db")

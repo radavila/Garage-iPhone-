@@ -3,14 +3,15 @@ import SwiftData
 
 enum GymSeedData {
     static func seedIfNeeded(context: ModelContext) throws {
-        try seedGyms(context: context)
+        try seedSampleGymsIfEmpty(context: context)
         try seedSubstitutions(context: context)
         try context.save()
     }
 
     // MARK: - Sample gyms
 
-    private static func seedGyms(context: ModelContext) throws {
+    /// Sample gyms seed only for existing users and after Skip in first-run setup.
+    static func seedSampleGymsIfEmpty(context: ModelContext) throws {
         let existing = try context.fetch(FetchDescriptor<Gym>())
         if !existing.isEmpty {
             try ensureActiveGymPointer(context: context, gyms: existing)
@@ -103,7 +104,7 @@ enum GymSeedData {
         ("kettlebell_swing", "hip_hinge", 10, "No KB → hip hinge"),
     ]
 
-    private static func seedSubstitutions(context: ModelContext) throws {
+    static func seedSubstitutions(context: ModelContext) throws {
         let existing = try context.fetch(FetchDescriptor<MovementSubstitution>())
         let existingPairs = Set(existing.map { "\($0.fromMovementKey)->\($0.toMovementKey)" })
 

@@ -17,20 +17,32 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.sweatbuddy.app.ui.components.Wordmark
+import com.sweatbuddy.app.ui.onboarding.OnboardingScreen
+import com.sweatbuddy.app.ui.onboarding.OnboardingViewModel
 import com.sweatbuddy.app.ui.theme.SweatBackground
 import com.sweatbuddy.app.ui.theme.SweatBuddyTheme
 import com.sweatbuddy.app.ui.theme.SweatColors
 import kotlinx.coroutines.delay
 
 @Composable
-fun SweatBuddyRoot(viewModel: AppViewModel, healthPermissions: Set<String>) {
+fun SweatBuddyRoot(
+    viewModel: AppViewModel,
+    onboardingViewModel: OnboardingViewModel,
+    healthPermissions: Set<String>,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val onboarding by onboardingViewModel.state.collectAsStateWithLifecycle()
     SweatBuddyTheme {
         SweatBackground {
-            if (!state.ready) {
-                LoadingScreen()
-            } else {
-                MainShell(viewModel, state, healthPermissions)
+            when {
+                !state.ready || onboarding.needsOnboarding == null -> LoadingScreen()
+                onboarding.visible -> OnboardingScreen(onboardingViewModel, onDone = { viewModel.refresh() })
+                else -> MainShell(
+                    viewModel,
+                    state,
+                    healthPermissions,
+                    onRunSetupAgain = { onboardingViewModel.startRerun() },
+                )
             }
         }
     }

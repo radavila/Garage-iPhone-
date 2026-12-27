@@ -20,3 +20,7 @@ Live iPhone Simulator captures (Sweat Buddy wordmark):
 | `equipment-taken-sheet.png` | Equipment taken sheet from a Today slot's actions menu |
 | `busy-gym-sheet.png` | Busy gym sheet with Quiet corner applied |
 | `today-swapped.png` | Today with two slots **Swapped · … taken** |
+| `onboarding-goal.png` | First-run setup, step 1 **Goal**, with Strength chosen |
+| `onboarding-experience.png` | Step 2 **Experience**, with Building chosen |
+| `onboarding-gym.png` | Step 3 **Where you train**: gym name, starting template, and the ⓘ **Adapted** term |
+| `onboarding-schedule.png` | Step 4 **Schedule**: 3 days a week (Mon · Wed · Fri) and usual session length |

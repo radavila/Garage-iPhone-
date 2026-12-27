@@ -14,6 +14,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `MovementGuideContentTests` | The bundled `movement-guides.json` covers every catalog movement once, with a 2–3 sentence summary, three cues, one or two faults, catalog-valid easier and harder options, `patternArt` matching the catalog pattern, the required glossary terms, and no banned methodology names or medical wording |
 | `GuideOptionResolverTests` | Home garage versus hotel availability labels, unknown option keys skipped, Adapted sentence, first Watch cue, Watch slot payload without `cue` still decodes |
 | `SessionOverlayTests` | Equipment taken / Busy gym: bench taken swaps within the press pattern, Quiet corner never drops a slot and uses only free gear, Cardio taken, Reset restores the original render, reason labels, presets limited to the gym, the overlay never changes the gym |
+| `OnboardingTests` | Fresh install waits for setup before gyms and a week, Skip seeds samples, existing users are marked complete on upgrade, Finish creates exactly one active gym and generates the week, the equipment check decides the inventory, Run setup again reuses a gym, days per week 2–6 give that many training days for every methodology, 0 keeps the built-in week |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -26,11 +27,17 @@ xcodebuild test \
 
 Pick any installed simulator for `-destination` (`xcrun simctl list devices available`).
 
+A fresh simulator install opens first-run setup. Pass `-GarageSkipOnboarding` to land on Today with the sample gyms (for screenshots of the tabs), or `-GarageOnboardingStep 1…4` to open setup on one step (add `-GarageOnboardingEquipment` on step 3 to expand the equipment check):
+
+```bash
+xcrun simctl launch booted com.garage.Garage -GarageOnboardingStep 3 -GarageOnboardingEquipment
+```
+
 Unsigned builds (`CODE_SIGNING_ALLOWED=NO`) carry no CloudKit entitlement. When the simulator app is hosting XCTest, `CloudSyncService` treats CloudKit as unavailable and never creates a `CKContainer`, so the test host launches instead of crashing in `GarageApp.init`. Signed simulator runs outside tests still use CloudKit as before.
 
 Writing tests:
 
-- Use `GarageModelContainer.make(inMemory: true)` for SwiftData. It seeds the catalog, movements, substitutions, sample gyms, and the current week, and never touches CloudKit.
+- Use `GarageModelContainer.make(inMemory: true)` for SwiftData. It seeds the catalog, movements, substitutions, sample gyms, and the current week (it skips first-run setup), and never touches CloudKit. Use `make(inMemory: true, skipOnboarding: false)` for a fresh-install store with no gyms or week.
 - Do not construct `CKContainer` directly in code that runs at launch; go through `CloudSyncService`, which skips CloudKit while hosting XCTest.
 - Mark suites that use `container.mainContext` with `@MainActor`.
 - Prefer pure services (parsers, engines, scalers) over views. Keep the same input table as the matching Android test.
@@ -63,8 +70,10 @@ Requirements: JDK 17 or newer and an Android SDK with platform 36 (`ANDROID_HOME
 | `ParityTest` | Seed counts, methodology and fitness labels, hotel-gym adaptation, scaling rules, coach-import sample |
 | `MovementGuideParityTest` | Reads `content/movement-guides.json` from the repo path; same content rules and tables as `MovementGuideContentTests` and `GuideOptionResolverTests` |
 | `BusyGymParityTest` | Same table as iPhone `SessionOverlayTests` |
-| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
+| `OnboardingParityTest` | Same days-per-week tables as iPhone `OnboardingTests`, template and gym-name rules, setup copy |
+| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
+| `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |
 
 New shared rules get their own parity file (for example `SetLoggingParityTest.kt`) instead of growing `ParityTest.kt`, so parallel pull requests do not edit the same test file.
 

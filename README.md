@@ -41,19 +41,40 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`.
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers first-run setup, Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding and days per week |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, and Robolectric `MigrationTest` for Room schema upgrades and `BusyGymRepositoryTest`; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `BusyGymRepositoryTest`, and `OnboardingRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
-On first launch the iPhone app seeds equipment, movements, sample gyms, substitution rules, and the current week’s sessions. A brand-forward **loading screen** (Sweat Buddy wordmark + short progress) shows briefly at startup, then fades into the Today tabs. The Home Screen and Watch display name is **Sweat Buddy**.
+On first launch the app seeds equipment, movements, and substitution rules, shows a brand-forward **loading screen** (Sweat Buddy wordmark + short progress), then opens **first-run setup** (see [First run](#first-run)). Sample gyms and the default week seed only when setup is skipped. The Home Screen and Watch display name is **Sweat Buddy**.
+
+## First run
+
+New installs answer four quick questions on iPhone and Android, then land on Today with a real first week for their own gym.
+
+| Step | Question | Stored as |
+|---|---|---|
+| 1. **Goal** | The six methodology labels, each with one plain-language line | Settings methodology |
+| 2. **Experience** | **Starting**, **Building**, **Training**, **Advanced**. A self-chosen preference: no test, no diagnosis | Fitness level |
+| 3. **Where you train** | Gym name and one of the five templates, with an optional equipment check that toggles every catalog item | A new gym, made default and active |
+| 4. **Schedule** | Training days per week (2–6) and usual session length (shorter / as planned / longer) | `trainingDaysPerWeek` and the default time bias for generated days |
+
+- **Generate my first week** runs the week generator for the new gym and lands on Today.
+- **Skip** keeps the earlier behavior: three sample gyms (Home Garage, Hotel Downtown, Travel Box) and the General conditioning week.
+- **More → Run setup again** reopens the four steps. It can reuse an existing gym or add a new one, refreshes this week’s incomplete days, and never deletes gyms, results, or completed days.
+- Existing users never see setup. On upgrade, any install that already has gyms, workouts, or results is marked complete (Android also marks existing rows in the Room v5 migration). With iCloud Sync on, a device that receives a completed settings row skips setup; a fresh device that has not synced yet may show it, and **Skip** is always there.
+- Gym equipment stays a hard constraint: the generator prefers what the new gym has, and Today still adapts anything it lacks without dropping a slot. Step 3 explains **Adapted** with the same ⓘ glossary term the movement guide uses.
+
+| Goal | Experience | Where you train | Schedule |
+|---|---|---|---|
+| <img src="docs/screenshots/onboarding-goal.png" alt="Onboarding goal step" width="180" /> | <img src="docs/screenshots/onboarding-experience.png" alt="Onboarding experience step" width="180" /> | <img src="docs/screenshots/onboarding-gym.png" alt="Onboarding gym step" width="180" /> | <img src="docs/screenshots/onboarding-schedule.png" alt="Onboarding schedule step" width="180" /> |
 
 ## Tabs
 
@@ -62,7 +83,7 @@ On first launch the iPhone app seeds equipment, movements, sample gyms, substitu
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — methodology, **Fitness level**, **Learn** (**Movement guide**, **Terms**), **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
+| **More** | **Settings** — methodology, **Fitness level**, **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology
 
@@ -81,7 +102,7 @@ Changing Settings methodology does not rewrite past results. Incomplete days tha
 
 ## Fitness level
 
-**More → Fitness level** is a preference the user sets: **Starting**, **Building**, **Training**, **Advanced**. Default is **Training**, so existing plans keep today’s volume, minutes, and effort. Sweat Buddy does not test, diagnose, or infer a medical category. Changing fitness level retunes today’s incomplete unstarted session. Other incomplete days wait for **Generate week**. Gym equipment stays a hard constraint: loads snap to weights and heights that gym actually stores.
+**More → Fitness level** is a preference the user sets: **Starting**, **Building**, **Training**, **Advanced**. Default is **Training**, so existing plans keep today’s volume, minutes, and effort. Sweat Buddy does not test, diagnose, or infer a medical category. Changing fitness level retunes today’s incomplete unstarted session. Other incomplete days wait for **Generate week**. Gym equipment stays a hard constraint: loads snap to weights and heights that gym actually stores. First-run setup asks for fitness level as step 2 and also sets **training days per week**, which **Generate week** uses (see below).
 
 ## Workout scaling
 
@@ -95,6 +116,7 @@ Beyond the static seed templates, **Generate week** (Week tab or More) builds a 
 2. **Fitness level**
 3. Active **gym equipment** (prefer movements the inventory can support)
 4. Recent **SessionResults** (variety bias away from recently logged movements)
+5. **Training days per week** from setup. `0` (Skip and existing users) keeps the methodology’s built-in week. 2–6 keeps that many of the highest-priority blueprint days, spread across the week (for example 3 days: Mon · Wed · Fri), and makes the rest Rest days. The usual session length from setup sets the default time bias for generated days.
 
 | Topic | Behavior |
 |---|---|
@@ -216,8 +238,8 @@ On-device how-to for all 41 catalog movements, on iPhone and Android, with no ne
 ```
 android/                # Sweat Buddy Android app (Compose + Room)
   app/schemas/          # Exported Room schema JSON per version (committed; migration test assets)
-  app/src/main/…/ui/    # MainShell + one folder per screen: today/, week/, log/, gyms/, more/, guide/, components/
-  app/src/test/         # ParityTest + per-feature parity tests (MovementGuideParityTest, BusyGymParityTest) + Robolectric Room tests
+  app/src/main/…/ui/    # MainShell + one folder per screen: onboarding/, today/, week/, log/, gyms/, more/, guide/, components/
+  app/src/test/         # ParityTest + per-feature parity tests (MovementGuideParityTest, BusyGymParityTest, OnboardingParityTest) + Robolectric Room tests
 content/                # movement-guides.json, shared by iPhone (bundle resource) and Android (assets)
 Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
@@ -227,13 +249,13 @@ Garage/                 # iPhone app
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
   Services/             # AdaptationEngine, Watch bridge/builder, HealthKit, CloudSync, …
-  Views/                # Today (incl. TodaySlotRow), Week, Gyms, More, Log, Guide
+  Views/                # Onboarding, Today (incl. TodaySlotRow), Week, Gyms, More, Log, Guide
 GarageTests/            # XCTest unit tests hosted in Garage.app
 GarageShared/           # Codable WatchConnectivity payload (both targets)
 GarageWatch/            # watchOS companion (Today + simple log)
 docs/                   # Phases, Watch setup, Android setup, coach import schema, mockups
 docs/examples/          # Sample coach import JSON
-docs/screenshots/       # Phase 0 mockup PNGs and live feature screenshots
+docs/screenshots/       # Phase 0 mockup PNGs and live feature screenshots (onboarding, movement guide)
 ARCHITECTURE.md         # Stack & data flow
 CONTRIBUTING.md         # Docs-with-PR and conventions
 ```
@@ -255,9 +277,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 7. Workout scaling (fitness level, per-workout methodology, time and load, scaling check) | Shipped |
 | 8. Movement guide (cues, faults, gym-aware easier and harder options, terms, Watch cue) | Shipped |
 | 9. Busy gym swap (Equipment taken, session only) | Shipped |
+| 10. First-run onboarding (goal, experience, gym, days per week → first week) | Shipped |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds the on-device **Movement guide** on iPhone and Android, the **Terms** glossary, Adapted-swap explanations, and the first cue on the Watch. There is no SwiftData or Room schema change.
+This change adds first-run onboarding on iPhone and Android: four setup steps, a days-per-week input for the week generator, **Run setup again** in More, and Room v5 (`user_settings.onboardingCompletedAt`, `trainingDaysPerWeek`, `defaultTimeBias`).
 
 ## Phase 0 mockups
 
@@ -288,5 +311,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), and the test harness with smaller Android screen files (#20). This change adds the movement guide.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), and the movement guide (#21). This change adds first-run onboarding.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

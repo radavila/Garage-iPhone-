@@ -79,7 +79,8 @@ enum WorkoutRebuildService {
         keepScale: Bool,
         context: ModelContext
     ) throws {
-        let timeBias = keepScale ? workout.timeBiasValue : .planned
+        let settings = try WorkoutPlanWriter.fetchSettings(context: context)
+        let timeBias = keepScale ? workout.timeBiasValue : settings.defaultTimeBias
         let loadBias = keepScale ? workout.loadBiasValue : .prescribed
         let date = workout.scheduledDate
         let takenThisSession = workout.unavailableEquipmentKeys
@@ -98,7 +99,7 @@ enum WorkoutRebuildService {
         }
         let profile = gym?.inventoryProfile ?? .empty
 
-        if source == .settings && isToday {
+        if source == .settings && isToday && settings.trainingDaysPerWeek == 0 {
             let spec = TodaySessionSeeder.spec(for: methodology)
             let pairs: [(Movement, String)] = spec.slots.compactMap { slot in
                 guard let movement = byKey[slot.movementKey] else { return nil }
