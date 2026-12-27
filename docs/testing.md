@@ -20,6 +20,9 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `LegacyLoadInterpreterTests` | Old free text → estimated sets; unreadable text stays text; completed rows beat text |
 | `LastTimeServiceTests` | Most recent same performed movement at any gym, gym name only when different, current workout and empty logs skipped, old text marked estimated |
 | `PersonalRecordServiceTests` | Sets beat text, legacy fallback, baseline rule, reps at or above best load, kg vs lb, fastest time over the same distance |
+| `PlateMathTests` | Plates per side on a 45 lb bar with the default plates, a kg gym with the default 20 kg bar, unreachable targets snapping to the nearest totals, limited plate sets that never use unlisted sizes, empty Bar weights as the default bar, no plates (bar only), no barbell (no plate math), taken plates, bumper plates, several bars, kg plates for a lb target, the plates (not the bar) deciding the load unit |
+| `RestDefaultsTests` | Rest per methodology, conditioning slots capped at the General conditioning value, ±15 s clamp |
+| `GuidedSessionStateTests` | Start at the first open slot, Set done starts rest, the last set of a slot moves on, the last set of the session finishes with no rest, tick ends rest on time, ±15 s keeps the slot's new rest, timed sets run a work timer then rest, checklist toggle, slot navigation, draft round-trip after relaunch, older drafts without guided progress, reconcile keeps progress |
 | `SetLoggingCompletionTests` | Adapted movement saved as performed with `plannedMovementKey`, set rows plus summary, draft autosave and reload, Skip clears the draft, unscored sessions set no score record, Watch payload decodes with and without `lastTime` |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
@@ -88,6 +91,7 @@ settingsEvaluated {
 | `BusyGymParityTest` | Same table as iPhone `SessionOverlayTests` |
 | `OnboardingParityTest` | Same days-per-week tables as iPhone `OnboardingTests`, template and gym-name rules, setup copy |
 | `SetLoggingParityTest` | Same tables as the iPhone set-logging suites: prescription parser, summary formatter, legacy interpreter, last time, effort scale, duration input |
+| `GuidedSessionParityTest` | Same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, and `GuidedSessionStateTests`, plus Bar weights staying empty by default |
 | `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |

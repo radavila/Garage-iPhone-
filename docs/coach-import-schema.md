@@ -80,6 +80,8 @@ Up to 20 sets per slot. Results are never imported, so set rows only come from l
 
 Catalog keys with `weightSet` / `heightSet` (dumbbells, kettlebells, box, …) use these values when generating and adapting prescriptions. If omitted on an enabled row, Sweat Buddy may fill a typical starter set.
 
+On `barbell`, `attributeValues` are the gym's **Bar weights** for plate math in the guided session and on Log (for example `"attributeUnit": "lb", "attributeValues": [35, 45]`). If omitted, the row stays empty and plate math uses one 45 lb bar, or 20 kg when the gym's plates are in kg. The schema itself is unchanged.
+
 If `equipment` is omitted, Sweat Buddy applies `templateKey` (or `bodyweight_only` when the template is missing/unknown).
 
 ## Conflict policies (More UI)
