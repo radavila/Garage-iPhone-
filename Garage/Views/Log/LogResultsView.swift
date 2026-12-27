@@ -11,6 +11,7 @@ struct LogResultsView: View {
 
     @State private var draft = LogDraft(slots: [])
     @State private var hints: [Int: LastTimeHint] = [:]
+    @State private var plateProfiles: [String: GymInventoryProfile] = [:]
     @State private var didLoad = false
 
     private var effortScale: EffortScale {
@@ -37,7 +38,8 @@ struct LogResultsView: View {
                             SlotLogCard(
                                 slot: $slot,
                                 hint: hints[slot.position],
-                                effortScale: effortScale
+                                effortScale: effortScale,
+                                plateProfile: plateProfiles[slot.movementKey]
                             )
                         }
                     }
@@ -129,6 +131,7 @@ struct LogResultsView: View {
             workoutId: workout.id,
             context: modelContext
         )
+        plateProfiles = LogDraftBuilder.plateProfiles(for: draft, workout: workout, context: modelContext)
         didLoad = true
     }
 

@@ -24,6 +24,8 @@ struct LogDraft: Codable, Equatable {
     var version: Int = 1
     var scoreText: String = ""
     var slots: [SlotLogDraft]
+    /// Guided session position; nil until **Start session**. Older drafts decode without it.
+    var guided: GuidedProgress? = nil
 
     static func decode(_ json: String?) -> LogDraft? {
         guard let json, let data = json.data(using: .utf8) else { return nil }
@@ -78,7 +80,7 @@ enum LogDraftBuilder {
             guard let kept = byId[card.id], kept.movementKey == card.movementKey else { return card }
             return kept
         }
-        return LogDraft(version: saved.version, scoreText: saved.scoreText, slots: slots)
+        return LogDraft(version: saved.version, scoreText: saved.scoreText, slots: slots, guided: saved.guided)
     }
 
     @MainActor
@@ -88,6 +90,25 @@ enum LogDraftBuilder {
         let movements = (try? context.fetch(FetchDescriptor<Movement>())) ?? []
         let fresh = freshSlots(workout: workout, adapted: adapted, profile: profile, movements: movements)
         return reconcile(saved: LogDraft.decode(workout.logDraftJSON), fresh: fresh)
+    }
+
+    /// Plate math inventory per barbell movement in the draft: the active gym minus this session's taken gear.
+    @MainActor
+    static func plateProfiles(for draft: LogDraft, workout: Workout, context: ModelContext) -> [String: GymInventoryProfile] {
+        guard let gym = try? GymFactory.activeGym(context: context) else { return [:] }
+        let profile = gym.inventoryProfile.excluding(workout.unavailableEquipmentKeys)
+        let movements = (try? context.fetch(FetchDescriptor<Movement>())) ?? []
+        let byKey = Dictionary(movements.map { ($0.key, $0) }, uniquingKeysWith: { first, _ in first })
+        var profiles: [String: GymInventoryProfile] = [:]
+        for slot in draft.slots {
+            if let slotProfile = PlateInventory.slotProfile(
+                requiredEquipmentKeys: byKey[slot.movementKey]?.requiredEquipmentKeys ?? [],
+                profile: profile
+            ) {
+                profiles[slot.movementKey] = slotProfile
+            }
+        }
+        return profiles
     }
 
     /// After a swap, rewrites a saved draft so swapped slots lose sets logged for the old movement.
@@ -109,7 +130,10 @@ enum LogDraftBuilder {
     /// Weight unit for a slot: the movement’s own weighted gear, then the gym’s plates or free weights, then lb.
     static func defaultUnit(requiredEquipmentKeys: [String], profile: GymInventoryProfile?) -> WeightUnit {
         guard let profile else { return .lb }
-        let weighted = requiredEquipmentKeys.filter { EquipmentAttributeDefaults.kind(for: $0) == .weightSet }
+        // The bar's own unit does not decide the load unit; the plates do.
+        let weighted = requiredEquipmentKeys.filter {
+            $0 != EquipmentAttributeDefaults.barbellKey && EquipmentAttributeDefaults.kind(for: $0) == .weightSet
+        }
         let fallbacks = ["plates", "bumper_plates", "dumbbells", "kettlebells"]
         for key in weighted + fallbacks where profile.enabledKeys.contains(key) {
             switch profile.unit(for: key) {

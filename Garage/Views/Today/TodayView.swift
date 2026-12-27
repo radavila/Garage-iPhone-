@@ -11,6 +11,8 @@ struct TodayView: View {
     @Query private var substitutions: [MovementSubstitution]
 
     @State private var presentedSheet: TodayPresentedSheet?
+    @State private var guidedWorkout: Workout?
+    @State private var guidedResult: SessionResult?
     @State private var adaptedSlots: [AdaptedSlot] = []
     @State private var pendingMethodology: TrainingMethodology?
     @State private var confirmMethodologyChange = false
@@ -136,6 +138,12 @@ struct TodayView: View {
                 TakenEquipmentSheet(mode: .busyGym, workout: workout, gym: gym) {
                     refreshAdaptation()
                 }
+            }
+        }
+        .fullScreenCover(item: $guidedWorkout, onDismiss: finishGuidedSession) { workout in
+            GuidedSessionView(workout: workout) { result in
+                guidedResult = result
+                guidedWorkout = nil
             }
         }
         .onChange(of: watchBridge.pendingOpenLogWorkoutId) { _, workoutId in
@@ -265,11 +273,23 @@ struct TodayView: View {
             if workout.isCompleted {
                 completedBanner(workout)
             } else {
-                GaragePrimaryButton(title: "Complete") {
-                    SessionCompletionService.markStarted(workout: workout, context: modelContext)
-                    presentedSheet = .log(workout)
+                VStack(spacing: 6) {
+                    GaragePrimaryButton(title: hasGuidedProgress(workout) ? "Resume session" : "Start session") {
+                        SessionCompletionService.markStarted(workout: workout, context: modelContext)
+                        guidedWorkout = workout
+                    }
+                    .accessibilityHint("Opens the guided session with a set checklist, rest timer, and plate math.")
+
+                    Button("Log without guide") {
+                        SessionCompletionService.markStarted(workout: workout, context: modelContext)
+                        presentedSheet = .log(workout)
+                    }
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(GarageTheme.steelBright)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                    .accessibilityHint("Opens Log results directly.")
                 }
-                .accessibilityLabel("Complete session")
             }
         }
     }
@@ -450,6 +470,19 @@ struct TodayView: View {
         )
         pendingMethodology = nil
         refreshAdaptation()
+    }
+
+    private func hasGuidedProgress(_ workout: Workout) -> Bool {
+        LogDraft.decode(workout.logDraftJSON)?.guided != nil
+    }
+
+    /// Runs after the guided cover is gone, so the celebration is not presented under it.
+    private func finishGuidedSession() {
+        refreshAdaptation()
+        guard let result = guidedResult, let workout = todayWorkout else { return }
+        guidedResult = nil
+        PhoneWatchBridge.shared.publishTodayIfPossible()
+        SessionFinishCoordinator.shared.presentAfterPhoneSave(workout: workout, result: result, context: modelContext)
     }
 
     // MARK: - Adaptation

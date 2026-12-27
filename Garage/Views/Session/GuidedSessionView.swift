@@ -1,0 +1,459 @@
+import AudioToolbox
+import SwiftData
+import SwiftUI
+import UIKit
+
+/// Full-screen guided session: one slot at a time with its set checklist, an automatic rest timer, plate math
+/// from this gym's bar and plates, and Equipment taken. Progress lives in the Log draft, so Finish opens Log
+/// with the same sets.
+struct GuidedSessionView: View {
+    @Environment(\.modelContext) private var modelContext
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
+    @Query private var settingsRows: [UserSettings]
+    @Query private var movements: [Movement]
+    @Query private var substitutions: [MovementSubstitution]
+
+    let workout: Workout
+    var onFinished: (SessionResult) -> Void
+
+    @State private var draft = LogDraft(slots: [])
+    @State private var hints: [Int: LastTimeHint] = [:]
+    @State private var plateProfiles: [String: GymInventoryProfile] = [:]
+    @State private var adapted: [AdaptedSlot] = []
+    @State private var activeGym: Gym?
+    @State private var didLoad = false
+    @State private var now = Date()
+    @State private var sheet: GuidedSheet?
+    @State private var pendingSwap: AdaptedSlot?
+    @State private var savedResult: SessionResult?
+
+    private let ticker = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
+
+    private var methodology: TrainingMethodology { workout.methodology }
+
+    private var effortScale: EffortScale {
+        settingsRows.first?.effortScale ?? .default
+    }
+
+    private var progress: GuidedProgress { GuidedSessionState.progress(draft) }
+
+    private var slotIndex: Int? { GuidedSessionState.currentSlotIndex(draft) }
+
+    private var isFinished: Bool { !draft.slots.isEmpty && GuidedSessionState.isFinished(draft) }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            topBar
+            ScrollView {
+                VStack(alignment: .leading, spacing: 18) {
+                    progressStrip
+                    if let index = slotIndex {
+                        slotHeader(draft.slots[index])
+                        GuidedTimerPanel(
+                            progress: progress,
+                            now: now,
+                            slotRestSeconds: GuidedSessionState.restSeconds(
+                                for: draft.slots[index],
+                                methodology: methodology,
+                                progress: progress
+                            ),
+                            isFinished: isFinished,
+                            onAdjust: { delta in
+                                draft = GuidedSessionState.adjustRest(draft, by: delta, methodology: methodology, now: .now)
+                            },
+                            onSkipRest: { draft = GuidedSessionState.skipRest(draft) },
+                            onStopWork: { draft = GuidedSessionState.stopWork(draft) }
+                        )
+                        SlotLogCard(
+                            slot: $draft.slots[index],
+                            hint: nil,
+                            effortScale: effortScale,
+                            plateProfile: plateProfiles[draft.slots[index].movementKey],
+                            onToggleDone: { setId in
+                                draft = GuidedSessionState.toggleSet(
+                                    draft,
+                                    slotId: draft.slots[index].id,
+                                    setId: setId,
+                                    methodology: methodology,
+                                    now: .now
+                                )
+                            },
+                            showsHeader: false,
+                            currentSetId: GuidedSessionState.currentSetIndex(draft).map { draft.slots[index].sets[$0].id }
+                        )
+                        if let next = GuidedSessionState.nextSlot(draft) {
+                            upNext(next)
+                        }
+                    } else if didLoad {
+                        GarageEmptyState(
+                            title: "No slots",
+                            message: "This session has nothing to guide.",
+                            systemImage: "figure.strengthtraining.traditional"
+                        )
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                .padding(.bottom, 24)
+            }
+            .scrollDismissesKeyboard(.interactively)
+            bottomBar
+        }
+        .garageScreen()
+        .onAppear {
+            loadIfNeeded()
+            UIApplication.shared.isIdleTimerDisabled = true
+        }
+        .onDisappear {
+            UIApplication.shared.isIdleTimerDisabled = false
+        }
+        .onReceive(ticker) { date in
+            now = date
+            guard didLoad else { return }
+            let (next, event) = GuidedSessionState.tick(draft, methodology: methodology, now: date)
+            guard event != .none else { return }
+            draft = next
+            alert()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { now = .now }
+        }
+        .onChange(of: draft) { _, newValue in
+            guard didLoad else { return }
+            LogDraftBuilder.autosave(newValue, workout: workout, context: modelContext)
+        }
+        .onChange(of: draft.guided?.restEndsAt) { _, endsAt in
+            if let endsAt {
+                let nextName = GuidedSessionState.currentSlot(draft)?.movementName
+                RestAlertScheduler.schedule(endsAt: Date(timeIntervalSince1970: endsAt), nextMovementName: nextName)
+            } else {
+                RestAlertScheduler.cancel()
+            }
+        }
+        .confirmationDialog(
+            "Clear logged sets?",
+            isPresented: Binding(get: { pendingSwap != nil }, set: { if !$0 { pendingSwap = nil } }),
+            titleVisibility: .visible,
+            presenting: pendingSwap
+        ) { slot in
+            Button("Continue") {
+                openEquipmentTaken(slot)
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: { slot in
+            Text("If \(slot.renderedMovementName) swaps, the sets logged for it are cleared. Sets never move to a different movement.")
+        }
+        .sheet(item: $sheet, onDismiss: finishIfSaved) { sheet in
+            switch sheet {
+            case .log:
+                LogResultsView(workout: workout) { result in
+                    savedResult = result
+                }
+            case .guide(let slot):
+                MovementGuideSheet(
+                    movementKey: slot.renderedMovementKey,
+                    context: MovementGuideContext(movements: movements, gym: activeGym),
+                    adaptationNote: AdaptationExplanation.note(
+                        for: slot,
+                        movements: movements,
+                        substitutions: substitutions,
+                        inventory: activeGym?.inventoryProfile.enabledKeys ?? []
+                    )
+                )
+            case .equipmentTaken(let slot, let gym):
+                TakenEquipmentSheet(mode: .slot(slot), workout: workout, gym: gym) {
+                    reload()
+                }
+            }
+        }
+    }
+
+    // MARK: - Sections
+
+    private var topBar: some View {
+        HStack {
+            Button {
+                dismiss()
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.headline)
+                    .foregroundStyle(GarageTheme.steelBright)
+                    .frame(width: 36, height: 36)
+            }
+            .accessibilityLabel("Close guided session")
+            .accessibilityHint("Your sets stay saved. Start session resumes here.")
+
+            Spacer()
+            VStack(spacing: 2) {
+                Text(workout.title)
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.white)
+                    .lineLimit(1)
+                if let index = slotIndex {
+                    Text("Slot \(index + 1) of \(draft.slots.count)")
+                        .font(.caption)
+                        .foregroundStyle(GarageTheme.secondaryText)
+                }
+            }
+            Spacer()
+
+            Button("Finish") { openLog() }
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(GarageTheme.steelBright)
+                .frame(minWidth: 52)
+                .disabled(draft.slots.isEmpty)
+                .accessibilityHint("Opens Log to review and save.")
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+    }
+
+    private var progressStrip: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(draft.slots.enumerated()), id: \.element.id) { index, slot in
+                Button {
+                    draft = GuidedSessionState.goTo(draft, slotIndex: index)
+                } label: {
+                    Capsule()
+                        .fill(stripColor(slot: slot, index: index))
+                        .frame(height: 6)
+                        .overlay(
+                            Capsule().stroke(index == slotIndex ? GarageTheme.steelBright : .clear, lineWidth: 1)
+                        )
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Slot \(slot.position), \(slot.movementName)\(GuidedSessionState.isSlotDone(slot) ? ", done" : "")")
+            }
+        }
+    }
+
+    private func stripColor(slot: SlotLogDraft, index: Int) -> Color {
+        if GuidedSessionState.isSlotDone(slot) { return GarageTheme.steelAccent }
+        if index == slotIndex { return GarageTheme.steelBright.opacity(0.55) }
+        return GarageTheme.charcoalMid
+    }
+
+    private func slotHeader(_ slot: SlotLogDraft) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(alignment: .firstTextBaseline) {
+                Text("\(slot.position). \(slot.movementName)")
+                    .font(.system(size: 28, weight: .bold))
+                    .foregroundStyle(.white)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 8)
+                Text(slot.pattern.uppercased())
+                    .font(.caption2.weight(.semibold))
+                    .foregroundStyle(GarageTheme.mutedText)
+            }
+            HStack(spacing: 8) {
+                Text(slot.plannedPrescription)
+                    .font(.subheadline.weight(.medium).monospacedDigit())
+                    .foregroundStyle(GarageTheme.secondaryText)
+                if let label = slot.adaptedLabel {
+                    Text(label)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(GarageTheme.steelBright)
+                }
+            }
+            if let hint = hints[slot.position] {
+                Text(hint.line())
+                    .font(.caption)
+                    .foregroundStyle(GarageTheme.secondaryText)
+            }
+            HStack(spacing: 10) {
+                if let render = renderedSlot(for: slot) {
+                    pillButton("Guide", systemImage: "book") {
+                        sheet = .guide(render)
+                    }
+                    if BusyGymService.canEdit(workout), activeGym != nil {
+                        pillButton("Equipment taken", systemImage: "hand.raised") {
+                            requestEquipmentTaken(render, slot: slot)
+                        }
+                    }
+                }
+            }
+            .padding(.top, 2)
+        }
+    }
+
+    private func upNext(_ slot: SlotLogDraft) -> some View {
+        HStack(spacing: 10) {
+            Text("UP NEXT")
+                .font(.caption2.weight(.bold))
+                .tracking(1.2)
+                .foregroundStyle(GarageTheme.mutedText)
+            Text("\(slot.position). \(slot.movementName)")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.white)
+            Spacer()
+            Text(slot.plannedPrescription)
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(GarageTheme.secondaryText)
+        }
+        .padding(12)
+        .background(
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .stroke(GarageTheme.divider, lineWidth: 1)
+        )
+        .accessibilityElement(children: .combine)
+    }
+
+    private var bottomBar: some View {
+        VStack(spacing: 10) {
+            GaragePrimaryButton(title: primaryTitle) { primaryAction() }
+                .accessibilityLabel(primaryTitle)
+            HStack {
+                Button {
+                    if let index = slotIndex { draft = GuidedSessionState.goTo(draft, slotIndex: index - 1) }
+                } label: {
+                    Label("Previous", systemImage: "chevron.left")
+                }
+                .disabled((slotIndex ?? 0) == 0)
+                Spacer()
+                Button {
+                    if let index = slotIndex { draft = GuidedSessionState.goTo(draft, slotIndex: index + 1) }
+                } label: {
+                    Label("Next slot", systemImage: "chevron.right")
+                        .labelStyle(TrailingIconLabelStyle())
+                }
+                .disabled((slotIndex ?? 0) >= draft.slots.count - 1)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(GarageTheme.steelBright)
+            .buttonStyle(.plain)
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 10)
+        .padding(.bottom, 8)
+        .background(GarageTheme.charcoal.opacity(0.96))
+    }
+
+    private var currentSet: SetEntry? {
+        guard let index = slotIndex, let setIndex = GuidedSessionState.currentSetIndex(draft) else { return nil }
+        return draft.slots[index].sets[setIndex]
+    }
+
+    private var primaryTitle: String {
+        if isFinished { return "Finish" }
+        guard let index = slotIndex, let setIndex = GuidedSessionState.currentSetIndex(draft) else { return "Next slot" }
+        let set = draft.slots[index].sets[setIndex]
+        let count = draft.slots[index].sets.count
+        if progress.workEndsAt != nil { return "Done · set \(setIndex + 1) of \(count)" }
+        if set.kind == .time, let seconds = set.durationSeconds, seconds > 0 {
+            return "Start \(SetNumberFormat.clock(seconds)) · set \(setIndex + 1) of \(count)"
+        }
+        return "Set done · \(setIndex + 1) of \(count)"
+    }
+
+    private func primaryAction() {
+        if isFinished {
+            openLog()
+            return
+        }
+        if let set = currentSet, set.kind == .time, (set.durationSeconds ?? 0) > 0, progress.workEndsAt == nil {
+            draft = GuidedSessionState.startWork(draft, now: .now)
+            return
+        }
+        draft = GuidedSessionState.completeSet(draft, methodology: methodology, now: .now)
+    }
+
+    private func pillButton(_ title: String, systemImage: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(GarageTheme.steelBright)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 7)
+                .background(Capsule().stroke(GarageTheme.divider, lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
+    // MARK: - Actions
+
+    private func renderedSlot(for slot: SlotLogDraft) -> AdaptedSlot? {
+        adapted.first { $0.position == slot.position && $0.renderedMovementKey == slot.movementKey }
+            ?? adapted.first { $0.position == slot.position }
+    }
+
+    private func requestEquipmentTaken(_ render: AdaptedSlot, slot: SlotLogDraft) {
+        if slot.sets.contains(where: { $0.isCompleted && $0.hasValue }) {
+            pendingSwap = render
+        } else {
+            openEquipmentTaken(render)
+        }
+    }
+
+    private func openEquipmentTaken(_ slot: AdaptedSlot) {
+        guard let gym = activeGym else { return }
+        LogDraftBuilder.autosave(draft, workout: workout, context: modelContext)
+        sheet = .equipmentTaken(slot, gym)
+    }
+
+    private func openLog() {
+        LogDraftBuilder.autosave(draft, workout: workout, context: modelContext)
+        sheet = .log
+    }
+
+    private func finishIfSaved() {
+        guard let result = savedResult else {
+            // Log may have edited the draft; pick its sets back up.
+            if !workout.isCompleted { reload() }
+            return
+        }
+        savedResult = nil
+        RestAlertScheduler.cancel()
+        onFinished(result)
+    }
+
+    private func alert() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        AudioServicesPlaySystemSound(SystemSoundID(1005))
+    }
+
+    private func loadIfNeeded() {
+        guard !didLoad else { return }
+        reload()
+        didLoad = true
+    }
+
+    private func reload() {
+        activeGym = try? GymFactory.activeGym(context: modelContext)
+        adapted = (try? WorkoutAdaptation.renderForActiveGym(workout: workout, context: modelContext)) ?? []
+        draft = GuidedSessionState.start(LogDraftBuilder.load(workout: workout, context: modelContext))
+        hints = LastTimeService.hints(
+            for: draft.slots.map { (position: $0.position, movementKey: $0.movementKey) },
+            workoutId: workout.id,
+            context: modelContext
+        )
+        plateProfiles = LogDraftBuilder.plateProfiles(for: draft, workout: workout, context: modelContext)
+        LogDraftBuilder.autosave(draft, workout: workout, context: modelContext)
+    }
+}
+
+private enum GuidedSheet: Identifiable {
+    case log
+    case guide(AdaptedSlot)
+    case equipmentTaken(AdaptedSlot, Gym)
+
+    var id: String {
+        switch self {
+        case .log: return "log"
+        case .guide(let slot): return "guide-\(slot.id)"
+        case .equipmentTaken(let slot, _): return "equipment-taken-\(slot.id)"
+        }
+    }
+}
+
+private struct TrailingIconLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.title
+            configuration.icon
+        }
+    }
+}

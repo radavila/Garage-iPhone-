@@ -49,9 +49,10 @@ final class GymEquipment {
         EquipmentAttributeDefaults.formatSummary(values: attributeValues, unit: attributeUnit)
     }
 
-    /// Apply catalog defaults when enabling a row with an empty set.
+    /// Apply catalog defaults when enabling a row with an empty set. Bar weights stay empty, which plate math
+    /// reads as the default bar for the gym's plate unit.
     func ensureDefaultAttributesIfNeeded() {
-        guard attributeKind != .none, attributeValues.isEmpty else { return }
+        guard attributeKind != .none, attributeValues.isEmpty, equipmentKey != EquipmentAttributeDefaults.barbellKey else { return }
         attributeUnit = EquipmentAttributeDefaults.unit(for: equipmentKey)
         attributeValues = EquipmentAttributeDefaults.suggestedValues(for: equipmentKey)
     }

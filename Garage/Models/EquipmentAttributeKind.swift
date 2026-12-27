@@ -49,9 +49,11 @@ enum EquipmentAttributeUnit: String, Codable, CaseIterable, Sendable {
 
 /// Static catalog defaults for attribute kinds and starter inventories.
 enum EquipmentAttributeDefaults {
+    static let barbellKey = "barbell"
+
     static func kind(for equipmentKey: String) -> EquipmentAttributeKind {
         switch equipmentKey {
-        case "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "plates", "bumper_plates":
+        case "barbell", "dumbbells", "kettlebells", "medicine_ball", "wall_ball", "plates", "bumper_plates":
             return .weightSet
         case "box":
             return .heightSet
@@ -70,6 +72,8 @@ enum EquipmentAttributeDefaults {
     /// Suggested discrete values when enabling a row or applying a template.
     static func suggestedValues(for equipmentKey: String) -> [Double] {
         switch equipmentKey {
+        case "barbell":
+            return [defaultBarWeight(unit: .lb)]
         case "dumbbells":
             return [10, 15, 20, 25, 30, 35, 40, 45, 50]
         case "kettlebells":
@@ -83,6 +87,28 @@ enum EquipmentAttributeDefaults {
         default:
             return []
         }
+    }
+
+    /// The bar plate math assumes when a gym's Bar weights list is empty.
+    static func defaultBarWeight(unit: EquipmentAttributeUnit) -> Double {
+        unit == .kg ? 20 : 45
+    }
+
+    /// Fill typical set: one 45 lb bar, or one 20 kg bar when the gym's plates are in kg.
+    static func suggestedValues(for equipmentKey: String, plateUnit: EquipmentAttributeUnit) -> (EquipmentAttributeUnit, [Double]) {
+        guard equipmentKey == barbellKey, plateUnit == .kg else {
+            return (unit(for: equipmentKey), suggestedValues(for: equipmentKey))
+        }
+        return (.kg, [defaultBarWeight(unit: .kg)])
+    }
+
+    static func editorTitle(for equipmentKey: String) -> String {
+        equipmentKey == barbellKey ? "Bar weights" : kind(for: equipmentKey).editorTitle
+    }
+
+    static func emptyHint(for equipmentKey: String) -> String {
+        guard equipmentKey == barbellKey else { return kind(for: equipmentKey).emptyHint }
+        return "List the bars this gym has. Plate math uses them. Empty means one 45 lb bar (20 kg when the plates are in kg)."
     }
 
     static func formatValue(_ value: Double) -> String {
