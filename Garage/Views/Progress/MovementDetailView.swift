@@ -21,7 +21,7 @@ struct MovementDetailView: View {
 
                 chartCard
 
-                PRBoardRowView(row: detail.row)
+                PRBoardRowView(row: detail.row, showsChevron: false)
 
                 VStack(alignment: .leading, spacing: 10) {
                     ProgressSectionTitle(title: "Recent logs", detail: "Newest first, up to \(ProgressService.recentLimit).")

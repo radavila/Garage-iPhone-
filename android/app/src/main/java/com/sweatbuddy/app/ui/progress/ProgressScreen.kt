@@ -284,7 +284,7 @@ private fun BoardSection(rows: List<ProgressBoardRow>, showAll: Boolean, onToggl
 }
 
 @Composable
-internal fun BoardRowCard(row: ProgressBoardRow, modifier: Modifier = Modifier) {
+internal fun BoardRowCard(row: ProgressBoardRow, modifier: Modifier = Modifier, showsChevron: Boolean = true) {
     val cells = buildList<Pair<String, ProgressRecordValue>> {
         row.bestLoad?.let { add("BEST LOAD" to it) }
         row.bestOneRepMax?.let { add("EST. 1RM" to it) }
@@ -295,7 +295,7 @@ internal fun BoardRowCard(row: ProgressBoardRow, modifier: Modifier = Modifier) 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(row.movementName, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(row.pattern.uppercase(), color = ProgressPalette.color(row.pattern), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            Text("  ›", color = SweatColors.mutedText)
+            if (showsChevron) Text("  ›", color = SweatColors.mutedText)
         }
         cells.chunked(2).forEach { pair ->
             Row(Modifier.fillMaxWidth()) {

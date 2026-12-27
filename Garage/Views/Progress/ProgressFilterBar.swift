@@ -60,11 +60,13 @@ struct ProgressFilterBar: View {
         HStack(spacing: 6) {
             Image(systemName: systemImage)
                 .font(.caption)
+                .accessibilityHidden(true)
             Text(text)
                 .font(.subheadline.weight(.semibold))
                 .lineLimit(1)
             Image(systemName: "chevron.down")
                 .font(.caption2.weight(.bold))
+                .accessibilityHidden(true)
         }
         .foregroundStyle(active ? .white : GarageTheme.steelBright)
         .padding(.horizontal, 12)

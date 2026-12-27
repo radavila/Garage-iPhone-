@@ -44,6 +44,7 @@ struct PRBoardSection: View {
 
 struct PRBoardRowView: View {
     let row: ProgressBoardRow
+    var showsChevron = true
 
     private var cells: [(label: String, value: ProgressRecordValue)] {
         var list: [(String, ProgressRecordValue)] = []
@@ -64,22 +65,21 @@ struct PRBoardRowView: View {
                 Text(row.pattern.uppercased())
                     .font(.caption2.weight(.semibold))
                     .foregroundStyle(ProgressPalette.color(for: row.pattern))
-                Image(systemName: "chevron.right")
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(GarageTheme.mutedText)
+                if showsChevron {
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(GarageTheme.mutedText)
+                }
             }
 
-            LazyVGrid(columns: [GridItem(.flexible(), alignment: .leading), GridItem(.flexible(), alignment: .leading)], alignment: .leading, spacing: 10) {
-                ForEach(cells, id: \.label) { cell in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(cell.label.uppercased())
-                            .font(.caption2.weight(.semibold))
-                            .foregroundStyle(GarageTheme.mutedText)
-                        Text(cell.value.text)
-                            .font(.subheadline.weight(.semibold).monospacedDigit())
-                            .foregroundStyle(.white)
-                        if cell.value.isEstimated {
-                            FromNotesBadge()
+            VStack(alignment: .leading, spacing: 10) {
+                ForEach(Array(stride(from: 0, to: cells.count, by: 2)), id: \.self) { start in
+                    HStack(alignment: .top, spacing: 12) {
+                        ForEach(cells[start..<min(start + 2, cells.count)], id: \.label) { cell in
+                            recordCell(label: cell.label, value: cell.value)
+                        }
+                        if start + 1 >= cells.count {
+                            Spacer(minLength: 0).frame(maxWidth: .infinity)
                         }
                     }
                 }
@@ -91,6 +91,21 @@ struct PRBoardRowView: View {
         }
         .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Opens the movement chart and recent logs.")
+        .accessibilityHint(showsChevron ? "Opens the movement chart and recent logs." : "")
+    }
+
+    private func recordCell(label: String, value: ProgressRecordValue) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(label.uppercased())
+                .font(.caption2.weight(.semibold))
+                .foregroundStyle(GarageTheme.mutedText)
+            Text(value.text)
+                .font(.subheadline.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.white)
+            if value.isEstimated {
+                FromNotesBadge()
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

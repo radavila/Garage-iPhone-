@@ -179,7 +179,7 @@ internal fun MovementDetailScreen(
                 Text(caption(metric, detail), color = SweatColors.secondaryText, fontSize = 12.sp)
             }
         }
-        BoardRowCard(detail.row)
+        BoardRowCard(detail.row, showsChevron = false)
         SectionTitle("Recent logs", "Newest first, up to ${ProgressService.RECENT_LIMIT}.")
         detail.recent.forEach { entry ->
             Column(Modifier.fillMaxWidth().clickable { onOpenSession(entry.sessionId) }.padding(vertical = 6.dp)) {
