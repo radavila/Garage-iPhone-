@@ -1,5 +1,6 @@
 import Foundation
 import WatchConnectivity
+import WatchKit
 
 /// Watch-side session mirror + command sender. Phone owns SwiftData.
 @MainActor
@@ -16,6 +17,7 @@ final class WatchSessionStore: NSObject, ObservableObject {
     @Published var finishScalingLine: String?
 
     private var lastKnownCompleted: Bool?
+    private var restHapticTask: Task<Void, Never>?
 
     override init() {
         super.init()
@@ -134,6 +136,32 @@ final class WatchSessionStore: NSObject, ObservableObject {
         }
     }
 
+    /// Guided **Set done**. The phone applies it only if this set is still the next open one.
+    func completeSet() {
+        guard let workout = payload.workout, !workout.isCompleted,
+              let setId = workout.guided?.setId else { return }
+        send(.completeSet(workoutId: workout.id, setId: setId)) { [weak self] ok, _ in
+            Task { @MainActor in
+                guard let self, ok else { return }
+                WKInterfaceDevice.current().play(.click)
+                self.refreshFromContext()
+            }
+        }
+    }
+
+    /// Haptic at rest end while the Watch app is active.
+    private func scheduleRestHaptic(for guided: WatchGuidedPayload?) {
+        restHapticTask?.cancel()
+        guard let guided, guided.isResting, let endsAt = guided.restEndsAt else { return }
+        let delay = endsAt.timeIntervalSinceNow
+        guard delay > 0 else { return }
+        restHapticTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            guard !Task.isCancelled else { return }
+            WKInterfaceDevice.current().play(.notification)
+        }
+    }
+
     func openFullLogOnPhone() {
         guard let workout = payload.workout else { return }
         send(.openFullLog(workoutId: workout.id))
@@ -192,6 +220,9 @@ final class WatchSessionStore: NSObject, ObservableObject {
         do {
             let next = try WatchTodayPayload.decode(fromApplicationContext: applicationContext)
             let wasCompleted = lastKnownCompleted
+            if next.workout?.guided?.restEndsAt != payload.workout?.guided?.restEndsAt {
+                scheduleRestHaptic(for: next.workout?.guided)
+            }
             payload = next
             if let workout = next.workout {
                 if workout.isCompleted {
@@ -220,6 +251,19 @@ final class WatchSessionStore: NSObject, ObservableObject {
         guard payload.workout == nil else { return }
         #if DEBUG
         payload = .previewSample
+        if ProcessInfo.processInfo.arguments.contains("-GarageWatchGuidedPreview") {
+            payload.workout?.guided = WatchGuidedPayload(
+                currentSlotPosition: 1,
+                movementName: "Back squat",
+                setIndex: 1,
+                setCount: 5,
+                setId: "preview-set-2",
+                phase: "rest",
+                restEndsAt: Date.now.addingTimeInterval(150),
+                setDetail: "185 lb × 5"
+            )
+            isSessionStarted = true
+        }
         statusMessage = "Preview · connect iPhone for live session"
         #endif
     }

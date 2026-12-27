@@ -102,6 +102,21 @@ enum GuidedSessionState {
         return markDone(next, slotIndex: slotIndex, setIndex: setIndex, methodology: methodology, now: now)
     }
 
+    /// **Set done** from outside the guided view (Live Activity, Watch). The tap names the set it saw, so a
+    /// repeated or late tap that no longer matches the current open set is ignored.
+    static func completeSetExternally(
+        _ draft: LogDraft,
+        expectedSetId: String,
+        methodology: TrainingMethodology,
+        now: Date
+    ) -> (draft: LogDraft, applied: Bool) {
+        let started = start(draft)
+        guard let slot = currentSlot(started),
+              let setIndex = currentSetIndex(started),
+              slot.sets[setIndex].id == expectedSetId else { return (draft, false) }
+        return (completeSet(started, methodology: methodology, now: now), true)
+    }
+
     /// The checklist's done check. Marking a set done starts rest like **Set done**; clearing it reopens the set.
     static func toggleSet(
         _ draft: LogDraft,

@@ -68,6 +68,14 @@ final class PhoneWatchBridge: NSObject, ObservableObject {
             pendingOpenLogWorkoutId = message.workoutId
             return ["ok": true, "command": message.command.rawValue]
 
+        case .completeSet:
+            guard let setId = message.setId else {
+                return ["ok": false, "error": "missing_set"]
+            }
+            let applied = GuidedSessionCenter.shared.completeSetExternally(workoutId: message.workoutId, setId: setId)
+            publishTodayIfPossible()
+            return ["ok": true, "command": message.command.rawValue, "applied": applied]
+
         case .finishCelebration:
             let recorded = SessionCompletionService.recordCompletedTimeDomains(
                 workoutId: message.workoutId,

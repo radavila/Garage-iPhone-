@@ -123,13 +123,13 @@ struct GuidedSessionView: View {
             guard didLoad else { return }
             LogDraftBuilder.autosave(newValue, workout: workout, context: modelContext)
         }
-        .onChange(of: draft.guided?.restEndsAt) { _, endsAt in
-            if let endsAt {
-                let nextName = GuidedSessionState.currentSlot(draft)?.movementName
-                RestAlertScheduler.schedule(endsAt: Date(timeIntervalSince1970: endsAt), nextMovementName: nextName)
-            } else {
-                RestAlertScheduler.cancel()
-            }
+        .onChange(of: GuidedActivityContent.state(for: draft)) { _, _ in
+            guard didLoad, !workout.isCompleted else { return }
+            GuidedSessionCenter.shared.didChange(workout: workout, draft: draft)
+        }
+        .onReceive(GuidedSessionCenter.shared.$externalRevision.dropFirst()) { _ in
+            guard didLoad, !workout.isCompleted else { return }
+            draft = GuidedSessionState.start(LogDraftBuilder.load(workout: workout, context: modelContext))
         }
         .confirmationDialog(
             "Clear logged sets?",
@@ -406,7 +406,6 @@ struct GuidedSessionView: View {
             return
         }
         savedResult = nil
-        RestAlertScheduler.cancel()
         onFinished(result)
     }
 

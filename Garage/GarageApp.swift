@@ -17,6 +17,7 @@ struct GarageApp: App {
         ProgressDemoSeeder.seedIfRequested(context: container.mainContext)
         #endif
         PhoneWatchBridge.shared.activate(modelContext: container.mainContext)
+        GuidedSessionCenter.shared.activate(modelContext: container.mainContext)
     }
 
     var body: some Scene {

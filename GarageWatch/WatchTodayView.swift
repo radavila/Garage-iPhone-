@@ -74,6 +74,10 @@ struct WatchTodayView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(WatchTheme.steelBright)
         } else {
+            if let guided = workout.guided, !workout.isCompleted {
+                guidedCard(guided)
+            }
+
             VStack(alignment: .leading, spacing: 8) {
                 ForEach(workout.slots) { slot in
                     slotRow(slot)
@@ -82,6 +86,61 @@ struct WatchTodayView: View {
 
             actions(for: workout)
         }
+    }
+
+    /// Guided mirror: current slot, set n of m, rest countdown, and **Set done**.
+    private func guidedCard(_ guided: WatchGuidedPayload) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text("\(guided.currentSlotPosition). \(guided.movementName)")
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(setLine(guided))
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(WatchTheme.secondaryText)
+
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                if guided.phase == "finished" {
+                    Label("All sets done", systemImage: "checkmark.circle.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(WatchTheme.steelBright)
+                } else if guided.isResting, let endsAt = guided.restEndsAt, endsAt > context.date {
+                    HStack(alignment: .firstTextBaseline, spacing: 4) {
+                        Text("Rest")
+                            .font(.caption2.weight(.semibold))
+                            .foregroundStyle(WatchTheme.steelBright)
+                        Text(timerInterval: context.date...endsAt, countsDown: true)
+                            .font(.title3.weight(.bold).monospacedDigit())
+                            .foregroundStyle(.white)
+                    }
+                    .accessibilityElement(children: .combine)
+                } else if guided.isResting {
+                    Text("Rest done")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(WatchTheme.steelBright)
+                }
+            }
+
+            if guided.setId != nil {
+                Button {
+                    store.completeSet()
+                } label: {
+                    Text("Set done")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(WatchTheme.steelAccent)
+                .accessibilityLabel("Set done, set \(guided.setIndex + 1) of \(guided.setCount)")
+            }
+        }
+        .padding(8)
+        .background(RoundedRectangle(cornerRadius: 10).fill(WatchTheme.steelAccent.opacity(0.18)))
+    }
+
+    private func setLine(_ guided: WatchGuidedPayload) -> String {
+        let set = "Set \(guided.setIndex + 1) of \(guided.setCount)"
+        guard let detail = guided.setDetail else { return set }
+        return "\(set) · \(detail)"
     }
 
     private func slotRow(_ slot: WatchSlotPayload) -> some View {
