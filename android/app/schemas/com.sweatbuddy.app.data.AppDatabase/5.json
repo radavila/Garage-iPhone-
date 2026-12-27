@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 5,
-    "identityHash": "ddbeec744205a9b3f3df252433a2c6a2",
+    "identityHash": "a84ec5b797b1007e6096d65ff2bfd66a",
     "entities": [
       {
         "tableName": "equipment_catalog",
@@ -96,7 +96,7 @@
       },
       {
         "tableName": "user_settings",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `methodologyKey` TEXT NOT NULL, `fitnessLevelKey` TEXT NOT NULL, `activeGymId` TEXT, `healthSyncEnabled` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `onboardingCompletedAt` INTEGER, `trainingDaysPerWeek` INTEGER NOT NULL, `defaultTimeBias` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `methodologyKey` TEXT NOT NULL, `fitnessLevelKey` TEXT NOT NULL, `activeGymId` TEXT, `healthSyncEnabled` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, `onboardingCompletedAt` INTEGER, `trainingDaysPerWeek` INTEGER NOT NULL, `defaultTimeBias` TEXT NOT NULL, `effortScaleKey` TEXT NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -149,6 +149,12 @@
             "columnName": "defaultTimeBias",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "effortScaleKey",
+            "columnName": "effortScaleKey",
+            "affinity": "TEXT",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -160,7 +166,7 @@
       },
       {
         "tableName": "workouts",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `scheduledDate` INTEGER NOT NULL, `estimatedMinutes` INTEGER NOT NULL, `methodologyKey` TEXT NOT NULL, `methodologySource` TEXT NOT NULL, `timeBias` TEXT NOT NULL, `loadBias` TEXT NOT NULL, `baseEstimatedMinutes` INTEGER NOT NULL, `fitnessLevelKey` TEXT NOT NULL, `isCompleted` INTEGER NOT NULL, `completedAt` INTEGER, `startedAt` INTEGER, `createdAt` INTEGER NOT NULL, `unavailableEquipmentJson` TEXT NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `title` TEXT NOT NULL, `scheduledDate` INTEGER NOT NULL, `estimatedMinutes` INTEGER NOT NULL, `methodologyKey` TEXT NOT NULL, `methodologySource` TEXT NOT NULL, `timeBias` TEXT NOT NULL, `loadBias` TEXT NOT NULL, `baseEstimatedMinutes` INTEGER NOT NULL, `fitnessLevelKey` TEXT NOT NULL, `isCompleted` INTEGER NOT NULL, `completedAt` INTEGER, `startedAt` INTEGER, `createdAt` INTEGER NOT NULL, `unavailableEquipmentJson` TEXT NOT NULL, `logDraftJson` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -249,6 +255,11 @@
             "columnName": "unavailableEquipmentJson",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "logDraftJson",
+            "columnName": "logDraftJson",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -457,7 +468,7 @@
       },
       {
         "tableName": "slot_results",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `sessionResultId` TEXT NOT NULL, `position` INTEGER NOT NULL, `movementKey` TEXT NOT NULL, `movementName` TEXT NOT NULL, `pattern` TEXT NOT NULL, `loadText` TEXT NOT NULL, `notes` TEXT NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`sessionResultId`) REFERENCES `session_results`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `sessionResultId` TEXT NOT NULL, `position` INTEGER NOT NULL, `movementKey` TEXT NOT NULL, `movementName` TEXT NOT NULL, `pattern` TEXT NOT NULL, `loadText` TEXT NOT NULL, `notes` TEXT NOT NULL, `plannedMovementKey` TEXT, `plannedPrescription` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`sessionResultId`) REFERENCES `session_results`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -506,6 +517,16 @@
             "columnName": "notes",
             "affinity": "TEXT",
             "notNull": true
+          },
+          {
+            "fieldPath": "plannedMovementKey",
+            "columnName": "plannedMovementKey",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "plannedPrescription",
+            "columnName": "plannedPrescription",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -523,6 +544,15 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_slot_results_sessionResultId` ON `${TABLE_NAME}` (`sessionResultId`)"
+          },
+          {
+            "name": "index_slot_results_movementKey",
+            "unique": false,
+            "columnNames": [
+              "movementKey"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_slot_results_movementKey` ON `${TABLE_NAME}` (`movementKey`)"
           }
         ],
         "foreignKeys": [
@@ -532,6 +562,103 @@
             "onUpdate": "NO ACTION",
             "columns": [
               "sessionResultId"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "set_results",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `slotResultId` TEXT NOT NULL, `setIndex` INTEGER NOT NULL, `kind` TEXT NOT NULL, `reps` INTEGER, `loadValue` REAL, `loadUnit` TEXT NOT NULL, `durationSeconds` INTEGER, `distanceMeters` REAL, `rpe` REAL, `isCompleted` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`slotResultId`) REFERENCES `slot_results`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "slotResultId",
+            "columnName": "slotResultId",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "setIndex",
+            "columnName": "setIndex",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "kind",
+            "columnName": "kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "reps",
+            "columnName": "reps",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "loadValue",
+            "columnName": "loadValue",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "loadUnit",
+            "columnName": "loadUnit",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "durationSeconds",
+            "columnName": "durationSeconds",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "distanceMeters",
+            "columnName": "distanceMeters",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "rpe",
+            "columnName": "rpe",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "isCompleted",
+            "columnName": "isCompleted",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_set_results_slotResultId",
+            "unique": false,
+            "columnNames": [
+              "slotResultId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_set_results_slotResultId` ON `${TABLE_NAME}` (`slotResultId`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "slot_results",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "slotResultId"
             ],
             "referencedColumns": [
               "id"
@@ -709,7 +836,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'ddbeec744205a9b3f3df252433a2c6a2')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'a84ec5b797b1007e6096d65ff2bfd66a')"
     ]
   }
 }

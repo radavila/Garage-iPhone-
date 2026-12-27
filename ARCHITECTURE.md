@@ -21,7 +21,7 @@ GarageApp (iPhone)
 
 GarageWatchApp (watchOS)
   └─ WatchSessionStore (WCSession applicationContext + messages)
-       └─ WatchTodayView → Start / Complete (simple score) / Full log on iPhone
+       └─ WatchTodayView → slots with Last: line / Start / Complete (optional score) / Full log on iPhone
 ```
 
 ## SwiftData models (high level)
@@ -30,13 +30,26 @@ GarageWatchApp (watchOS)
 |---|---|
 | `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
-| `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled`, `onboardingCompletedAt` (nil until setup finishes or is skipped), `trainingDaysPerWeek` (0 = built-in week), `defaultTimeBiasKey` (default `planned`) |
-| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start; optional methodology override, `timeBias`, `loadBias`, `baseEstimatedMinutes`, `fitnessLevelKey`; `unavailableEquipmentKeys` (session-only taken gear, default empty); slots keep `basePrescription` for later time nudges |
-| `SessionResult` / `SlotResult` | Logged score + per-slot loads/notes; **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`); scaling check writes `plannedMinutes`, biases, `timeFit`, and `loadFit` |
+| `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled`, `onboardingCompletedAt` (nil until setup finishes or is skipped), `trainingDaysPerWeek` (0 = built-in week), `defaultTimeBiasKey` (default `planned`), `effortScaleKey` (`rir` default / `rpe` / `off`) |
+| `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone Complete or Watch Start; optional methodology override, `timeBias`, `loadBias`, `baseEstimatedMinutes`, `fitnessLevelKey`; `unavailableEquipmentKeys` (session-only taken gear, default empty); slots keep `basePrescription` for later time nudges; `logDraftJSON` holds the autosaved Log draft (`LogDraft`) until Save or Skip |
+| `SessionResult` / `SlotResult` | Logged score (0 = not scored) + per-slot summary `loadText`/notes. `SlotResult.movementKey` / `movementName` / `pattern` are the **performed** (adapted) movement; `plannedMovementKey` and `plannedPrescription` keep the plan (nil on logs saved before set logging); **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`); scaling check writes `plannedMinutes`, biases, `timeFit`, and `loadFit` |
+| `SetResult` | One set under a `SlotResult` (cascade delete, optional inverse): `index`, `kind` (`reps` / `time` / `distance`), `reps`, `loadValue` + `loadUnit` (`lb` / `kg`), `durationSeconds`, `distanceMeters`, `rpe` (canonical effort; reps in reserve = 10 − RPE), `isCompleted`. Every attribute is optional or defaulted for CloudKit. |
 | `Gym` / `GymEquipment` | Named profile + toggleable inventory; optional discrete `attributeValues` (`weightSet` / `heightSet`) + unit |
 | `MovementSubstitution` | Priority-ordered from→to movement swaps |
 
 CloudKit forbids `@Attribute(.unique)`. Stable string ids/keys are still used; seed and query code enforce uniqueness.
+
+## Set-level logging
+
+Shared rules (Swift in `Garage/Services/SetEntry.swift`, `SetLoggingRules.swift`, `LastTimeService.swift`; Kotlin in `domain/SetLogging.kt`; same test tables):
+
+1. **`PrescriptionParser`** — adapted prescription → planned `SetEntry` rows (`5×5 @ RPE 7`, `4×8 · 35 lb`, `3×45 s`, `5×4 min hard / 2 min easy`, `15 min easy`, `1000 m`, `1 mile`). Unparseable text gives one free row. Up to 20 sets.
+2. **`LogDraftBuilder`** — one `SlotLogDraft` per slot from `WorkoutAdaptation.renderForActiveGym`: performed movement, planned key and prescription, Adapted label, unit from the active gym. Autosaves to `Workout.logDraftJSON`; a saved draft is reused while its slot ids still match.
+3. **`SessionCompletionService.complete`** — writes `SlotResult` (performed + planned keys), a `SetResult` per row that has a value, and `loadText` from **`SetSummaryFormatter`** (completed sets only). Clears the draft. Skip and Watch simple Complete write no slots.
+4. **Old free text** — never backfilled. **`LegacyLoadInterpreter`** turns `3×5 @ 185 lb`, `185 lb × 5`, `225 lb`, `3:42`, `3×12` into estimated sets at read time. **`EffectiveSets`** uses completed set rows first, else the interpreter, and flags the second as estimated (**From notes**). Reasons: a backfill would sync duplicates from each device through CloudKit, ambiguous text should not become fake data, and older builds keep reading unchanged rows.
+5. **`LastTimeService`** — most recent `SlotResult` with the same performed `movementKey`, at any gym, excluding the current workout and logs with nothing to show; gym name only when it differs from the active gym.
+6. **`PersonalRecordService`** / `SlotRecordRules` — load (heaviest completed set, compared in pounds), reps (most reps at or above the previous best load, or most reps unloaded), time (fastest at the same distance; old text times match any distance), score (0 ignored). First value is a baseline.
+7. **`ScalingEvaluator`** — load fit uses the top completed set when set rows exist, otherwise the load in `loadText`.
 
 ## Adaptation flow
 
@@ -68,7 +81,7 @@ Authoring rules: [docs/movement-guide-content.md](docs/movement-guide-content.md
 Seeding order on every launch (`SeedData.seedIfNeeded`, Android `TrainingRepository.seedIfNeeded`):
 
 1. Settings row, equipment catalog, movements, and substitutions.
-2. `OnboardingService.markExistingUsersComplete` (Android `TrainingRepository.markExistingUsersComplete`): if `onboardingCompletedAt` is empty and any gym, workout, or session result exists, stamp it now. Older builds always seeded gyms and a week, so upgrading users never see setup. Android's Room `MIGRATION_3_5` also stamps existing rows.
+2. `OnboardingService.markExistingUsersComplete` (Android `TrainingRepository.markExistingUsersComplete`): if `onboardingCompletedAt` is empty and any gym, workout, or session result exists, stamp it now. Older builds always seeded gyms and a week, so upgrading users never see setup. Android's Room `MIGRATION_4_5` also stamps existing rows.
 3. If setup is still pending, stop: no sample gyms, no week. `RootView` (Android `SweatBuddyRoot`) shows `OnboardingView` / `OnboardingScreen` instead of the tabs. `WeekPlanSeeder.ensureCurrentWeek` and Android `ensureCurrentWeek` also return early until setup is done.
 4. Otherwise seed sample gyms if none exist, then fill the current week.
 
@@ -112,7 +125,7 @@ Schema + sample: `docs/coach-import-schema.md`, `docs/examples/coach-import-samp
 
 1. **Default off** — local-only `ModelConfiguration` so simulators and first launches stay simple. `CloudSyncService` only constructs `CKContainer` when the CloudKit entitlement is present (avoids device `SIGTRAP` on free Personal Team builds).
 2. **Enable in More** — sets the preference and shows a **restart required** banner. On next launch, `GarageModelContainer.make` opens with `.private(iCloud.com.garage.Garage)`.
-3. **Synced entities** — gyms/inventory, settings, workouts/slots, session/slot results (and seed catalog rows that share the store).
+3. **Synced entities** — gyms/inventory, settings, workouts/slots (including `logDraftJSON`), session/slot/set results (and seed catalog rows that share the store). Each new record type (for example `CD_SetResult`) must be deployed to the Production CloudKit schema in the CloudKit Console before a TestFlight or App Store build.
 4. **Not synced** — HealthKit samples. `HealthKitService` talks only to the on-device Health store. Optional `healthKitWorkoutUUID` on a result is just a string marker.
 5. **Status UX** — More shows account state (`CKContainer.accountStatus`), network reachability, last remote-change time, and error copy. Offline edits continue against SwiftData.
 6. **Fallback** — if CloudKit container setup fails at launch, Sweat Buddy opens a local store and surfaces the error instead of crashing.
@@ -132,9 +145,9 @@ Entitlements: `Garage/Garage.entitlements` (`CloudKit` + container id). Capabili
 
 Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. Watch is glanceable:
 
-1. **Publish** — `WatchSessionBuilder` builds `WatchTodayPayload` (active gym name + adapted slots) after Today refreshes; `PhoneWatchBridge` calls `WCSession.updateApplicationContext`.
+1. **Publish** — `WatchSessionBuilder` builds `WatchTodayPayload` (active gym name + adapted slots, each with an optional `lastTime` line from `LastTimeService`; `loggedScore` is nil when unscored) after Today refreshes; `PhoneWatchBridge` calls `WCSession.updateApplicationContext`.
 2. **Shared types** — `GarageShared/WatchSessionPayload.swift` is compiled into both targets.
-3. **Commands** — Watch sends `startSession` (persists `Workout.startedAt`), `completeSimple` (score only), `openFullLog`, or `finishCelebration` (records time domains on **Completed** and writes the scaling fit). Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, and after Watch simple Complete while Sweat Buddy is in the foreground, the phone shows the full **Session complete** celebration. Watch shows the compact celebration after a wrist save and after a phone save that completes the mirrored session. **Completed** is the only exit. If that save set a new record, **New best** follows. **Scaling** then shows time and load fit and changes nothing. Log **Close** shows neither screen.
+3. **Commands** — Watch sends `startSession` (persists `Workout.startedAt`), `completeSimple` (optional score, no set rows), `openFullLog`, or `finishCelebration` (records time domains on **Completed** and writes the scaling fit). Completions reuse `SessionCompletionService` (same path as phone Log, including optional HealthKit write). `openFullLog` sets `pendingOpenLogWorkoutId` so Today presents `LogResultsView` with that workout. After phone **Save** / **Skip**, and after Watch simple Complete while Sweat Buddy is in the foreground, the phone shows the full **Session complete** celebration. Watch shows the compact celebration after a wrist save and after a phone save that completes the mirrored session. **Completed** is the only exit. If that save set a new record, **New best** follows. **Scaling** then shows time and load fit and changes nothing. Log **Close** shows neither screen.
 4. **Non-goals** — Watch inventory editing, coach import, iCloud/Health settings, complications (see [docs/watch-companion.md](./docs/watch-companion.md)).
 
 ## Visual language
@@ -146,10 +159,11 @@ Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-fo
 `SweatBuddyApp` opens Room, seeds on first launch, and hosts one Compose activity. `SweatBuddyRoot` shows the loading screen, then first-run setup (`OnboardingScreen`) until it finishes or is skipped, then Today, Week, Gyms, and More.
 
 - `AdaptationEngine`, `WeekPlanGenerator` rules, and coach import follow the iPhone behavior on `main`.
+- Log uses its own `ui/log/LogViewModel` and `data/SetLogRepository` (drafts in `workouts.logDraftJson`, last-time hints, effort scale). `TrainingRepository.completeSession` writes `slot_results` with performed and planned movement keys and `set_results` through `SetLogDao`. Results and slot results are written with `@Upsert`, never `REPLACE`, because REPLACE deletes and reinserts the parent row and cascades away its children.
 - Log **Save** and **Skip** persist the Room result first. If **Save sessions to Health** is on and exercise write permission is granted, `HealthConnectService` inserts one exercise session and stores the record id on the result.
 - More shows Health Connect as **Not available**, **Not connected**, **Access denied**, or the connected toggle and light readout.
 - The finish moment is still the short **Session logged** card, then **Scaling**. iPhone and Watch use **Session complete**, **Completed**, **New best**, then **Scaling**.
-- Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1. Version 3 adds `workouts.unavailableEquipmentJson` for the session-only Busy gym overlay. Version 4 is reserved for set-level logging. Version 5 (`MIGRATION_3_5`) adds `user_settings.onboardingCompletedAt`, `trainingDaysPerWeek`, and `defaultTimeBias`, and marks existing installs onboarded. Schemas are exported to `android/app/schemas/`; `AppDatabase.ALL_MIGRATIONS` lists every migration and `MigrationTest` checks them on the JVM.
+- Room schema version 2 adds fitness, methodology override, time/load bias, Android `startedAt`, duration, and scaling-fit fields, with a real migration from version 1. Version 3 adds `workouts.unavailableEquipmentJson` for the session-only Busy gym overlay. Version 4 (`MIGRATION_3_4`) adds `set_results` (foreign key to `slot_results` with `ON DELETE CASCADE`), `slot_results.plannedMovementKey` / `plannedPrescription` plus an index on `movementKey`, `workouts.logDraftJson`, and `user_settings.effortScaleKey` (default `rir`). Version 5 (`MIGRATION_4_5`) adds `user_settings.onboardingCompletedAt`, `trainingDaysPerWeek`, and `defaultTimeBias`, and marks existing installs onboarded. Schemas are exported to `android/app/schemas/`; `AppDatabase.ALL_MIGRATIONS` lists every migration and `MigrationTest` checks them on the JVM.
 - Compose UI is split per screen: `ui/MainShell.kt` hosts the tabs, and `ui/onboarding/`, `ui/today/`, `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/`, `ui/guide/`, and `ui/components/` hold the screens and shared pieces.
 - The movement guide reads `assets/movement-guides.json` through `MovementGuideStore` and the same `MovementGuideCatalog`, `GuideOptionResolver`, and `AdaptationExplanation` rules as iPhone (`domain/MovementGuide.kt`).
 
@@ -157,8 +171,8 @@ See [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
-- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, and first-run onboarding with the days-per-week schedule (`OnboardingTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
-- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `OnboardingParityTest`, Robolectric `MigrationTest` and `OnboardingRepositoryTest`), so verification needs no emulator.
+- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, the Equipment taken overlay, set logging (`PrescriptionParser`, `SetSummaryFormatter`, `LegacyLoadInterpreter`, `LastTimeService`, record rules, and saving the performed movement with its plan), and first-run onboarding with the days-per-week schedule (`OnboardingTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
+- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, Robolectric `MigrationTest`, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, and `SetLogRepositoryTest`), so verification needs no emulator.
 - Shared rules use the same input tables on both platforms. See [docs/testing.md](docs/testing.md).
 
 ## Out of scope (current tree)
@@ -168,6 +182,6 @@ See [docs/android-setup.md](./docs/android-setup.md).
 - Location-based gym detection
 - Health background delivery / clinical records
 - Cross-user shared CloudKit databases
-- Watch complications / full per-slot logging on wrist
+- Watch complications / per-set entry on wrist (planned as a **Set done** tap in guided sessions)
 - Wear OS, Android backup, and moving logged results between phones
 - Play Store listing

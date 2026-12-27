@@ -15,6 +15,12 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `GuideOptionResolverTests` | Home garage versus hotel availability labels, unknown option keys skipped, Adapted sentence, first Watch cue, Watch slot payload without `cue` still decodes |
 | `SessionOverlayTests` | Equipment taken / Busy gym: bench taken swaps within the press pattern, Quiet corner never drops a slot and uses only free gear, Cardio taken, Reset restores the original render, reason labels, presets limited to the gym, the overlay never changes the gym |
 | `OnboardingTests` | Fresh install waits for setup before gyms and a week, Skip seeds samples, existing users are marked complete on upgrade, Finish creates exactly one active gym and generates the week, the equipment check decides the inventory, Run setup again reuses a gym, days per week 2–6 give that many training days for every methodology, 0 keeps the built-in week |
+| `PrescriptionParserTests` | Prescription text → planned set rows (reps, loads, RPE, timed, duration, distance, free row), gym unit default |
+| `SetSummaryFormatterTests` | Completed sets → `loadText` summary; only done sets count; summaries stay readable by `SlotValueParser` |
+| `LegacyLoadInterpreterTests` | Old free text → estimated sets; unreadable text stays text; completed rows beat text |
+| `LastTimeServiceTests` | Most recent same performed movement at any gym, gym name only when different, current workout and empty logs skipped, old text marked estimated |
+| `PersonalRecordServiceTests` | Sets beat text, legacy fallback, baseline rule, reps at or above best load, kg vs lb, fastest time over the same distance |
+| `SetLoggingCompletionTests` | Adapted movement saved as performed with `plannedMovementKey`, set rows plus summary, draft autosave and reload, Skip clears the draft, unscored sessions set no score record, Watch payload decodes with and without `lastTime` |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -63,7 +69,17 @@ cd android
 ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug
 ```
 
-Requirements: JDK 17 or newer and an Android SDK with platform 36 (`ANDROID_HOME` or `android/local.properties`).
+Requirements: JDK 17 or newer and an Android SDK with platform 36 (`ANDROID_HOME` or `android/local.properties`). On a Mac without the SDK, `brew install --cask android-commandlinetools`, then `sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"` and write `sdk.dir=…` to `android/local.properties` (ignored by git).
+
+If Maven Central rate-limits the build (HTTP 429), point Gradle at Google's Maven Central mirror with a local-only init script instead of editing the repo build files:
+
+```kotlin
+// ~/.gradle/init.d/central-mirror.gradle.kts
+settingsEvaluated {
+    pluginManagement.repositories { maven("https://maven-central.storage-download.googleapis.com/maven2/") }
+    dependencyResolutionManagement.repositories { maven("https://maven-central.storage-download.googleapis.com/maven2/") }
+}
+```
 
 | Test | Covers |
 |---|---|
@@ -71,9 +87,11 @@ Requirements: JDK 17 or newer and an Android SDK with platform 36 (`ANDROID_HOME
 | `MovementGuideParityTest` | Reads `content/movement-guides.json` from the repo path; same content rules and tables as `MovementGuideContentTests` and `GuideOptionResolverTests` |
 | `BusyGymParityTest` | Same table as iPhone `SessionOverlayTests` |
 | `OnboardingParityTest` | Same days-per-week tables as iPhone `OnboardingTests`, template and gym-name rules, setup copy |
-| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
+| `SetLoggingParityTest` | Same tables as the iPhone set-logging suites: prescription parser, summary formatter, legacy interpreter, last time, effort scale, duration input |
+| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |
+| `SetLogRepositoryTest` (Robolectric) | Re-saving a result or slot result keeps its set rows (no `REPLACE` cascade); Save records the adapted movement with its planned key and sets; drafts reopen and stay cleared after completion; last time reads saved sets |
 
 New shared rules get their own parity file (for example `SetLoggingParityTest.kt`) instead of growing `ParityTest.kt`, so parallel pull requests do not edit the same test file.
 

@@ -9,6 +9,7 @@ import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.Update
+import androidx.room.Upsert
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
@@ -132,7 +133,8 @@ interface TrainingDao {
     @Query("SELECT * FROM session_results WHERE id = :id LIMIT 1")
     suspend fun result(id: String): SessionResultEntity?
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    // Upsert updates in place. REPLACE would delete and reinsert, cascading away slot and set rows.
+    @Upsert
     suspend fun upsertResult(result: SessionResultEntity)
 
     @Update
@@ -144,8 +146,8 @@ interface TrainingDao {
     @Query("SELECT * FROM slot_results WHERE sessionResultId = :resultId ORDER BY position")
     suspend fun slotResultsFor(resultId: String): List<SlotResultEntity>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSlotResults(rows: List<SlotResultEntity>)
+    @Upsert
+    suspend fun upsertSlotResults(rows: List<SlotResultEntity>)
 }
 
 @Database(
@@ -157,6 +159,7 @@ interface TrainingDao {
         WorkoutSlotEntity::class,
         SessionResultEntity::class,
         SlotResultEntity::class,
+        SetResultEntity::class,
         GymEntity::class,
         GymEquipmentEntity::class,
         SubstitutionEntity::class,
@@ -166,6 +169,7 @@ interface TrainingDao {
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun dao(): TrainingDao
+    abstract fun setLogDao(): SetLogDao
 
     companion object {
         val MIGRATION_1_2 = object : Migration(1, 2) {
@@ -201,11 +205,27 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        /**
-         * First-run onboarding. Existing installs already have gyms and a week, so they are marked complete.
-         * Version 4 is reserved for set-level logging; when it lands this becomes MIGRATION_4_5 with the same statements.
-         */
-        val MIGRATION_3_5 = object : Migration(3, 5) {
+        /** Set-level logging: `set_results`, planned movement on slot results, log drafts, effort scale. */
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `set_results` (`id` TEXT NOT NULL, `slotResultId` TEXT NOT NULL, " +
+                        "`setIndex` INTEGER NOT NULL, `kind` TEXT NOT NULL, `reps` INTEGER, `loadValue` REAL, " +
+                        "`loadUnit` TEXT NOT NULL, `durationSeconds` INTEGER, `distanceMeters` REAL, `rpe` REAL, " +
+                        "`isCompleted` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`slotResultId`) " +
+                        "REFERENCES `slot_results`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_set_results_slotResultId` ON `set_results` (`slotResultId`)")
+                db.execSQL("ALTER TABLE slot_results ADD COLUMN plannedMovementKey TEXT")
+                db.execSQL("ALTER TABLE slot_results ADD COLUMN plannedPrescription TEXT")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_slot_results_movementKey` ON `slot_results` (`movementKey`)")
+                db.execSQL("ALTER TABLE workouts ADD COLUMN logDraftJson TEXT")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN effortScaleKey TEXT NOT NULL DEFAULT 'rir'")
+            }
+        }
+
+        /** First-run onboarding. Existing installs already have gyms and a week, so they are marked complete. */
+        val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL("ALTER TABLE user_settings ADD COLUMN onboardingCompletedAt INTEGER")
                 db.execSQL("ALTER TABLE user_settings ADD COLUMN trainingDaysPerWeek INTEGER NOT NULL DEFAULT 0")
@@ -215,7 +235,7 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         /** Every migration in order. Each schema change appends one entry and commits its exported schema JSON. */
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_5)
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
 
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "sweat-buddy.db")

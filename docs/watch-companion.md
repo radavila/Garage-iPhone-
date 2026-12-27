@@ -6,11 +6,11 @@ Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iP
 
 | Surface | Behavior |
 |---|---|
-| **Today** | Session title, scaled adapted slot list (movement + prescription), pattern / Adapted marks, and the first movement guide cue under each slot (`WatchSlotPayload.cue`, optional). A slot swapped by the phone's **Equipment taken** or **Busy gym** shows **Swapped · bench taken** in the same `adaptedLabel` field (no payload change). Marking equipment taken happens on the phone only. Methodology, fitness, time, and load stay on the phone. |
+| **Today** | Session title, scaled adapted slot list (movement + prescription), pattern / Adapted marks, and the first movement guide cue under each slot (`WatchSlotPayload.cue`, optional). A slot swapped by the phone's **Equipment taken** or **Busy gym** shows **Swapped · bench taken** in the same `adaptedLabel` field (no payload change). Marking equipment taken happens on the phone only. A **Last:** line per slot (for example `Last: 3×5 @ 185 lb`) shows the most recent log of the performed movement at any gym. Methodology, fitness, time, and load stay on the phone. |
 | **Active gym** | Name from phone `UserSettings.activeGymId` |
 | **Start** | Local “in progress” state + phone persists `Workout.startedAt` |
-| **Complete** | Wrist score (Digital Crown / steppers) → phone marks workout complete + `SessionResult` score. Watch then shows compact **Session complete**. If Sweat Buddy on iPhone is in the foreground, the phone also shows the full celebration. **Completed** on Watch records duration and time domain. After that finish moment, Watch can show the one-line **Scaling** fit the phone wrote. |
-| **Full log on iPhone** | Asks phone to open the full Log results sheet for per-slot loads/notes. Saving or skipping on the phone shows the phone celebration. Watch shows the compact celebration when the completed session arrives. |
+| **Complete** | Optional wrist score (Digital Crown / steppers; starts blank, and blank saves as 0 = not scored) → phone marks workout complete + `SessionResult` score. This simple log writes no slot or set rows. Watch then shows compact **Session complete**. If Sweat Buddy on iPhone is in the foreground, the phone also shows the full celebration. **Completed** on Watch records duration and time domain. After that finish moment, Watch can show the one-line **Scaling** fit the phone wrote. |
+| **Full log on iPhone** | Asks phone to open the full Log results sheet for set-by-set logging. Saving or skipping on the phone shows the phone celebration. Watch shows the compact celebration when the completed session arrives. |
 
 Non-goals (v1): gym inventory editing, coach import, iCloud toggle, Health connect UI, complications.
 
@@ -45,7 +45,7 @@ PhoneWatchBridge ── WCSession.updateApplicationContext ──► WatchSessio
         └── WCSession messages (start / complete / openLog / finishCelebration) ◄──┘
 ```
 
-Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). Pattern/equipment language only — no branded methodology company names.
+Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). New fields are optional and additive, so `payloadVersion` stays 1 and older Watch builds keep decoding: `WatchSlotPayload.lastTime` is a ready-to-show string, and `loggedScore` is nil when the session was not scored. Pattern/equipment language only — no branded methodology company names.
 
 ## Offline / unpaired
 

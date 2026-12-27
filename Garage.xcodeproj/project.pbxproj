@@ -113,6 +113,20 @@
 		5B1000000000000000000004 /* OnboardingSteps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B2000000000000000000004 /* OnboardingSteps.swift */; };
 		5B1000000000000000000005 /* SetupAgainSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B2000000000000000000005 /* SetupAgainSection.swift */; };
 		5B1000000000000000000006 /* OnboardingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B2000000000000000000006 /* OnboardingTests.swift */; };
+		A15E70000000000000000001 /* SetResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000001 /* SetResult.swift */; };
+		A15E70000000000000000002 /* SetEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000002 /* SetEntry.swift */; };
+		A15E70000000000000000003 /* SetLoggingRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000003 /* SetLoggingRules.swift */; };
+		A15E70000000000000000004 /* LastTimeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000004 /* LastTimeService.swift */; };
+		A15E70000000000000000005 /* LogDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000005 /* LogDraft.swift */; };
+		A15E70000000000000000006 /* SlotLogCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000006 /* SlotLogCard.swift */; };
+		A15E70000000000000000007 /* SetRowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000007 /* SetRowView.swift */; };
+		A15E70000000000000000008 /* LoggingSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A25E70000000000000000008 /* LoggingSettingsView.swift */; };
+		C15E70000000000000000001 /* PrescriptionParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000001 /* PrescriptionParserTests.swift */; };
+		C15E70000000000000000002 /* SetSummaryFormatterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000002 /* SetSummaryFormatterTests.swift */; };
+		C15E70000000000000000003 /* LegacyLoadInterpreterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000003 /* LegacyLoadInterpreterTests.swift */; };
+		C15E70000000000000000004 /* LastTimeServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000004 /* LastTimeServiceTests.swift */; };
+		C15E70000000000000000005 /* PersonalRecordServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000005 /* PersonalRecordServiceTests.swift */; };
+		C15E70000000000000000006 /* SetLoggingCompletionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C25E70000000000000000006 /* SetLoggingCompletionTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -223,6 +237,20 @@
 		5B2000000000000000000004 /* OnboardingSteps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingSteps.swift; sourceTree = "<group>"; };
 		5B2000000000000000000005 /* SetupAgainSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupAgainSection.swift; sourceTree = "<group>"; };
 		5B2000000000000000000006 /* OnboardingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingTests.swift; sourceTree = "<group>"; };
+		A25E70000000000000000001 /* SetResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetResult.swift; sourceTree = "<group>"; };
+		A25E70000000000000000002 /* SetEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetEntry.swift; sourceTree = "<group>"; };
+		A25E70000000000000000003 /* SetLoggingRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLoggingRules.swift; sourceTree = "<group>"; };
+		A25E70000000000000000004 /* LastTimeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastTimeService.swift; sourceTree = "<group>"; };
+		A25E70000000000000000005 /* LogDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LogDraft.swift; sourceTree = "<group>"; };
+		A25E70000000000000000006 /* SlotLogCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotLogCard.swift; sourceTree = "<group>"; };
+		A25E70000000000000000007 /* SetRowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetRowView.swift; sourceTree = "<group>"; };
+		A25E70000000000000000008 /* LoggingSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoggingSettingsView.swift; sourceTree = "<group>"; };
+		C25E70000000000000000001 /* PrescriptionParserTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PrescriptionParserTests.swift; sourceTree = "<group>"; };
+		C25E70000000000000000002 /* SetSummaryFormatterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetSummaryFormatterTests.swift; sourceTree = "<group>"; };
+		C25E70000000000000000003 /* LegacyLoadInterpreterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyLoadInterpreterTests.swift; sourceTree = "<group>"; };
+		C25E70000000000000000004 /* LastTimeServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LastTimeServiceTests.swift; sourceTree = "<group>"; };
+		C25E70000000000000000005 /* PersonalRecordServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalRecordServiceTests.swift; sourceTree = "<group>"; };
+		C25E70000000000000000006 /* SetLoggingCompletionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetLoggingCompletionTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -313,6 +341,7 @@
 				A20000000000000000000012 /* WorkoutSlot.swift */,
 				A20000000000000000000014 /* SessionResult.swift */,
 				A20000000000000000000015 /* SlotResult.swift */,
+				A25E70000000000000000001 /* SetResult.swift */,
 				A20000000000000000000018 /* GymTemplateKey.swift */,
 				A20000000000000000000019 /* Gym.swift */,
 				A2000000000000000000001A /* GymEquipment.swift */,
@@ -395,6 +424,7 @@
 			isa = PBXGroup;
 			children = (
 				A2000000000000000000000F /* MoreView.swift */,
+				A25E70000000000000000008 /* LoggingSettingsView.swift */,
 				A20000000000000000000025 /* AppleHealthView.swift */,
 				A2000000000000000000002A /* CloudSyncView.swift */,
 				A2000000000000000000002E /* CoachImportView.swift */,
@@ -416,6 +446,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000000000000000000017 /* LogResultsView.swift */,
+				A25E70000000000000000007 /* SetRowView.swift */,
+				A25E70000000000000000006 /* SlotLogCard.swift */,
 				A2000000000000000000003A /* WorkoutCelebrationView.swift */,
 				A2000000000000000000003B /* NewBestView.swift */,
 				A20000000000000000000044 /* ScalingResultView.swift */,
@@ -442,6 +474,10 @@
 				A20000000000000000000038 /* SessionCompletionService.swift */,
 				A2000000000000000000003C /* SlotValueParser.swift */,
 				A2000000000000000000003D /* PersonalRecordService.swift */,
+				A25E70000000000000000005 /* LogDraft.swift */,
+				A25E70000000000000000004 /* LastTimeService.swift */,
+				A25E70000000000000000003 /* SetLoggingRules.swift */,
+				A25E70000000000000000002 /* SetEntry.swift */,
 				A2000000000000000000003E /* SessionFinishCoordinator.swift */,
 				A20000000000000000000040 /* WorkoutScaler.swift */,
 				A200000000000000005A0002 /* BusyGymService.swift */,
@@ -503,6 +539,12 @@
 				D20000000000000000000209 /* MovementGuideContentTests.swift */,
 				D2000000000000000000020A /* GuideOptionResolverTests.swift */,
 				5B2000000000000000000006 /* OnboardingTests.swift */,
+				C25E70000000000000000006 /* SetLoggingCompletionTests.swift */,
+				C25E70000000000000000005 /* PersonalRecordServiceTests.swift */,
+				C25E70000000000000000004 /* LastTimeServiceTests.swift */,
+				C25E70000000000000000003 /* LegacyLoadInterpreterTests.swift */,
+				C25E70000000000000000002 /* SetSummaryFormatterTests.swift */,
+				C25E70000000000000000001 /* PrescriptionParserTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -695,6 +737,14 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A15E70000000000000000008 /* LoggingSettingsView.swift in Sources */,
+				A15E70000000000000000007 /* SetRowView.swift in Sources */,
+				A15E70000000000000000006 /* SlotLogCard.swift in Sources */,
+				A15E70000000000000000005 /* LogDraft.swift in Sources */,
+				A15E70000000000000000004 /* LastTimeService.swift in Sources */,
+				A15E70000000000000000003 /* SetLoggingRules.swift in Sources */,
+				A15E70000000000000000002 /* SetEntry.swift in Sources */,
+				A15E70000000000000000001 /* SetResult.swift in Sources */,
 				A10000000000000000000001 /* GarageApp.swift in Sources */,
 				A10000000000000000000002 /* ContentView.swift in Sources */,
 				A10000000000000000000003 /* GarageTheme.swift in Sources */,
@@ -799,6 +849,12 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C15E70000000000000000006 /* SetLoggingCompletionTests.swift in Sources */,
+				C15E70000000000000000005 /* PersonalRecordServiceTests.swift in Sources */,
+				C15E70000000000000000004 /* LastTimeServiceTests.swift in Sources */,
+				C15E70000000000000000003 /* LegacyLoadInterpreterTests.swift in Sources */,
+				C15E70000000000000000002 /* SetSummaryFormatterTests.swift in Sources */,
+				C15E70000000000000000001 /* PrescriptionParserTests.swift in Sources */,
 				C10000000000000000000001 /* SlotValueParserTests.swift in Sources */,
 				C10000000000000000000002 /* AdaptationEngineTests.swift in Sources */,
 				C100000000000000005A0001 /* SessionOverlayTests.swift in Sources */,

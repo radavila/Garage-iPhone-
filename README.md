@@ -30,7 +30,7 @@ Internal identifiers that stay unchanged: repo `Garage-iPhone-`, schemes/targets
 
 1. Prefer launching **Sweat Buddy** (Garage scheme) on the paired iPhone first (seeds today + starts WatchConnectivity).
 2. Select the **GarageWatch** scheme and a **Watch** destination (simulator or device).
-3. Run (⌘R). Today’s adapted session, active gym name, Start / Complete (simple score), and **Full log on iPhone** handoff appear on the wrist. After a wrist save, Watch shows the same **Session complete** celebration; **Completed** records the time domain.
+3. Run (⌘R). Today’s adapted session, active gym name, a **Last:** line per slot (for example `Last: 3×5 @ 185 lb`), Start / Complete (optional score), and **Full log on iPhone** handoff appear on the wrist. After a wrist save, Watch shows the same **Session complete** celebration; **Completed** records the time domain.
 
 Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`. CloudKit container: `iCloud.com.garage.Garage`. Setup details: [docs/watch-companion.md](./docs/watch-companion.md).
 
@@ -41,15 +41,15 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp`.
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers first-run setup, Today, Week, Generate week, Log Save / Skip / Close, Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers first-run setup, Today, Week, Generate week, set-level Log with effort, last time, and drafts (Save / Skip / Close), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding and days per week |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement) |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `BusyGymRepositoryTest`, and `OnboardingRepositoryTest`; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, and `SetLogRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -83,7 +83,7 @@ New installs answer four quick questions on iPhone and Android, then land on Tod
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Complete** opens Log results. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
 | **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item, set default, delete. |
-| **More** | **Settings** — methodology, **Fitness level**, **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
+| **More** | **Settings** — methodology, **Fitness level**, **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology
 
@@ -132,11 +132,11 @@ Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of 
 
 | Topic | Behavior |
 |---|---|
-| **Synced** | Gyms + inventory, methodology / active-gym settings, planned workouts/sessions, session + slot results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. |
+| **Synced** | Gyms + inventory, methodology / active-gym / effort-scale settings, planned workouts/sessions (including the Log draft), session, slot, and set results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. |
 | **Not synced** | **Apple Health / HealthKit** samples stay on-device. Sweat Buddy never pushes Health data through CloudKit. |
 | **Offline** | Train and log as usual. Edits stay local until the network and iCloud account are available again. |
 | **UX** | More shows sync on/off, account/network status, last sync time, conflict/error copy, and a restart banner when the store configuration must change. |
-| **Setup** | `Garage.entitlements` includes CloudKit + container `iCloud.com.garage.Garage`. Models avoid `@Attribute(.unique)` (CloudKit requirement); seed/app logic keeps stable keys. |
+| **Setup** | `Garage.entitlements` includes CloudKit + container `iCloud.com.garage.Garage`. Models avoid `@Attribute(.unique)` (CloudKit requirement); seed/app logic keeps stable keys. A new record type (such as `SetResult`) needs the CloudKit schema deployed to Production in the CloudKit Console before a TestFlight or App Store build. |
 | **Tests** | When the simulator app hosts XCTest (unsigned, no entitlements), CloudKit is treated as unavailable and no `CKContainer` is created. See [docs/testing.md](./docs/testing.md). |
 
 ## Coach import
@@ -224,14 +224,30 @@ On-device how-to for all 41 catalog movements, on iPhone and Android, with no ne
 |---|---|
 | <img src="docs/screenshots/movement-guide.png" alt="Goblet squat guide" width="220" /> | <img src="docs/screenshots/movement-guide-adapted.png" alt="Run guide explaining the adapted swap" width="220" /> |
 
-## Week + Log
+## Week
 
-- **Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
-- After **Complete** on Today, **Log results** captures session score and per-slot loads/notes (or **Skip**). Completion persists on the workout; optional HealthKit write runs afterward when sync is enabled. **Close** saves nothing and shows no celebration.
-- After Save or Skip, phone and Watch show **Session complete** with **You logged today’s session.** Save recaps every logged slot. Skip and Watch simple Complete show score, gym, and time with no slot recap. Exit is **Completed** only — no swipe. **Completed** logs session duration and a time domain: `short` under 10 minutes, `medium` 10 to 20, `long` over 20. Planned `estimatedMinutes` is not the logged time domain. A shorter duration is not a personal record.
-- A **New best** screen appears after **Completed** only when score, or a parseable slot load, time, or rep value, beats prior logs. First-ever values are a baseline. Neither screen replays for a past session.
-- After **Completed**, and after **New best** when it appears, iPhone and Watch show **Scaling**: time fit within 20 percent of planned minutes, and load fit from parseable slot loads. Missing start leaves **Not enough time data**. Skip and Watch simple Complete leave **Not enough load data**.
-- Android Log Save or Skip still shows the short **Session logged** card, then the same **Scaling** result. Android records session start when **Complete** is tapped and writes duration at Save or Skip. The iPhone celebration is not on Android in this cut.
+**Week** lists planned sessions for the current week (methodology shapes today’s seed; other days use a calm week template).
+
+## Logging
+
+After **Complete** on Today, **Log results** records each slot set by set (or **Skip**). The same rules run on iPhone and Android.
+
+| Topic | Behavior |
+|---|---|
+| **Cards** | One card per slot showing the movement you actually do at the active gym, its **Adapted · was …** mark, and the planned prescription. The result records the performed movement and keeps the plan’s movement as `plannedMovementKey`, so history never credits a goblet squat to back squat. |
+| **Set rows** | Prefilled from the prescription: `5×5 @ RPE 7` gives five rows of 5 reps, `3×45 s` gives three timed rows, `15 min easy` gives one duration row, `1000 m` gives one distance row with a time field. Rows have load (stepper plus field), reps, an optional effort chip, and a done check. **+ Set**, **Copy last set**, **All done**, and swipe left to delete. Text that does not parse (often coach-imported) gives one free row. |
+| **Units** | Load follows the active gym’s weight unit (the movement’s own weights, then plates or free weights); the `lb` / `kg` chip on each card switches it. |
+| **Effort** | Optional. **More → Logging** picks **Reps in reserve** (default, chips RIR 0 / 1 / 2 / 3 / 4+), **RPE** (6–10 in half steps), or **Off**. Effort is always stored as RPE, so switching scales keeps old entries. |
+| **Last time** | Each card shows `Last time: 3×5 @ 185 lb · Home Garage · Dec 19` from the most recent log of the same performed movement at any gym. The gym name shows only when it differs from the active gym. **Fill** copies those sets into the card. Older free-text logs show as written, marked **From notes**. |
+| **Drafts** | The Log autosaves to the workout as you type. **Close** keeps the draft and reopening Log restores it; **Save** or **Skip** clears it. |
+| **Score** | Optional: your own 1–100 rating of the session. No prefill. Blank saves as 0, which means not scored; Today, the celebration, Watch, and records hide or ignore a 0. |
+| **Summary** | Only sets marked done count. Save writes the set rows plus a summary such as `3×5 @ 185 lb`, `185/195/205 lb × 5`, `3×45 s`, or `15:00` into the slot’s load text, so older builds, Watch, coach tools, and text-based checks keep working. |
+| **Old logs** | Never rewritten. A read-time interpreter turns old text such as `3×5 @ 185 lb`, `185 lb × 5`, `225 lb`, `3:42`, or `3×12` into estimated sets for last time and records. Text it cannot read stays as text. |
+
+- After Save or Skip, phone and Watch show **Session complete** with **You logged today’s session.** Save recaps every logged slot. Skip and Watch simple Complete show the score (when given), gym, and time with no slot recap. Exit is **Completed** only — no swipe. **Completed** logs session duration and a time domain: `short` under 10 minutes, `medium` 10 to 20, `long` over 20. Planned `estimatedMinutes` is not the logged time domain. A shorter duration is not a personal record.
+- A **New best** screen appears after **Completed** only when something beats prior logs of the same movement: the heaviest completed set, the most reps at or above the previous best load (most reps for unloaded sets), the fastest time over the same distance, or a higher score. Set rows count first; older logs count through the interpreter. First-ever values are a baseline. Neither screen replays for a past session.
+- After **Completed**, and after **New best** when it appears, iPhone and Watch show **Scaling**: time fit within 20 percent of planned minutes, and load fit from the top completed set (or the load in older text). Missing start leaves **Not enough time data**. Skip and Watch simple Complete leave **Not enough load data**.
+- Android Log Save or Skip still shows the short **Session logged** card, then the same **Scaling** result. Android records session start when **Complete** is tapped and writes duration at Save or Skip. The iPhone celebration and New best are not on Android in this cut.
 
 ## Project layout
 
@@ -239,7 +255,7 @@ On-device how-to for all 41 catalog movements, on iPhone and Android, with no ne
 android/                # Sweat Buddy Android app (Compose + Room)
   app/schemas/          # Exported Room schema JSON per version (committed; migration test assets)
   app/src/main/…/ui/    # MainShell + one folder per screen: onboarding/, today/, week/, log/, gyms/, more/, guide/, components/
-  app/src/test/         # ParityTest + per-feature parity tests (MovementGuideParityTest, BusyGymParityTest, OnboardingParityTest) + Robolectric Room tests
+  app/src/test/         # ParityTest + per-feature parity tests (MovementGuideParityTest, BusyGymParityTest, OnboardingParityTest, SetLoggingParityTest) + Robolectric Room tests
 content/                # movement-guides.json, shared by iPhone (bundle resource) and Android (assets)
 Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
@@ -248,8 +264,8 @@ Garage/                 # iPhone app
   Theme/                # Charcoal / steel visual language
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
-  Services/             # AdaptationEngine, Watch bridge/builder, HealthKit, CloudSync, …
-  Views/                # Onboarding, Today (incl. TodaySlotRow), Week, Gyms, More, Log, Guide
+  Services/             # AdaptationEngine, set logging rules + LastTimeService, Watch bridge/builder, HealthKit, CloudSync, …
+  Views/                # Onboarding, Today (incl. TodaySlotRow), Week, Gyms, More, Log (SlotLogCard, SetRowView), Guide
 GarageTests/            # XCTest unit tests hosted in Garage.app
 GarageShared/           # Codable WatchConnectivity payload (both targets)
 GarageWatch/            # watchOS companion (Today + simple log)
@@ -278,9 +294,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 8. Movement guide (cues, faults, gym-aware easier and harder options, terms, Watch cue) | Shipped |
 | 9. Busy gym swap (Equipment taken, session only) | Shipped |
 | 10. First-run onboarding (goal, experience, gym, days per week → first week) | Shipped |
+| 11. Set-level logging (sets, effort, last time, drafts, optional score) | Shipped |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds first-run onboarding on iPhone and Android: four setup steps, a days-per-week input for the week generator, **Run setup again** in More, and Room v5 (`user_settings.onboardingCompletedAt`, `trainingDaysPerWeek`, `defaultTimeBias`).
+This change adds set-level logging on iPhone and Android (SwiftData `SetResult`, Room v4 `set_results`) with effort, last-time hints, drafts, and an optional score, plus the Watch **Last:** line.
 
 ## Phase 0 mockups
 
@@ -290,7 +307,8 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 |---|---|
 | **Today** — session with Sweat Buddy wordmark, slots, Complete CTA, gym control. Phase 0 PNG still shows the former Garage wordmark. | <img src="docs/screenshots/today.png" alt="Today mockup" width="220" /> |
 | **Week** — calm Mon–Sun list with today highlighted | <img src="docs/screenshots/week.png" alt="Week mockup" width="220" /> |
-| **Log results** — session score + per-slot loads/notes | <img src="docs/screenshots/log-results.png" alt="Log results mockup" width="220" /> |
+| **Log results** — Phase 0 mockup (session score + per-slot loads/notes); the shipped set-level Log is below | <img src="docs/screenshots/log-results.png" alt="Log results mockup" width="220" /> |
+| **Log results · sets** — set rows, effort chips, last time, optional score (iPhone simulator) | <img src="docs/screenshots/log-sets.png" alt="Set-level Log results" width="220" /> |
 | **Gyms management** — list, Default, create from template | <img src="docs/screenshots/gyms-management.png" alt="Gyms management mockup" width="220" /> |
 | **Today · Active gym** — switcher sheet; switching re-adapts the session | <img src="docs/screenshots/today-gym-switcher.png" alt="Today gym switcher mockup" width="220" /> |
 | **Workout adapted** — **Adapted · was …** marks; no slots dropped | <img src="docs/screenshots/workout-adapted.png" alt="Adapted workout mockup" width="220" /> |
@@ -311,5 +329,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), and the movement guide (#21). This change adds first-run onboarding.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), and first-run onboarding (#23). This change adds set-level logging.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

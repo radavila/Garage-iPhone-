@@ -1,21 +1,25 @@
 import SwiftUI
 
 /// Wrist-friendly session score entry. Per-slot loads stay on iPhone Log.
+/// The score is optional: it starts blank, and 0 saves as unscored.
 struct WatchLogScoreView: View {
     @EnvironmentObject private var store: WatchSessionStore
     @Binding var path: NavigationPath
-    @State private var scoreValue = 87.0
+    @State private var scoreValue = 0.0
 
     private var score: Int { Int(scoreValue.rounded()) }
+
+    private var scoreText: String { score > 0 ? "\(score)" : "—" }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                Text("Session score")
+                Text("Session score (optional)")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(WatchTheme.secondaryText)
+                    .multilineTextAlignment(.center)
 
-                Text("\(score)")
+                Text(scoreText)
                     .font(.system(size: 44, weight: .bold, design: .rounded))
                     .foregroundStyle(.white)
                     .focusable(true)
@@ -28,7 +32,7 @@ struct WatchLogScoreView: View {
                         isContinuous: false,
                         isHapticFeedbackEnabled: true
                     )
-                    .accessibilityLabel("Session score \(score)")
+                    .accessibilityLabel(score > 0 ? "Session score \(score)" : "No session score")
 
                 HStack {
                     Button {
@@ -55,7 +59,7 @@ struct WatchLogScoreView: View {
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(WatchTheme.steelAccent)
-                .accessibilityLabel("Save session score")
+                .accessibilityLabel("Save session")
 
                 Button("Cancel") {
                     path = NavigationPath()

@@ -24,3 +24,4 @@ Live iPhone Simulator captures (Sweat Buddy wordmark):
 | `onboarding-experience.png` | Step 2 **Experience**, with Building chosen |
 | `onboarding-gym.png` | Step 3 **Where you train**: gym name, starting template, and the ⓘ **Adapted** term |
 | `onboarding-schedule.png` | Step 4 **Schedule**: 3 days a week (Mon · Wed · Fri) and usual session length |
+| `log-sets.png` | Shipped set-level Log results |

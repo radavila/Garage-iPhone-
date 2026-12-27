@@ -30,9 +30,9 @@ class MigrationTest {
 
     @Test
     fun migrate1To2KeepsDataAndFillsScaleColumns() {
-        helper.createDatabase(DB_NAME, 1).use { db -> insertVersion1Rows(db) }
+        helper.createDatabase(DB_NAME_1_2, 1).use { db -> insertVersion1Rows(db) }
 
-        val db = helper.runMigrationsAndValidate(DB_NAME, 2, true, AppDatabase.MIGRATION_1_2)
+        val db = helper.runMigrationsAndValidate(DB_NAME_1_2, 2, true, AppDatabase.MIGRATION_1_2)
 
         db.query(
             "SELECT methodologySource, timeBias, loadBias, baseEstimatedMinutes, fitnessLevelKey, startedAt FROM workouts WHERE id = 'w1'",
@@ -91,11 +91,48 @@ class MigrationTest {
     }
 
     @Test
-    fun migrate3To5MarksExistingUsersOnboardedAndKeepsBuiltInWeek() {
-        helper.createDatabase(DB_NAME_3_5, 1).use { db -> insertVersion1Rows(db) }
-        helper.runMigrationsAndValidate(DB_NAME_3_5, 3, true, AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3).close()
+    fun migrate3To4KeepsResultsAndAddsEmptySetResults() {
+        helper.createDatabase(DB_NAME, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(DB_NAME, 2, true, AppDatabase.MIGRATION_1_2).close()
+        helper.runMigrationsAndValidate(DB_NAME, 3, true, AppDatabase.MIGRATION_2_3).close()
 
-        val db = helper.runMigrationsAndValidate(DB_NAME_3_5, 5, true, AppDatabase.MIGRATION_3_5)
+        val db = helper.runMigrationsAndValidate(DB_NAME, 4, true, AppDatabase.MIGRATION_3_4)
+
+        db.query("SELECT movementKey, loadText, notes, plannedMovementKey, plannedPrescription FROM slot_results WHERE id = 'sr1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("back_squat", cursor.getString(0))
+            assertEquals("3×5 @ 185 lb", cursor.getString(1))
+            assertEquals("solid", cursor.getString(2))
+            assertEquals(true, cursor.isNull(3))
+            assertEquals(true, cursor.isNull(4))
+        }
+        db.query("SELECT COUNT(*) FROM set_results").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals(0, cursor.getInt(0))
+        }
+        db.query("SELECT logDraftJson FROM workouts WHERE id = 'w1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals(true, cursor.isNull(0))
+        }
+        db.query("SELECT effortScaleKey FROM user_settings WHERE id = 'default'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("rir", cursor.getString(0))
+        }
+        db.execSQL("INSERT INTO set_results (id, slotResultId, setIndex, kind, reps, loadValue, loadUnit, isCompleted) VALUES ('set1', 'sr1', 0, 'reps', 5, 185.0, 'lb', 1)")
+        db.query("SELECT reps, loadValue FROM set_results WHERE slotResultId = 'sr1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals(5, cursor.getInt(0))
+            assertEquals(185.0, cursor.getDouble(1), 0.001)
+        }
+        db.close()
+    }
+
+    @Test
+    fun migrate4To5MarksExistingUsersOnboardedAndKeepsBuiltInWeek() {
+        helper.createDatabase(DB_NAME_4_5, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(DB_NAME_4_5, 4, true, AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_4_5, 5, true, AppDatabase.MIGRATION_4_5)
 
         db.query("SELECT onboardingCompletedAt, trainingDaysPerWeek, defaultTimeBias, methodologyKey FROM user_settings WHERE id = 'default'").use { cursor ->
             cursor.moveToFirst()
@@ -135,6 +172,10 @@ class MigrationTest {
                 assertEquals("gym-home", dao.result("r1")?.gymId)
                 assertEquals("Home Garage", dao.gyms().single().name)
                 assertTrue("Existing users skip onboarding", dao.settings()!!.hasCompletedOnboarding)
+                assertEquals("rir", dao.settings()?.effortScaleKey)
+                assertNull(dao.slotResultsFor("r1").single().plannedMovementKey)
+                assertEquals(emptyList<SetResultEntity>(), database.setLogDao().setsFor("sr1"))
+                assertNull(database.setLogDao().draft("w1"))
             }
         } finally {
             database.close()
@@ -151,9 +192,10 @@ class MigrationTest {
     }
 
     private companion object {
+        const val DB_NAME_1_2 = "migration-1-2-test.db"
         const val DB_NAME = "migration-test.db"
         const val DB_NAME_2_3 = "migration-2-3-test.db"
-        const val DB_NAME_3_5 = "migration-3-5-test.db"
+        const val DB_NAME_4_5 = "migration-4-5-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }

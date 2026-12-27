@@ -5,11 +5,15 @@ import SwiftData
 enum SessionCompletionService {
     struct SlotDraft {
         let position: Int
+        /// Performed (rendered) movement.
         let movementKey: String
         let movementName: String
         let pattern: String
         let loadText: String
         let notes: String
+        var plannedMovementKey: String? = nil
+        var plannedPrescription: String? = nil
+        var sets: [SetEntry] = []
     }
 
     /// Persist session start once. Phone Complete and Watch Start both call this.
@@ -68,6 +72,7 @@ enum SessionCompletionService {
     ) -> SessionResult {
         workout.isCompleted = true
         workout.completedAt = .now
+        workout.logDraftJSON = nil
 
         let activeGymId = (try? GymFactory.activeGym(context: context))?.id
         let result = SessionResult(
@@ -78,17 +83,27 @@ enum SessionCompletionService {
 
         if !skipDetails {
             for draft in slotDrafts {
+                let summary = SetSummaryFormatter.summary(draft.sets)
+                let loadText = summary.isEmpty ? draft.loadText : summary
                 let slotResult = SlotResult(
                     position: draft.position,
                     movementKey: draft.movementKey,
                     movementName: draft.movementName,
                     pattern: draft.pattern,
-                    loadText: draft.loadText.trimmingCharacters(in: .whitespacesAndNewlines),
-                    notes: draft.notes.trimmingCharacters(in: .whitespacesAndNewlines)
+                    loadText: loadText.trimmingCharacters(in: .whitespacesAndNewlines),
+                    notes: draft.notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                    plannedMovementKey: draft.plannedMovementKey,
+                    plannedPrescription: draft.plannedPrescription
                 )
                 slotResult.sessionResult = result
                 result.slotResults.append(slotResult)
                 context.insert(slotResult)
+
+                for (index, entry) in draft.sets.filter(\.hasValue).enumerated() {
+                    let set = SetResult(entry: entry, index: index)
+                    context.insert(set)
+                    set.slotResult = slotResult
+                }
             }
         }
 

@@ -154,7 +154,12 @@ internal fun TodayScreen(
                             .testTag("logged-banner"),
                     ) {
                         val result = today.result
-                        Text(if (result != null) "Logged · ${result.score}" else "Completed", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        val headline = when {
+                            result == null -> "Completed"
+                            result.score > 0 -> "Logged · ${result.score}"
+                            else -> "Logged"
+                        }
+                        Text(headline, color = Color.White, fontWeight = FontWeight.SemiBold)
                         val gymName = today.gyms.firstOrNull { it.gym.id == result?.gymId }?.gym?.name
                         if (gymName != null) Text(gymName, color = SweatColors.secondaryText, fontSize = 12.sp)
                         workout.workout.completedAt?.let { Text(Dates.timeLabel(it), color = SweatColors.secondaryText, fontSize = 12.sp) }

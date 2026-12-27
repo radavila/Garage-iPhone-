@@ -42,6 +42,20 @@ HealthKit / Apple Health payloads are **not** part of this format and are ignore
 
 Unknown `movementKey` without `movementName` → slot skipped (warned). With `movementName`, the slot is kept using file metadata.
 
+#### Prescriptions and Log set rows
+
+The schema is unchanged. Log results reads each prescription to prefill set rows. Write prescriptions in these forms to get structured rows; anything else still imports and shows one free row on Log.
+
+| Prescription | Log rows |
+|---|---|
+| `5×5`, `4x8`, `5×3 @ RPE 8` | That many rep sets; `@ RPE n` prefills effort |
+| `4×8 · 35 lb`, `3×10 @ 20 kg` | Rep sets with that load and unit (`lb` / `kg` only; heights such as `20 in` are ignored) |
+| `3×45 s`, `8×30 s on / 30 s off`, `5×4 min hard / 2 min easy` | That many timed sets of the work interval |
+| `15 min easy`, `10 min`, `3:00` | One duration row |
+| `1000 m`, `1 mile`, `500 m / 4 min`, `3×400 m` | Distance rows with a time field |
+
+Up to 20 sets per slot. Results are never imported, so set rows only come from logging on the device.
+
 ## Gym (optional)
 
 | Field | Type | Required | Notes |

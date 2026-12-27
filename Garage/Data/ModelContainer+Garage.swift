@@ -17,6 +17,7 @@ enum GarageModelContainer {
             WorkoutSlot.self,
             SessionResult.self,
             SlotResult.self,
+            SetResult.self,
             Gym.self,
             GymEquipment.self,
             MovementSubstitution.self,

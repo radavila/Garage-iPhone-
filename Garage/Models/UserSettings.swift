@@ -20,6 +20,8 @@ final class UserSettings {
     var trainingDaysPerWeek: Int = 0
     /// Time bias applied to newly generated days — see `TimeBias.rawValue`.
     var defaultTimeBiasKey: String = TimeBias.planned.rawValue
+    /// `rir` / `rpe` / `off` — how Log shows effort. Stored effort is always RPE.
+    var effortScaleKey: String = EffortScale.default.rawValue
     var updatedAt: Date
 
     init(
@@ -63,4 +65,12 @@ final class UserSettings {
     }
 
     var hasCompletedOnboarding: Bool { onboardingCompletedAt != nil }
+
+    var effortScale: EffortScale {
+        get { EffortScale(rawValue: effortScaleKey) ?? .default }
+        set {
+            effortScaleKey = newValue.rawValue
+            updatedAt = .now
+        }
+    }
 }

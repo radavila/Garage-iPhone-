@@ -63,13 +63,13 @@ enum ScalingEvaluator {
 
         var ratios: [Double] = []
         for logged in result.orderedSlotResults {
-            guard let loggedLoad = SlotValueParser.parseLoad(logged.loadText) else { continue }
+            guard let loggedPounds = loggedLoadPounds(logged) else { continue }
             guard let plan = adapted.first(where: { $0.position == logged.position }) else { continue }
             if SlotValueParser.parseTime(plan.prescription) != nil { continue }
             if SlotValueParser.parseDistance(plan.prescription) { continue }
             guard let plannedLoad = SlotValueParser.parseLoad(plan.prescription) else { continue }
             guard plannedLoad.pounds > 0 else { continue }
-            ratios.append(loggedLoad.pounds / plannedLoad.pounds)
+            ratios.append(loggedPounds / plannedLoad.pounds)
         }
 
         guard !ratios.isEmpty else { return .unknown }
@@ -77,5 +77,12 @@ enum ScalingEvaluator {
         if average < 0.95 { return .lighter }
         if average > 1.05 { return .heavier }
         return .matched
+    }
+
+    /// Top completed set when set rows exist, otherwise the load in the summary text.
+    static func loggedLoadPounds(_ slot: SlotResult) -> Double? {
+        let completed = slot.setEntries.filter { $0.isCompleted }.compactMap(\.loadPounds)
+        if !completed.isEmpty { return completed.max() }
+        return SlotValueParser.parseLoad(slot.loadText)?.pounds
     }
 }

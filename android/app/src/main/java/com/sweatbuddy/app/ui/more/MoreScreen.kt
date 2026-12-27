@@ -30,6 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sweatbuddy.app.domain.ConflictPolicy
+import com.sweatbuddy.app.domain.EffortScale
 import com.sweatbuddy.app.domain.FitnessLevel
 import com.sweatbuddy.app.domain.MovementPattern
 import com.sweatbuddy.app.domain.TrainingMethodology
@@ -100,6 +101,7 @@ internal fun MoreScreen(
         LearnSection(state)
 
         state.today?.settings?.let { SetupAgainSection(it, onRunSetupAgain) }
+        LoggingSection(state.today?.settings?.effortScale ?: EffortScale.DEFAULT) { viewModel.setEffortScale(it) }
 
         Text("Generate week", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("Build this week’s prescribed sessions from Settings methodology, fitness level, active gym equipment, and recent logged results. Per-day methodology overrides stay. Completed days stay put. Adaptation still happens on Today.", color = SweatColors.secondaryText, fontSize = 13.sp)

@@ -7,6 +7,7 @@ enum BusyGymService {
         !workout.isCompleted && !workout.isRestDay
     }
 
+    @MainActor
     static func setUnavailable(
         _ keys: some Sequence<String>,
         on workout: Workout,
@@ -18,9 +19,11 @@ enum BusyGymService {
         guard normalized != workout.unavailableEquipmentKeys else { return }
         workout.unavailableEquipmentKeys = normalized
         try context.save()
+        LogDraftBuilder.reconcileSavedDraft(workout: workout, context: context)
     }
 
     /// Marks or frees only the listed keys and keeps the rest of the overlay as it is.
+    @MainActor
     static func update(
         keys: [String],
         taken: Set<String>,
