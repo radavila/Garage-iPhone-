@@ -48,9 +48,9 @@ Android covers first-run setup (including limitation flags), Today, Week, Genera
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary), entitlement logic (free vs paid, lifetime, expiry, grace, offline cache) and StoreKit Testing against `SweatBuddy.storekit`, limitation flags (rule table, chip toggle, never-drop swaps, week generation), warm-up generation (patterns, gym equipment, flags, 5–8 minutes, skip never misses the workout) |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary), entitlement logic (free vs paid, lifetime, expiry, grace, offline cache) and StoreKit Testing against `SweatBuddy.storekit`, limitation flags (rule table, chip toggle, never-drop swaps, week generation), warm-up generation (patterns, gym equipment, flags, 5–8 minutes, skip never misses the workout), Monday review adjustment rules |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build (the Garage scheme also builds and embeds the `SweatBuddyLiveActivity` extension) |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, `WarmUpParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, `WarmUpParityTest`, `MondayReviewParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -86,7 +86,7 @@ Five tabs on iPhone and Android: Today, Week, Progress, Gyms, More.
 |---|---|
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. A 5–8 minute **warm-up** is the orange focal card at the top of a training day (see [Warm-up](#warm-up)). Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Paid limitation flags show as small chips so Today remembers what to train around. Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Start session** (or **Resume session**) opens the [guided session](#guided-session); **Log without guide** opens Log results directly. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
-| **Progress** | Paid. Read-only history and trends: this week’s sessions and sets, a **PR board** (best load, estimated 1RM, reps at best load, fastest time), per-movement charts, weekly volume by pattern, and history grouped by week. Filter by gym, range, and pattern. Free installs see the tab with a lock and a paywall sheet. See [Progress](#progress) and [Membership](#membership). |
+| **Progress** | Paid. Read-only history and trends: this week’s sessions and sets, a **PR board** (best load, estimated 1RM, reps at best load, fastest time), per-movement charts, weekly volume by pattern, and history grouped by week. Filter by gym, range, and pattern. **Monday review** opens from here any day. Free installs see the tab with a lock and a paywall sheet. See [Progress](#progress), [Monday review](#monday-review), and [Membership](#membership). |
 | **Gyms** | Gym profiles: list, create from template, edit inventory item-by-item (including the barbell row's **Bar weights**), set default, delete. Free keeps the gyms already on the device. Adding another gym is paid. |
 | **More** | **Settings** — **Membership**, methodology, **Fitness level**, **Train around** (limitation flags, paid), **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
@@ -321,7 +321,7 @@ The extension target `SweatBuddyLiveActivity` builds, tests, and runs on the Sim
 
 ## Membership
 
-Free includes one gym profile, the generated week, the guided session, and logging. Paid unlocks extra gyms, the Progress / PR board, and limitation flags. Monday review and conditioning timers share the same `EntitlementManager.canUse(_:)` check and are not in this cut. **Sweat Buddy Lifetime** is paid forever. Free users keep the rest of the app.
+Free includes one gym profile, the generated week, the guided session, and logging. Paid unlocks extra gyms, the Progress / PR board, limitation flags, and Monday review. Conditioning timers share the same `EntitlementManager.canUse(_:)` check and are not in this cut. **Sweat Buddy Lifetime** is paid forever. Free users keep the rest of the app.
 
 | Plan | Price | Kind |
 |---|---|---|
@@ -378,7 +378,28 @@ The **Progress** tab (fifth tab, between Week and Gyms) reads logged results on 
 
 **Older free-text logs** are never rewritten. The same read-time interpreter that Logging uses turns text such as `3×5 @ 185 lb` or `3:58` into estimated sets. Those values count toward records, charts, and volume, and carry a **from notes** badge (square chart points on iPhone, hollow points on Android). Text it cannot read appears as written and adds nothing to records. Older rows have no planned movement, so they are never marked Adapted.
 
-New users see a short empty state until the first log.
+New users see a short empty state until the first log. Paid installs can still open **Monday review** from Progress.
+
+## Monday review
+
+Monday review is a paid weekly coaching digest on iPhone and Android. It reuses Progress **This week** aggregates (`ProgressService.weekSummary`) for the last completed Monday week: sessions logged versus planned, completed sets, and conditioning minutes. Supporting cards show sets and load volume by pattern, new best loads, average effort (RPE) versus the week before, and warm-up completion when a session recorded a warm-up. A skipped warm-up is never a missed workout.
+
+The review summary is the one solid-orange card. Supporting stats sit on `#22211f` cards with condensed uppercase numerals.
+
+On Monday, a paid install that has finished setup and has not yet chosen for that review week opens the digest. Progress also opens it on demand any day. The digest proposes **one** adjustment for the coming week, with **Accept** and **Keep as-is**:
+
+| Rule | Proposal |
+|---|---|
+| Two or more missed sessions, and the week has more than 2 training days | Drop to fewer days (for example, two missed sessions from a 5-day week → 3 days) |
+| Average RPE 8.5 or higher, and fewer than two misses | Hold the main lift’s loads |
+| The week was completed or nearly completed, effort was easy or a new best landed | Add 5 lb to the squat (or heaviest) top set |
+| Otherwise | Keep this week’s plan as written |
+
+**Accept** applies the change to the generated week: fewer days rebuilds incomplete days and keeps completed ones; a load bump writes the new top set onto this week’s matching slots. **Keep as-is** records the choice and leaves the week alone. Decisions stay on the device.
+
+An optional Monday 8:00 local notification can remind you. Sweat Buddy asks for notification permission only after you open a review and tap **Remind me Monday morning**, never on first launch. There is no server.
+
+Debug iPhone screenshots: `-GarageSkipOnboarding -GarageProgressDemo -GarageUnlockPaid -GarageMondayReview`.
 
 | Progress | Movement detail | Session detail |
 |---|---|---|
@@ -439,10 +460,11 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 15. Design restyle (coal / orange tokens, Barlow type) | Shipped |
 | 16. Membership (Monthly $28, Sweat Buddy Lifetime $300) | Shipped on `cursor/monetization-paywall-668c` |
 | 17. Limitation flags (train around knees, shoulders, back, and more) | Shipped on `cursor/limitation-flags-bc7d` |
-| 18. Warm-up with check-off | This change |
+| 18. Warm-up with check-off | Shipped on `cursor/warmup-checkoff-1ebb` |
+| 19. Monday review | This change |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds a 5–8 minute pattern-based warm-up on iPhone, Watch, and Android. Skip never misses the workout. Limitation flags still apply only when the user is paid and has set them. SwiftData adds `Workout.warmUpJSON` and `SessionResult.warmUpStatus` / `warmUpJSON`; Room schema 7 adds the same columns.
+This change adds the paid Monday review on iPhone and Android: last week’s Progress aggregates, one adjustment with Accept or Keep as-is, and an optional on-device Monday notification. Warm-up completion appears when a session recorded it.
 
 ## Design system
 

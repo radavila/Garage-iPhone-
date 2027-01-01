@@ -40,3 +40,4 @@ Live iPhone Simulator captures after the coal / orange restyle (Sweat Buddy word
 | `progress-movement.png` | Movement detail for Back squat: estimated 1RM chart (square points are from older notes), records, and recent logs |
 | `progress-session.png` | Session detail: every set with effort, and **Adapted · was …** on swapped slots |
 | `progress-volume.png` | Weekly volume by pattern and the start of History |
+| `monday-review.png` | Monday review: last-week summary on the orange card, supporting stats, and Accept / Keep as-is |

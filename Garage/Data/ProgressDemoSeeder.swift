@@ -70,6 +70,7 @@ enum ProgressDemoSeeder {
                 startedAt: startedAt,
                 endedAt: loggedAt,
                 durationSeconds: Int(loggedAt.timeIntervalSince(startedAt)),
+                warmUpStatus: WarmUpStatus.completed.rawValue,
                 slotResults: slotResults
             ))
         }

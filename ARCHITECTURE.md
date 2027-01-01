@@ -16,7 +16,7 @@ GarageApp (iPhone)
             └─ ContentView (TabView)
                  ├─ TodayView      → AdaptationEngine + scale controls + LogResultsView + Session complete / New best / Scaling + Watch publish
                  ├─ WeekView       → week plan query + Generate week
-                 ├─ ProgressTabView → ProgressSnapshots → ProgressService (summary, PR board, weekly volume, history) → Session / Movement detail
+                 ├─ ProgressTabView → ProgressSnapshots → ProgressService (summary, PR board, weekly volume, history) → Session / Movement detail / Monday review
                  ├─ GymsView       → create / edit / default / delete
                  └─ MoreView       → methodology + fitness level + Train around + Learn (Movement guide, Terms) + Run setup again + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 
@@ -192,7 +192,7 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 ## Membership
 
-`EntitlementManager` is the free vs paid check on iPhone (`Garage/Services/EntitlementManager.swift`) and Android (`billing/EntitlementManager.kt`). Free keeps one gym, the generated week, the guided session, and logging. Paid unlocks extra gyms and Progress. Later issues call the same `canUse` check for Monday review, limitation flags, and conditioning timers. StoreKit 2 reads `com.garage.Garage.monthly` and `com.garage.Garage.lifetime`. Play Billing reads `sweatbuddy_monthly` and `sweatbuddy_lifetime`. The last successful snapshot is cached so an offline launch keeps the previous entitlement. Lifetime is paid forever. The paywall is a sheet with Monthly, Sweat Buddy Lifetime, Restore Purchases, and placeholder Terms and Privacy URLs.
+`EntitlementManager` is the free vs paid check on iPhone (`Garage/Services/EntitlementManager.swift`) and Android (`billing/EntitlementManager.kt`). Free keeps one gym, the generated week, the guided session, and logging. Paid unlocks extra gyms, Progress, limitation flags, and Monday review. Later issues call the same `canUse` check for conditioning timers. StoreKit 2 reads `com.garage.Garage.monthly` and `com.garage.Garage.lifetime`. Play Billing reads `sweatbuddy_monthly` and `sweatbuddy_lifetime`. The last successful snapshot is cached so an offline launch keeps the previous entitlement. Lifetime is paid forever. The paywall is a sheet with Monthly, Sweat Buddy Lifetime, Restore Purchases, and placeholder Terms and Privacy URLs.
 
 ## Visual language
 
@@ -217,8 +217,8 @@ See [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
-- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, the Equipment taken overlay, set logging (`PrescriptionParser`, `SetSummaryFormatter`, `LegacyLoadInterpreter`, `LastTimeService`, record rules, and saving the performed movement with its plan), the guided session (`PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`), Progress (`OneRepMaxEstimatorTests`, `ProgressServiceTests`), first-run onboarding with the days-per-week schedule (`OnboardingTests`), membership (`EntitlementLogicTests`, `StoreKitEntitlementTests` against `SweatBuddy.storekit`), and limitation flags (`LimitationRulesTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
-- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, Robolectric `MigrationTest`, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`), so verification needs no emulator.
+- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, the Equipment taken overlay, set logging (`PrescriptionParser`, `SetSummaryFormatter`, `LegacyLoadInterpreter`, `LastTimeService`, record rules, and saving the performed movement with its plan), the guided session (`PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`), Progress (`OneRepMaxEstimatorTests`, `ProgressServiceTests`), first-run onboarding with the days-per-week schedule (`OnboardingTests`), membership (`EntitlementLogicTests`, `StoreKitEntitlementTests` against `SweatBuddy.storekit`), limitation flags (`LimitationRulesTests`), warm-up (`WarmUpGeneratorTests`), and Monday review (`MondayReviewTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
+- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, `WarmUpParityTest`, `MondayReviewParityTest`, Robolectric `MigrationTest`, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`), so verification needs no emulator.
 - Shared rules use the same input tables on both platforms. See [docs/testing.md](docs/testing.md).
 
 ## Out of scope (current tree)
@@ -230,4 +230,4 @@ See [docs/android-setup.md](./docs/android-setup.md).
 - Cross-user shared CloudKit databases
 - Watch complications, Watch set entry beyond **Set done**, and Live Activity push updates from a server
 - Wear OS, Android backup, and moving logged results between phones
-- Monday review, limitation flags, and conditioning timers (paid checks exist; the features do not)
+- Conditioning timers (paid check exists; the feature does not)

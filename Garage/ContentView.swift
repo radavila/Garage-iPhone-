@@ -7,6 +7,8 @@ struct ContentView: View {
     @State private var selectedTab = ScreenshotLaunch.initialTab
     @ObservedObject private var finishCoordinator = SessionFinishCoordinator.shared
     @ObservedObject private var entitlements = EntitlementManager.shared
+    @Query private var settingsRows: [UserSettings]
+    @State private var showMondayReview = ScreenshotLaunch.openMondayReview
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -49,6 +51,15 @@ struct ContentView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             finishCoordinator.isAppActive = phase == .active
+            if phase == .active {
+                Task { await MondayReviewScheduler.rescheduleIfEnabled() }
+            }
+        }
+        .onAppear(perform: offerMondayReview)
+        .sheet(isPresented: $showMondayReview) {
+            NavigationStack {
+                MondayReviewView()
+            }
         }
         .fullScreenCover(item: Binding(
             get: { finishCoordinator.presented },
@@ -77,6 +88,21 @@ struct ContentView: View {
             PaywallView(entitlements: entitlements)
         }
     }
+
+    private func offerMondayReview() {
+        guard !ScreenshotLaunch.openMondayReview else {
+            showMondayReview = true
+            return
+        }
+        guard entitlements.canUse(.mondayReview) else { return }
+        guard settingsRows.contains(where: \.hasCompletedOnboarding) else { return }
+        let calendar = Calendar.current
+        guard MondayReviewService.isMonday(Date(), calendar: calendar) else { return }
+        let week = MondayReviewService.reviewWeekStart(now: Date(), calendar: calendar)
+        if MondayReviewStore.decision(for: week, calendar: calendar) == nil {
+            showMondayReview = true
+        }
+    }
 }
 
 /// Optional screenshot / demo routing via launch args or UserDefaults.
@@ -88,6 +114,11 @@ enum ScreenshotLaunch {
             if (0...4).contains(defaults) { return defaults }
         }
         return 0
+    }
+
+    static var openMondayReview: Bool {
+        ProcessInfo.processInfo.arguments.contains("-GarageMondayReview")
+            || UserDefaults.standard.bool(forKey: "GarageMondayReview")
     }
 
     static var openFirstGym: Bool {

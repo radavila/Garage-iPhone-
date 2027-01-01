@@ -79,6 +79,7 @@ internal object ProgressText {
 private sealed interface ProgressRoute {
     data class Session(val id: String) : ProgressRoute
     data class Movement(val key: String) : ProgressRoute
+    data object MondayReview : ProgressRoute
 }
 
 private const val BOARD_PREVIEW_COUNT = 6
@@ -89,6 +90,8 @@ internal fun ProgressScreen(
     viewModel: ProgressViewModel = viewModel(),
     locked: Boolean = false,
     onUnlock: () -> Unit = {},
+    mondayPaid: Boolean = true,
+    onUnlockMonday: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var stack by remember { mutableStateOf(listOf<ProgressRoute>()) }
@@ -109,10 +112,21 @@ internal fun ProgressScreen(
                 onOpenSession = { open(ProgressRoute.Session(it)) },
             )
         }
+        ProgressRoute.MondayReview -> MondayReviewScreen(
+            paid = mondayPaid,
+            onUnlock = onUnlockMonday,
+            onBack = back,
+        )
         null -> if (locked) {
             LockedProgressHome(onUnlock)
         } else {
-            ProgressHome(state, viewModel, onOpenMovement = { open(ProgressRoute.Movement(it)) }, onOpenSession = { open(ProgressRoute.Session(it)) })
+            ProgressHome(
+                state,
+                viewModel,
+                onOpenMovement = { open(ProgressRoute.Movement(it)) },
+                onOpenSession = { open(ProgressRoute.Session(it)) },
+                onOpenMondayReview = { open(ProgressRoute.MondayReview) },
+            )
         }
     }
 }
@@ -138,6 +152,7 @@ private fun ProgressHome(
     viewModel: ProgressViewModel,
     onOpenMovement: (String) -> Unit,
     onOpenSession: (String) -> Unit,
+    onOpenMondayReview: () -> Unit,
 ) {
     var showAll by rememberSaveable { mutableStateOf(false) }
     Column(
@@ -159,9 +174,26 @@ private fun ProgressHome(
                     fontSize = 14.sp,
                 )
             }
+            ProgressCard(
+                Modifier
+                    .clickable(onClick = onOpenMondayReview)
+                    .testTag("progress-monday-review"),
+            ) {
+                Text("MONDAY REVIEW", color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("Last week's digest and one adjustment for this week", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
+            }
             return@Column
         }
         state.summary?.let { SummaryCard(it) }
+        ProgressCard(
+            Modifier
+                .clickable(onClick = onOpenMondayReview)
+                .testTag("progress-monday-review"),
+        ) {
+            Text("MONDAY REVIEW", color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text("Last week's digest and one adjustment for this week", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
+            Text("Open any day. On Monday this is last week's coaching review.", color = SweatColors.secondaryText, fontSize = 13.sp)
+        }
         FilterRow(state, viewModel)
         if (state.filtered.isEmpty()) {
             ProgressCard {

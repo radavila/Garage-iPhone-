@@ -10,6 +10,9 @@ interface ProgressDao {
     @Query("SELECT * FROM session_results ORDER BY loggedAt DESC")
     fun observeResults(): Flow<List<SessionResultEntity>>
 
+    @Query("SELECT * FROM session_results ORDER BY loggedAt DESC")
+    suspend fun results(): List<SessionResultEntity>
+
     @Query("SELECT * FROM slot_results")
     suspend fun slotResults(): List<SlotResultEntity>
 

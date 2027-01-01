@@ -204,6 +204,12 @@
 		B13000000000000000000002 /* WarmUpStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23000000000000000000002 /* WarmUpStore.swift */; };
 		B13000000000000000000003 /* WarmUpCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23000000000000000000003 /* WarmUpCard.swift */; };
 		C13000000000000000000001 /* WarmUpGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23000000000000000000001 /* WarmUpGeneratorTests.swift */; };
+		B13100000000000000000001 /* MondayReviewService.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23100000000000000000001 /* MondayReviewService.swift */; };
+		B13100000000000000000002 /* MondayReviewStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23100000000000000000002 /* MondayReviewStore.swift */; };
+		B13100000000000000000003 /* MondayReviewApplier.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23100000000000000000003 /* MondayReviewApplier.swift */; };
+		B13100000000000000000004 /* MondayReviewScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23100000000000000000004 /* MondayReviewScheduler.swift */; };
+		B13100000000000000000005 /* MondayReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23100000000000000000005 /* MondayReviewView.swift */; };
+		C13100000000000000000001 /* MondayReviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23100000000000000000001 /* MondayReviewTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -390,6 +396,12 @@
 		B23000000000000000000002 /* WarmUpStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmUpStore.swift; sourceTree = "<group>"; };
 		B23000000000000000000003 /* WarmUpCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmUpCard.swift; sourceTree = "<group>"; };
 		C23000000000000000000001 /* WarmUpGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmUpGeneratorTests.swift; sourceTree = "<group>"; };
+		B23100000000000000000001 /* MondayReviewService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewService.swift; sourceTree = "<group>"; };
+		B23100000000000000000002 /* MondayReviewStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewStore.swift; sourceTree = "<group>"; };
+		B23100000000000000000003 /* MondayReviewApplier.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewApplier.swift; sourceTree = "<group>"; };
+		B23100000000000000000004 /* MondayReviewScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewScheduler.swift; sourceTree = "<group>"; };
+		B23100000000000000000005 /* MondayReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewView.swift; sourceTree = "<group>"; };
+		C23100000000000000000001 /* MondayReviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -676,6 +688,10 @@
 				B22900000000000000000004 /* LimitationScreenshot.swift */,
 				B23000000000000000000001 /* WarmUpGenerator.swift */,
 				B23000000000000000000002 /* WarmUpStore.swift */,
+				B23100000000000000000001 /* MondayReviewService.swift */,
+				B23100000000000000000002 /* MondayReviewStore.swift */,
+				B23100000000000000000003 /* MondayReviewApplier.swift */,
+				B23100000000000000000004 /* MondayReviewScheduler.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -747,6 +763,7 @@
 				C22800000000000000000002 /* StoreKitEntitlementTests.swift */,
 				C22900000000000000000001 /* LimitationRulesTests.swift */,
 				C23000000000000000000001 /* WarmUpGeneratorTests.swift */,
+				C23100000000000000000001 /* MondayReviewTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -782,6 +799,7 @@
 				E2F30000000000000000000A /* ProgressHistorySection.swift */,
 				E2F30000000000000000000B /* SessionDetailView.swift */,
 				E2F30000000000000000000C /* MovementDetailView.swift */,
+				B23100000000000000000005 /* MondayReviewView.swift */,
 			);
 			path = Progress;
 			sourceTree = "<group>";
@@ -1195,6 +1213,11 @@
 				B13000000000000000000001 /* WarmUpGenerator.swift in Sources */,
 				B13000000000000000000002 /* WarmUpStore.swift in Sources */,
 				B13000000000000000000003 /* WarmUpCard.swift in Sources */,
+				B13100000000000000000001 /* MondayReviewService.swift in Sources */,
+				B13100000000000000000002 /* MondayReviewStore.swift in Sources */,
+				B13100000000000000000003 /* MondayReviewApplier.swift in Sources */,
+				B13100000000000000000004 /* MondayReviewScheduler.swift in Sources */,
+				B13100000000000000000005 /* MondayReviewView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1243,6 +1266,7 @@
 				C12800000000000000000002 /* StoreKitEntitlementTests.swift in Sources */,
 				C12900000000000000000001 /* LimitationRulesTests.swift in Sources */,
 				C13000000000000000000001 /* WarmUpGeneratorTests.swift in Sources */,
+				C13100000000000000000001 /* MondayReviewTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

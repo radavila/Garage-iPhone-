@@ -32,6 +32,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `StoreKitEntitlementTests` | `SweatBuddy.storekit`: products load, monthly purchase, lifetime override, expiry, grace, restore/refresh, offline cache. StoreKit Testing needs a signed Simulator build (`CODE_SIGN_IDENTITY=-`) |
 | `LimitationRulesTests` | Chip toggle, full rule table, knees / shoulders / lower-back swaps, never-drop slots, week generation, free installs ignore stored flags |
 | `WarmUpGeneratorTests` | Squat and press pattern rules, gym equipment, limitation swaps, 5–8 minute duration, check-off, skip never a missed workout, JSON round trip |
+| `MondayReviewTests` | Last-week digest reuses `weekSummary`, two missed sessions drop days, add 5 lb to squat, hold loads when effort is high, warm-up only when present, notification permission never on first launch, load bump text |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -65,6 +66,12 @@ For Progress screenshots, a Debug build accepts `-GarageProgressDemo`, which see
 
 ```bash
 xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageProgressDemo -GarageUnlockPaid -GarageTab 2
+```
+
+`-GarageMondayReview` opens the Monday review sheet (add the Progress demo and paid unlock flags above):
+
+```bash
+xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageProgressDemo -GarageUnlockPaid -GarageMondayReview
 ```
 
 Unsigned builds crash at launch outside XCTest, so build screenshot runs ad-hoc signed (`CODE_SIGN_IDENTITY=-`).
@@ -126,6 +133,7 @@ settingsEvaluated {
 | `EntitlementParityTest` | Same tables as iPhone `EntitlementLogicTests`: free vs paid, lifetime, expiry, grace, cache on a failed store read |
 | `LimitationParityTest` | Same tables as iPhone `LimitationRulesTests`: chip toggle, rule table, knees / shoulders / lower-back swaps, never-drop week generation |
 | `WarmUpParityTest` | Same tables as iPhone `WarmUpGeneratorTests` |
+| `MondayReviewParityTest` | Same tables as iPhone `MondayReviewTests` |
 | `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; v5 → v6 adds empty `user_settings.limitationFlagKeys`; v6 → v7 adds empty warm-up columns on workouts and session results; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |

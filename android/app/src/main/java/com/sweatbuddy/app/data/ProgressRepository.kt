@@ -21,6 +21,8 @@ class ProgressRepository(db: AppDatabase) {
     /** Emits whenever a session result is saved, so Progress refreshes after each log. */
     fun observeResults(): Flow<List<SessionResultEntity>> = dao.observeResults()
 
+    suspend fun latestResults(): List<SessionResultEntity> = dao.results()
+
     suspend fun snapshot(results: List<SessionResultEntity>): ProgressSnapshot {
         val slots = dao.slotResults().groupBy { it.sessionResultId }
         val sets = dao.setResults().groupBy { it.slotResultId }
