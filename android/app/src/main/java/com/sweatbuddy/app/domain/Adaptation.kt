@@ -29,6 +29,9 @@ data class GymInventoryProfile(
     val valuesByKey: Map<String, List<Double>>,
     val unitByKey: Map<String, EquipmentAttributeUnit>,
 ) {
+    /** Same gym limited to these keys. Never adds gear the gym lacks. */
+    fun keeping(keys: Set<String>): GymInventoryProfile = excluding(enabledKeys - keys)
+
     /** Same gym with some equipment unavailable. Only removes keys; never adds gear the gym lacks. */
     fun excluding(keys: Iterable<String>): GymInventoryProfile {
         val removed = keys.toSet()

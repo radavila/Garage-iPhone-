@@ -74,7 +74,21 @@ enum WorkoutScaler {
         profile: GymInventoryProfile,
         movements: [Movement]
     ) -> [AdaptedSlot] {
-        let bias = workout.loadBiasValue
+        applyRenderScale(
+            slots: slots,
+            loadBias: workout.loadBiasValue,
+            profile: profile,
+            movements: movements
+        )
+    }
+
+    static func applyRenderScale(
+        slots: [AdaptedSlot],
+        loadBias: LoadBias,
+        profile: GymInventoryProfile,
+        movements: [Movement]
+    ) -> [AdaptedSlot] {
+        let bias = loadBias
         guard bias != .prescribed else { return slots }
         let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
         return slots.map { slot in

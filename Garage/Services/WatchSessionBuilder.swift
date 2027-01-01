@@ -41,7 +41,8 @@ enum WatchSessionBuilder {
                     gym: gym,
                     movements: movements,
                     substitutions: substitutions,
-                    limitations: WorkoutAdaptation.appliedLimitations(context: context)
+                    limitations: WorkoutAdaptation.appliedLimitations(context: context),
+                    preset: ScalingPresetStore.preset(for: gym.id, context: context)
                 )
                 let hints = LastTimeService.hints(
                     for: adapted.map { (position: $0.position, movementKey: $0.renderedMovementKey) },
@@ -84,7 +85,8 @@ enum WatchSessionBuilder {
                     gym: gym,
                     movements: movements,
                     substitutions: substitutions,
-                    limitations: WorkoutAdaptation.appliedLimitations(context: context)
+                    limitations: WorkoutAdaptation.appliedLimitations(context: context),
+                    preset: ScalingPresetStore.preset(for: gym.id, context: context)
                 )
             } else {
                 adaptedForWarmUp = []

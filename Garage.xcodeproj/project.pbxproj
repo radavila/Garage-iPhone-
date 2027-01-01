@@ -214,6 +214,10 @@
 		B13200000000000000000002 /* ConditioningAlertScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23200000000000000000002 /* ConditioningAlertScheduler.swift */; };
 		B13200000000000000000003 /* ConditioningTimerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23200000000000000000003 /* ConditioningTimerPanel.swift */; };
 		C13200000000000000000001 /* ConditioningTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23200000000000000000001 /* ConditioningTimerTests.swift */; };
+		B13300000000000000000001 /* ScalingPreset.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23300000000000000000001 /* ScalingPreset.swift */; };
+		B13300000000000000000002 /* ScalingPresetOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23300000000000000000002 /* ScalingPresetOverlay.swift */; };
+		B13300000000000000000003 /* ScalingPresetRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23300000000000000000003 /* ScalingPresetRow.swift */; };
+		C13300000000000000000001 /* ScalingPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23300000000000000000001 /* ScalingPresetTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -410,6 +414,10 @@
 		B23200000000000000000002 /* ConditioningAlertScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditioningAlertScheduler.swift; sourceTree = "<group>"; };
 		B23200000000000000000003 /* ConditioningTimerPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditioningTimerPanel.swift; sourceTree = "<group>"; };
 		C23200000000000000000001 /* ConditioningTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditioningTimerTests.swift; sourceTree = "<group>"; };
+		B23300000000000000000001 /* ScalingPreset.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingPreset.swift; sourceTree = "<group>"; };
+		B23300000000000000000002 /* ScalingPresetOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingPresetOverlay.swift; sourceTree = "<group>"; };
+		B23300000000000000000003 /* ScalingPresetRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingPresetRow.swift; sourceTree = "<group>"; };
+		C23300000000000000000001 /* ScalingPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingPresetTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -522,6 +530,7 @@
 				A2000000000000000000001B /* MovementSubstitution.swift */,
 				A2000000000000000000003F /* WorkoutScale.swift */,
 				B22900000000000000000001 /* LimitationFlag.swift */,
+				B23300000000000000000001 /* ScalingPreset.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -588,6 +597,7 @@
 				A200000000000000005A0003 /* TakenEquipmentSheet.swift */,
 				A20000000000000000000023 /* ActiveGymSwitcherSheet.swift */,
 				B23000000000000000000003 /* WarmUpCard.swift */,
+				B23300000000000000000003 /* ScalingPresetRow.swift */,
 			);
 			path = Today;
 			sourceTree = "<group>";
@@ -703,6 +713,7 @@
 				B23100000000000000000004 /* MondayReviewScheduler.swift */,
 				B23200000000000000000001 /* ConditioningTimer.swift */,
 				B23200000000000000000002 /* ConditioningAlertScheduler.swift */,
+				B23300000000000000000002 /* ScalingPresetOverlay.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -776,6 +787,7 @@
 				C23000000000000000000001 /* WarmUpGeneratorTests.swift */,
 				C23100000000000000000001 /* MondayReviewTests.swift */,
 				C23200000000000000000001 /* ConditioningTimerTests.swift */,
+				C23300000000000000000001 /* ScalingPresetTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -1233,6 +1245,9 @@
 				B13200000000000000000001 /* ConditioningTimer.swift in Sources */,
 				B13200000000000000000002 /* ConditioningAlertScheduler.swift in Sources */,
 				B13200000000000000000003 /* ConditioningTimerPanel.swift in Sources */,
+				B13300000000000000000001 /* ScalingPreset.swift in Sources */,
+				B13300000000000000000002 /* ScalingPresetOverlay.swift in Sources */,
+				B13300000000000000000003 /* ScalingPresetRow.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1283,6 +1298,7 @@
 				C13000000000000000000001 /* WarmUpGeneratorTests.swift in Sources */,
 				C13100000000000000000001 /* MondayReviewTests.swift in Sources */,
 				C13200000000000000000001 /* ConditioningTimerTests.swift in Sources */,
+				C13300000000000000000001 /* ScalingPresetTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

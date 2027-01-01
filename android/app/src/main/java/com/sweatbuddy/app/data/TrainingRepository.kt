@@ -27,6 +27,9 @@ import com.sweatbuddy.app.domain.MovementPattern
 import com.sweatbuddy.app.domain.MovementRef
 import com.sweatbuddy.app.domain.PrescriptionTuning
 import com.sweatbuddy.app.domain.SeedCatalog
+import com.sweatbuddy.app.domain.ScalingPreset
+import com.sweatbuddy.app.domain.ScalingPresetMemory
+import com.sweatbuddy.app.domain.ScalingPresetOverlay
 import com.sweatbuddy.app.domain.SessionOverlay
 import com.sweatbuddy.app.domain.SessionSpec
 import com.sweatbuddy.app.domain.SlotSpec
@@ -285,20 +288,17 @@ class TrainingRepository(
         } else {
             val movements = dao.movements().map { it.toRef() }
             val taken = workout.workout.unavailableEquipmentKeys
-            WorkoutScaler.applyRenderScale(
-                slots = SessionOverlay.render(
-                    slots = workout.orderedSlots.map { it.toRef() },
-                    profile = active.profile(),
-                    unavailable = taken,
-                    movements = movements,
-                    substitutions = dao.substitutions().map {
-                        SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority)
-                    },
-                    limitations = appliedLimitations(settings),
-                ),
-                loadBias = workout.workout.loadBiasValue,
-                profile = active.profile().excluding(taken),
+            ScalingPresetOverlay.render(
+                slots = workout.orderedSlots.map { it.toRef() },
+                profile = active.profile(),
+                unavailable = taken,
                 movements = movements,
+                substitutions = dao.substitutions().map {
+                    SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority)
+                },
+                limitations = appliedLimitations(settings),
+                preset = ScalingPresetMemory.preset(active.gym.id, settings.scalingPresetByGym),
+                storedLoadBias = workout.workout.loadBiasValue,
             )
         }
         return TodayState(settings, workout, result, gymSnapshots, active, adapted, dao.movements())
@@ -330,6 +330,16 @@ class TrainingRepository(
         val settings = requireSettings()
         dao.upsertSettings(settings.copy(fitnessLevelKey = level.key, updatedAt = now()))
         ensureCurrentWeek()
+    }
+
+    suspend fun setScalingPreset(gymId: String, preset: ScalingPreset) {
+        val settings = requireSettings()
+        dao.upsertSettings(
+            settings.copy(
+                scalingPresetByGym = ScalingPresetMemory.remembering(preset, gymId, settings.scalingPresetByGym),
+                updatedAt = now(),
+            ),
+        )
     }
 
     suspend fun setLimitationFlags(flags: Set<com.sweatbuddy.app.domain.LimitationFlag>) {
@@ -621,18 +631,16 @@ class TrainingRepository(
             workout.orderedSlots.map { passthrough(it) }
         } else {
             val taken = workout.workout.unavailableEquipmentKeys
-            WorkoutScaler.applyRenderScale(
-                SessionOverlay.render(
-                    workout.orderedSlots.map { it.toRef() },
-                    gym.profile(),
-                    taken,
-                    movements,
-                    dao.substitutions().map { SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority) },
-                    appliedLimitations(requireSettings()),
-                ),
-                workout.workout.loadBiasValue,
-                gym.profile().excluding(taken),
-                movements,
+            val settings = requireSettings()
+            ScalingPresetOverlay.render(
+                slots = workout.orderedSlots.map { it.toRef() },
+                profile = gym.profile(),
+                unavailable = taken,
+                movements = movements,
+                substitutions = dao.substitutions().map { SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority) },
+                limitations = appliedLimitations(settings),
+                preset = ScalingPresetMemory.preset(gym.gym.id, settings.scalingPresetByGym),
+                storedLoadBias = workout.workout.loadBiasValue,
             )
         }
         val ratios = mutableListOf<Double>()

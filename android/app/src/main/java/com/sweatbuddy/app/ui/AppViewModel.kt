@@ -20,6 +20,7 @@ import com.sweatbuddy.app.domain.ImportApplyResult
 import com.sweatbuddy.app.domain.ImportPreview
 import com.sweatbuddy.app.domain.FitnessLevel
 import com.sweatbuddy.app.domain.LoadBias
+import com.sweatbuddy.app.domain.ScalingPreset
 import com.sweatbuddy.app.domain.TimeBias
 import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.health.HealthUiState
@@ -126,6 +127,16 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     fun setLoadBias(workoutId: String, bias: LoadBias) {
         viewModelScope.launch {
             repo.setLoadBias(workoutId, bias)
+            refresh()
+        }
+    }
+
+    fun setScalingPreset(preset: ScalingPreset) {
+        val gymId = _state.value.today?.activeGym?.gym?.id ?: return
+        val workoutId = _state.value.today?.workout?.workout?.id
+        viewModelScope.launch {
+            repo.setScalingPreset(gymId, preset)
+            if (workoutId != null) app.setLog.reconcileSavedDraft(workoutId)
             refresh()
         }
     }

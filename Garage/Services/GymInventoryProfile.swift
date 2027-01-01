@@ -24,6 +24,11 @@ struct GymInventoryProfile: Equatable, Sendable {
         return GymInventoryProfile(enabledKeys: keys, valuesByKey: values, unitByKey: units)
     }
 
+    /// Same gym limited to these keys. Never adds gear the gym lacks.
+    func keeping(_ keys: Set<String>) -> GymInventoryProfile {
+        excluding(enabledKeys.subtracting(keys))
+    }
+
     /// Same gym with some equipment unavailable. Only removes keys; never adds gear the gym lacks.
     func excluding(_ keys: some Sequence<String>) -> GymInventoryProfile {
         let removed = Set(keys)
