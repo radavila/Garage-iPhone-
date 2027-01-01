@@ -217,6 +217,11 @@ struct GuidedSessionView: View {
                 TakenEquipmentSheet(mode: .slot(slot), workout: workout, gym: gym) {
                     reload()
                 }
+            case .formCheck(let key):
+                FormCheckSheet(
+                    initialMovementKey: key,
+                    sessionMovementKeys: adapted.map(\.renderedMovementKey)
+                )
             }
         }
     }
@@ -316,10 +321,15 @@ struct GuidedSessionView: View {
                     .font(.caption)
                     .foregroundStyle(GarageTheme.secondaryText)
             }
-            HStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 8) {
                 if let render = renderedSlot(for: slot) {
-                    pillButton("Guide", systemImage: "book") {
-                        sheet = .guide(render)
+                    HStack(spacing: 10) {
+                        pillButton("Guide", systemImage: "book") {
+                            sheet = .guide(render)
+                        }
+                        pillButton("Form check", systemImage: "checkmark.seal") {
+                            sheet = .formCheck(render.renderedMovementKey)
+                        }
                     }
                     if BusyGymService.canEdit(workout), activeGym != nil {
                         pillButton("Equipment taken", systemImage: "hand.raised") {
@@ -581,12 +591,14 @@ private enum GuidedSheet: Identifiable {
     case log
     case guide(AdaptedSlot)
     case equipmentTaken(AdaptedSlot, Gym)
+    case formCheck(String)
 
     var id: String {
         switch self {
         case .log: return "log"
         case .guide(let slot): return "guide-\(slot.id)"
         case .equipmentTaken(let slot, _): return "equipment-taken-\(slot.id)"
+        case .formCheck(let key): return "form-check-\(key)"
         }
     }
 }

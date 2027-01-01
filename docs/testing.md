@@ -26,12 +26,13 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `BarbellStampTests` | Barbell lifts get no plate-size stamp, older plate stamps lighter than the bar drop at render, coach loads at or above the bar stay, kg gyms, heavier bars, free-weight stamps unchanged, load bias never steps a barbell load into plate sizes |
 | `GuidedSessionStateTests` | Start at the first open slot, Set done starts rest, the last set of a slot moves on, the last set of the session finishes with no rest, tick ends rest on time, ±15 s keeps the slot's new rest, timed sets run a work timer then rest, checklist toggle, slot navigation, draft round-trip after relaunch, older drafts without guided progress, reconcile keeps progress |
 | `OneRepMaxEstimatorTests` | Epley table (RIR adjustment and cap, singles, 1–10 reps only, barbell only, completed sets only, kg kept), best estimate compared in pounds |
-| `ProgressServiceTests` | Gym filter with deleted and unknown gyms, 8-week and 6-month ranges, pattern filter, PR board values and order, legacy rows marked from notes, Adapted marks, history grouped by Monday week, weekly volume buckets and the 26-week cap, this-week summary, metric per movement, last 10 entries |
+| `ProgressServiceTests` | Gym filter with deleted and unknown gyms, 8-week and 6-month ranges, pattern filter, PR board values and order, legacy rows marked from notes, Adapted marks, history grouped by Monday week, weekly volume buckets and the 26-week cap, average RPE by Monday week and by movement, this-week summary, metric per movement, last 10 entries |
 | `SetLoggingCompletionTests` | Adapted movement saved as performed with `plannedMovementKey`, set rows plus summary, draft autosave and reload, Skip clears the draft, unscored sessions set no score record, Watch payload decodes with and without `lastTime` |
 | `EntitlementLogicTests` | Free vs paid, lifetime override, monthly expiry, grace, failed store read keeps the cache, successful empty read clears paid, first gym is free |
 | `StoreKitEntitlementTests` | `SweatBuddy.storekit`: products load, monthly purchase, lifetime override, expiry, grace, restore/refresh, offline cache. StoreKit Testing needs a signed Simulator build (`CODE_SIGN_IDENTITY=-`) |
 | `LimitationRulesTests` | Chip toggle, full rule table, knees / shoulders / lower-back swaps, never-drop slots, week generation, free installs ignore stored flags |
 | `ScalingPresetTests` | Rx as generated, Scaled lighter load and reduced volume, DB-only dumbbell swaps, Bodyweight no-equipment, Rx restore, limitation flags, per-gym memory, stored week unchanged |
+| `FormCheckRulesTests` | Cue cycling wraps, initial movement prefers the requested key then today's session, bundled guide has three cues |
 | `WarmUpGeneratorTests` | Squat and press pattern rules, gym equipment, limitation swaps, 5–8 minute duration, check-off, skip never a missed workout, JSON round trip |
 | `MondayReviewTests` | Last-week digest reuses `weekSummary`, two missed sessions drop days, add 5 lb to squat, hold loads when effort is high, warm-up only when present, notification permission never on first launch, load bump text |
 | `ConditioningTimerTests` | Interval work/rest/finish, catch-up after a gap, 3-second cues, as-many-rounds Round done and leftover reps, for-time finish score, stale Round done ignored, draft round trip, descriptive labels |
@@ -80,6 +81,12 @@ xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageUnlock
 
 ```bash
 xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageProgressDemo -GarageUnlockPaid -GarageMondayReview
+```
+
+`-GarageFormCheck back_squat` opens Form Check on that movement (use `-GarageSkipOnboarding`):
+
+```bash
+xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageFormCheck back_squat
 ```
 
 Unsigned builds crash at launch outside XCTest, so build screenshot runs ad-hoc signed (`CODE_SIGN_IDENTITY=-`).
@@ -136,11 +143,12 @@ settingsEvaluated {
 | `GuidedSessionParityTest` | Same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`, and the external **Set done** cases in `GuidedExternalActionTests`, plus Bar weights staying empty by default |
 | `BarbellStampParityTest` | Same table as iPhone `BarbellStampTests` |
 | `GuidedNotificationTest` (Robolectric) | Ongoing notification content, count-down chronometer, **Set done** / **Skip rest** action intents and extras, notification actions applied once to the saved draft, the rest-end alarm posting **Rest done**, completed workouts removing the notification |
-| `ProgressParityTest` | Same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests` |
+| `ProgressParityTest` | Same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests`, including average RPE by week and by movement |
 | `PersonalRecordsParityTest` | Same cases as iPhone `PersonalRecordServiceTests`, for the Kotlin record rules used by the PR board |
 | `EntitlementParityTest` | Same tables as iPhone `EntitlementLogicTests`: free vs paid, lifetime, expiry, grace, cache on a failed store read |
 | `LimitationParityTest` | Same tables as iPhone `LimitationRulesTests`: chip toggle, rule table, knees / shoulders / lower-back swaps, never-drop week generation |
 | `ScalingPresetParityTest` | Same tables as iPhone `ScalingPresetTests` |
+| `FormCheckParityTest` | Same tables as iPhone `FormCheckRulesTests` |
 | `WarmUpParityTest` | Same tables as iPhone `WarmUpGeneratorTests` |
 | `MondayReviewParityTest` | Same tables as iPhone `MondayReviewTests` |
 | `ConditioningTimerParityTest` | Same tables as iPhone `ConditioningTimerTests` |

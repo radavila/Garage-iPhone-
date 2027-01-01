@@ -34,6 +34,8 @@ The movement guide is bundled, read-only content in [`content/movement-guides.js
 
 Options are labeled against the active gym: **Available here** when every needed equipment key is enabled, otherwise **Needs:** followed by the missing equipment names. Options never change a slot.
 
+**Form check** reads the same file. It shows one cue at a time from `cues`, cycles with **Another cue**, then the first faults with their fixes, then the same gym-checked easier and harder options. No extra content fields are required.
+
 ## Writing rules
 
 - **Tone:** short, plain, encouraging. Write to a newer lifter standing in the gym. One idea per cue.

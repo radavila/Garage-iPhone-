@@ -271,6 +271,27 @@ class ProgressParityTest {
     }
 
     @Test
+    fun weeklyRPEAveragesLoggedEffortByMondayWeek() {
+        val filtered = apply(ProgressFilter(range = ProgressRange.EIGHT_WEEKS))
+        val weeks = ProgressService.weeklyRPE(filtered, ProgressRange.EIGHT_WEEKS.start(now, zone), now, zone)
+        assertEquals(8, weeks.size)
+        assertEquals(LocalDate.of(2026, 12, 21), weeks.last().weekStart)
+        assertEquals(8.0, weeks.last().average!!, 0.001)
+        assertEquals(1, weeks.last().setCount)
+        assertNull(weeks[6].average)
+        assertEquals(0, weeks[6].setCount)
+    }
+
+    @Test
+    fun rpeByMovementIgnoresSetsWithoutEffort() {
+        val rows = ProgressService.rpeByMovement(sessions)
+        assertEquals(listOf("back_squat"), rows.map { it.movementKey })
+        assertEquals(8.0, rows.first().average, 0.001)
+        assertEquals(1, rows.first().setCount)
+        assertTrue(ProgressService.rpeByMovement(emptyList()).isEmpty())
+    }
+
+    @Test
     fun weeklyVolumeIsCappedForAllTime() {
         val weeks = ProgressService.weeklyVolume(sessions, null, now, zone)
         assertEquals(ProgressService.MAX_VOLUME_WEEKS, weeks.size)

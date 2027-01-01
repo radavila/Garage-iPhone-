@@ -12,6 +12,8 @@ import com.sweatbuddy.app.domain.ProgressGymOption
 import com.sweatbuddy.app.domain.ProgressMovementDetail
 import com.sweatbuddy.app.domain.ProgressService
 import com.sweatbuddy.app.domain.ProgressSession
+import com.sweatbuddy.app.domain.ProgressRPEMovement
+import com.sweatbuddy.app.domain.ProgressRPEWeek
 import com.sweatbuddy.app.domain.ProgressVolumeWeek
 import com.sweatbuddy.app.domain.ProgressWeekGroup
 import com.sweatbuddy.app.domain.ProgressWeekSummary
@@ -35,6 +37,8 @@ data class ProgressUiState(
     val filtered: List<ProgressSession> = emptyList(),
     val board: List<ProgressBoardRow> = emptyList(),
     val volume: List<ProgressVolumeWeek> = emptyList(),
+    val rpeWeeks: List<ProgressRPEWeek> = emptyList(),
+    val rpeMovements: List<ProgressRPEMovement> = emptyList(),
     val history: List<ProgressWeekGroup> = emptyList(),
 ) {
     val filterLabel: String
@@ -88,6 +92,8 @@ class ProgressViewModel(application: Application) : AndroidViewModel(application
             filtered = filtered,
             board = ProgressService.board(filtered, snap.barbellKeys),
             volume = ProgressService.weeklyVolume(filtered, filter.range.start(now, zone), now, zone),
+            rpeWeeks = ProgressService.weeklyRPE(filtered, filter.range.start(now, zone), now, zone),
+            rpeMovements = ProgressService.rpeByMovement(filtered),
             history = ProgressService.history(filtered, zone),
         )
     }

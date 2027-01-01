@@ -232,6 +232,22 @@ struct ProgressVolumeWeek: Identifiable, Equatable {
     var total: Int { setsByPattern.values.reduce(0, +) }
 }
 
+struct ProgressRPEWeek: Identifiable, Equatable {
+    var weekStart: Date
+    /// Mean of logged RPE values that week. Nil when no set recorded effort.
+    var average: Double?
+    var setCount: Int
+    var id: Date { weekStart }
+}
+
+struct ProgressRPEMovement: Identifiable, Equatable {
+    var movementKey: String
+    var movementName: String
+    var average: Double
+    var setCount: Int
+    var id: String { movementKey }
+}
+
 struct ProgressWeekSummary: Equatable {
     var sessionsDone: Int
     var sessionsPlanned: Int
@@ -538,6 +554,78 @@ enum ProgressService {
             }
         }
         return order.map { ProgressVolumeWeek(weekStart: $0, setsByPattern: weeks[$0] ?? [:]) }
+    }
+
+    // MARK: Effort trend
+
+    /// Average logged RPE per Monday week, same window and cap as weekly volume.
+    /// Sets without RPE, incomplete sets, and notes-only logs add nothing. No schema change.
+    static func weeklyRPE(
+        _ sessions: [ProgressSession],
+        start: Date?,
+        now: Date,
+        calendar: Calendar
+    ) -> [ProgressRPEWeek] {
+        guard !sessions.isEmpty else { return [] }
+        let current = ProgressCalendar.weekStart(now, calendar: calendar)
+        let earliestLog = sessions.map(\.loggedAt).min() ?? now
+        let from = ProgressCalendar.weekStart(start ?? earliestLog, calendar: calendar)
+        let cap = calendar.date(byAdding: .day, value: -7 * (maxVolumeWeeks - 1), to: current) ?? current
+        var week = max(from, cap)
+
+        var totals: [Date: (sum: Double, count: Int)] = [:]
+        var order: [Date] = []
+        while week <= current {
+            totals[week] = (0, 0)
+            order.append(week)
+            guard let next = calendar.date(byAdding: .day, value: 7, to: week) else { break }
+            week = next
+        }
+        for session in sessions {
+            let bucket = ProgressCalendar.weekStart(session.loggedAt, calendar: calendar)
+            guard totals[bucket] != nil else { continue }
+            for value in rpeValues(session) {
+                totals[bucket]?.sum += value
+                totals[bucket]?.count += 1
+            }
+        }
+        return order.map { start in
+            let bucket = totals[start] ?? (0, 0)
+            let average = bucket.count == 0 ? nil : bucket.sum / Double(bucket.count)
+            return ProgressRPEWeek(weekStart: start, average: average, setCount: bucket.count)
+        }
+    }
+
+    /// Average logged RPE per performed movement, highest average first, then name.
+    static func rpeByMovement(_ sessions: [ProgressSession]) -> [ProgressRPEMovement] {
+        var totals: [String: (name: String, sum: Double, count: Int)] = [:]
+        for session in sessions {
+            for slot in session.slots {
+                let values = slot.effective.sets.compactMap(\.rpe)
+                guard !values.isEmpty else { continue }
+                var bucket = totals[slot.movementKey] ?? (slot.movementName, 0, 0)
+                bucket.name = slot.movementName
+                bucket.sum += values.reduce(0, +)
+                bucket.count += values.count
+                totals[slot.movementKey] = bucket
+            }
+        }
+        return totals.map { key, value in
+            ProgressRPEMovement(
+                movementKey: key,
+                movementName: value.name,
+                average: value.sum / Double(value.count),
+                setCount: value.count
+            )
+        }
+        .sorted {
+            if $0.average != $1.average { return $0.average > $1.average }
+            return $0.movementName < $1.movementName
+        }
+    }
+
+    private static func rpeValues(_ session: ProgressSession) -> [Double] {
+        session.slots.flatMap { $0.effective.sets }.compactMap(\.rpe)
     }
 
     // MARK: Summary

@@ -64,6 +64,7 @@ import com.sweatbuddy.app.domain.SetKind
 import com.sweatbuddy.app.domain.SetNumberFormat
 import com.sweatbuddy.app.domain.WeightUnit
 import com.sweatbuddy.app.ui.components.PrimaryButton
+import com.sweatbuddy.app.ui.guide.FormCheckDialog
 import com.sweatbuddy.app.ui.guide.GuideContext
 import com.sweatbuddy.app.ui.guide.MovementGuideDialog
 import com.sweatbuddy.app.ui.log.SetRow
@@ -111,6 +112,7 @@ internal fun GuidedSessionScreen(
     }
 
     var guideSlot by remember { mutableStateOf<AdaptedSlot?>(null) }
+    var formCheckKey by remember { mutableStateOf<String?>(null) }
     var takenSlot by remember { mutableStateOf<AdaptedSlot?>(null) }
     var confirmSwap by remember { mutableStateOf<AdaptedSlot?>(null) }
     var warmUpContinued by remember { mutableStateOf(false) }
@@ -192,6 +194,7 @@ internal fun GuidedSessionScreen(
                     slot = slot,
                     hintLine = current.hints[slot.position]?.line(),
                     onGuide = render?.let { { guideSlot = it } },
+                    onFormCheck = render?.let { { formCheckKey = it.renderedMovementKey } },
                     onEquipmentTaken = if (canSwap && render != null) {
                         {
                             viewModel.flush()
@@ -248,6 +251,14 @@ internal fun GuidedSessionScreen(
         guideSlot?.let { target ->
             val note = AdaptationExplanation.note(target, guideContext.movements, guideContext.inventory)
             MovementGuideDialog(target.renderedMovementKey, guideContext, note) { guideSlot = null }
+        }
+        formCheckKey?.let { key ->
+            FormCheckDialog(
+                context = guideContext,
+                initialMovementKey = key,
+                sessionMovementKeys = today.adaptedSlots.map { it.renderedMovementKey },
+                onDismiss = { formCheckKey = null },
+            )
         }
         confirmSwap?.let { target ->
             AlertDialog(
@@ -336,7 +347,13 @@ private fun ProgressStrip(slots: List<SlotLogDraft>, currentIndex: Int, onSelect
 }
 
 @Composable
-private fun SlotHeader(slot: SlotLogDraft, hintLine: String?, onGuide: (() -> Unit)?, onEquipmentTaken: (() -> Unit)?) {
+private fun SlotHeader(
+    slot: SlotLogDraft,
+    hintLine: String?,
+    onGuide: (() -> Unit)?,
+    onFormCheck: (() -> Unit)?,
+    onEquipmentTaken: (() -> Unit)?,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
             Text("${slot.position}. ${slot.movementName}", color = SweatColors.primaryText, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
@@ -347,8 +364,11 @@ private fun SlotHeader(slot: SlotLogDraft, hintLine: String?, onGuide: (() -> Un
             slot.adaptedLabel?.let { Text(it, color = SweatColors.steelBright, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) }
         }
         hintLine?.let { Text(it, color = SweatColors.secondaryText, fontSize = 12.sp, modifier = Modifier.testTag("guided-last-time")) }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            onGuide?.let { Pill("Guide", "guided-guide", it) }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                onGuide?.let { Pill("Guide", "guided-guide", it) }
+                onFormCheck?.let { Pill("Form check", "guided-form-check", it) }
+            }
             onEquipmentTaken?.let { Pill("Equipment taken", "guided-equipment-taken", it) }
         }
     }

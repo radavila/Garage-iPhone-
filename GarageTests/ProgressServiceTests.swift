@@ -186,6 +186,30 @@ final class ProgressServiceTests: XCTestCase {
         XCTAssertEqual(weeks[1].total, 0)
     }
 
+    func testWeeklyRPEAveragesLoggedEffortByMondayWeek() {
+        let filtered = ProgressService.apply(
+            ProgressFilter(range: .eightWeeks), to: sessions,
+            knownGymIds: Set(gymNames.keys), now: now, calendar: calendar
+        )
+        let weeks = ProgressService.weeklyRPE(
+            filtered, start: ProgressRange.eightWeeks.start(now: now, calendar: calendar), now: now, calendar: calendar
+        )
+        XCTAssertEqual(weeks.count, 8)
+        XCTAssertEqual(weeks.last?.weekStart, date(2026, 12, 21, hour: 0))
+        XCTAssertEqual(weeks.last?.average ?? 0, 8, accuracy: 0.001)
+        XCTAssertEqual(weeks.last?.setCount, 1)
+        XCTAssertNil(weeks[6].average)
+        XCTAssertEqual(weeks[6].setCount, 0)
+    }
+
+    func testRPEByMovementIgnoresSetsWithoutEffort() {
+        let rows = ProgressService.rpeByMovement(sessions)
+        XCTAssertEqual(rows.map(\.movementKey), ["back_squat"])
+        XCTAssertEqual(rows.first?.average ?? 0, 8, accuracy: 0.001)
+        XCTAssertEqual(rows.first?.setCount, 1)
+        XCTAssertTrue(ProgressService.rpeByMovement([]).isEmpty)
+    }
+
     func testWeeklyVolumeIsCappedForAllTime() {
         let weeks = ProgressService.weeklyVolume(sessions, start: nil, now: now, calendar: calendar)
         XCTAssertEqual(weeks.count, ProgressService.maxVolumeWeeks)

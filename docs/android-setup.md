@@ -57,15 +57,15 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 | `ui/SweatBuddyRoot.kt` | Theme, loading screen, and the switch into onboarding or `MainShell` |
 | `ui/onboarding/` | `OnboardingScreen`, `OnboardingViewModel`, `SetupAgainSection` (More) |
 | `ui/MainShell.kt` | Bottom tabs, sheets, and dialogs that span screens |
-| `ui/today/` | `TodayScreen` (**Start session** / **Log without guide**), `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
-| `ui/session/` | `GuidedSessionScreen` (full-screen guided session over Today), `GuidedSessionViewModel` (draft-backed state and the timer ticker), `RestAlert` (tone and vibration at rest end), `GuidedSessionController` + `GuidedNotifier` (ongoing notification, actions, rest-end alarm), `GuidedActionReceiver` |
-| `ui/progress/` | `ProgressScreen` (summary, filters, PR board, weekly volume, history), `ProgressDetailScreens` (session and movement detail), `ProgressCharts` (Compose `Canvas` bar and line charts, no chart library), `ProgressViewModel` |
+| `ui/today/` | `TodayScreen` (**Start session** / **Log without guide** / **Form check**), `TodaySlotRow` (with its actions menu), `GymSwitcherDialog`, `TakenEquipmentDialog` (Equipment taken and Busy gym) |
+| `ui/session/` | `GuidedSessionScreen` (full-screen guided session over Today, including **Form check**), `GuidedSessionViewModel` (draft-backed state and the timer ticker), `RestAlert` (tone and vibration at rest end), `GuidedSessionController` + `GuidedNotifier` (ongoing notification, actions, rest-end alarm), `GuidedActionReceiver` |
+| `ui/progress/` | `ProgressScreen` (summary, filters, PR board, weekly volume, effort trend, history), `ProgressDetailScreens` (session and movement detail), `ProgressCharts` (Compose `Canvas` bar and line charts, no chart library), `ProgressViewModel` |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen. `ui/log/` holds `LogScreen`, `SetRow`, and `LogViewModel`; `ui/more/LoggingSection.kt` is More → Logging |
-| `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
+| `ui/guide/` | Movement guide, Form check, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
 | `ui/theme/` | Coal / orange tokens, Barlow and Barlow Condensed, card modifiers |
 | `ui/components/` | `Wordmark`, `PrimaryButton`, `GhostButton`, `Field` |
 | `data/` | Room entities, DAOs (`TrainingDao`, `SetLogDao`, `ProgressDao`), migrations, `TrainingRepository`, `OnboardingRepository`, `SetLogRepository` (Log drafts, last time, effort scale, plate math inventory), `BusyGymRepository`, `ProgressRepository` (read-only snapshots for Progress), `GuidedSessionState` (guided progress inside the Log draft) |
-| `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`), set logging rules (`SetLogging.kt`), rest defaults and plate math (`GuidedSession.kt`), Progress rules (`Progress.kt`, `OneRepMax.kt`), record rules (`PersonalRecords.kt`) |
+| `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`), Form check cue cycling (`FormCheck.kt`), set logging rules (`SetLogging.kt`), rest defaults and plate math (`GuidedSession.kt`), Progress rules (`Progress.kt`, `OneRepMax.kt`), record rules (`PersonalRecords.kt`) |
 
 New features add their own folder, ViewModel, and DAO or repository file. See [testing.md](./testing.md).
 
@@ -90,7 +90,9 @@ Set logging parity lives in `SetLoggingParityTest.kt` with the same input tables
 | Effort scale (stored as RPE) | `EffortScale` | `EffortScale` |
 | Record rules (load, reps at best load, time, score) | `PersonalRecordService` / `SlotRecordRules` | `PersonalRecords.kt` (`PersonalRecordsParityTest`); the **New best** screen itself is still iPhone-only |
 
-Progress parity lives in `ProgressParityTest.kt` with the same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests`: Epley values, the reps-in-reserve adjustment and cap, sets over 10 reps excluded, barbell only, the gym filter including deleted and unknown gyms, 8-week and 6-month ranges on Monday weeks, the pattern filter, PR board values and order, legacy rows marked estimated, metric choice per movement, weekly volume buckets, and the this-week summary. Robolectric `data/ProgressRepositoryTest.kt` reads set rows, legacy text, and a deleted gym out of Room into the same snapshots.
+Progress parity lives in `ProgressParityTest.kt` with the same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests`: Epley values, the reps-in-reserve adjustment and cap, sets over 10 reps excluded, barbell only, the gym filter including deleted and unknown gyms, 8-week and 6-month ranges on Monday weeks, the pattern filter, PR board values and order, legacy rows marked estimated, metric choice per movement, weekly volume buckets, average RPE by week and by movement, and the this-week summary. Robolectric `data/ProgressRepositoryTest.kt` reads set rows, legacy text, and a deleted gym out of Room into the same snapshots.
+
+Form Check parity lives in `FormCheckParityTest.kt` with the same tables as iPhone `FormCheckRulesTests`: cue cycling wraps, and the initial movement prefers the requested key, then today's session, then the catalog.
 
 Guided session parity lives in `GuidedSessionParityTest.kt`, with the same tables as iPhone `PlateMathTests`, `RestDefaultsTests`, and `GuidedSessionStateTests`:
 

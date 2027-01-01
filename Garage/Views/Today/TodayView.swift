@@ -120,6 +120,7 @@ struct TodayView: View {
         .onAppear {
             refreshAdaptation()
             openScreenshotTimerIfNeeded()
+            openScreenshotFormCheckIfNeeded()
         }
         .confirmationDialog(
             "Replace today’s slots?",
@@ -158,6 +159,11 @@ struct TodayView: View {
                 TakenEquipmentSheet(mode: .busyGym, workout: workout, gym: gym) {
                     refreshAdaptation()
                 }
+            case .formCheck:
+                FormCheckSheet(
+                    initialMovementKey: formCheckInitialKey,
+                    sessionMovementKeys: formCheckSessionKeys
+                )
             }
         }
         .fullScreenCover(item: $guidedWorkout, onDismiss: finishGuidedSession) { workout in
@@ -286,6 +292,7 @@ struct TodayView: View {
                 message: "No slots planned. Recover and check the Week tab for what’s next.",
                 systemImage: "moon.zzz"
             )
+            formCheckButton
         } else {
             let swapGym = BusyGymService.canEdit(workout) ? activeGym : nil
             if let swapGym {
@@ -340,7 +347,36 @@ struct TodayView: View {
                     .accessibilityHint("Opens Log results directly.")
                 }
             }
+
+            formCheckButton
         }
+    }
+
+    private var formCheckSessionKeys: [String] {
+        let rows = adaptedSlots.isEmpty
+            ? (todayWorkout?.orderedSlots.map { passthroughSlot($0) } ?? [])
+            : adaptedSlots
+        return rows.map(\.renderedMovementKey)
+    }
+
+    private var formCheckInitialKey: String? {
+        ScreenshotLaunch.formCheckMovementKey.flatMap { $0.isEmpty ? formCheckSessionKeys.first : $0 }
+            ?? formCheckSessionKeys.first
+    }
+
+    private var formCheckButton: some View {
+        GarageGhostButton(title: "Form check") {
+            presentedSheet = .formCheck
+        }
+        .accessibilityIdentifier("today-form-check")
+        .accessibilityHint("Opens one coaching cue for a movement, checked against the active gym.")
+    }
+
+    private func openScreenshotFormCheckIfNeeded() {
+        #if DEBUG
+        guard ScreenshotLaunch.formCheckMovementKey != nil else { return }
+        presentedSheet = .formCheck
+        #endif
     }
 
     private func openScreenshotTimerIfNeeded() {
@@ -611,6 +647,7 @@ private enum TodayPresentedSheet: Identifiable {
     case gymSwitcher
     case equipmentTaken(Workout, Gym, AdaptedSlot)
     case busyGym(Workout, Gym)
+    case formCheck
 
     var id: String {
         switch self {
@@ -622,6 +659,8 @@ private enum TodayPresentedSheet: Identifiable {
             return "equipment-taken-\(workout.id)-\(slot.position)"
         case .busyGym(let workout, _):
             return "busy-gym-\(workout.id)"
+        case .formCheck:
+            return "form-check"
         }
     }
 }

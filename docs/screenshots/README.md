@@ -27,6 +27,7 @@ Live iPhone Simulator captures after the coal / orange restyle (Sweat Buddy word
 | `limitation-flags.png` | Train around chips: Knees, Shoulders, Lower back, Hips, Wrists/elbows, Ankles, Neck, None |
 | `log-sets.png` | Shipped set-level Log results |
 | `today-start-session.png` | Today with **Start session** and **Log without guide** (Full Body Mix at Home Garage) |
+| `today-form-check.png` | Today with **Form check** under **Start session** and **Log without guide** |
 | `guided-session.png` | Guided session: Goblet squat set checklist |
 | `guided-rest.png` | Guided session rest countdown with ±15 s and **Skip rest** |
 | `guided-closest-here.png` | 182.5 lb on set 2: **Closest here: 180 lb 185 lb** with one-tap change, and the slot's adjusted rest |
@@ -41,3 +42,5 @@ Live iPhone Simulator captures after the coal / orange restyle (Sweat Buddy word
 | `progress-session.png` | Session detail: every set with effort, and **Adapted · was …** on swapped slots |
 | `progress-volume.png` | Weekly volume by pattern and the start of History |
 | `monday-review.png` | Monday review: last-week summary on the orange card, supporting stats, and Accept / Keep as-is |
+| `form-check.png` | Form check for Back squat: one cue on the orange card, fault and fix, gym-checked options |
+| `progress-effort.png` | Progress effort trend: average RPE by week and by movement |
