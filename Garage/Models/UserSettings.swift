@@ -24,6 +24,8 @@ final class UserSettings {
     var effortScaleKey: String = EffortScale.default.rawValue
     /// Comma-separated `LimitationFlag` keys. Empty means none. CloudKit-safe default.
     var limitationFlagKeys: String = ""
+    /// Last-used Today scaling preset per gym (`gymId=preset` pairs). Empty means Rx. CloudKit-safe default.
+    var scalingPresetByGym: String = ""
     var updatedAt: Date
 
     init(

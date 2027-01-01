@@ -43,6 +43,8 @@ import com.sweatbuddy.app.domain.MovementRef
 import com.sweatbuddy.app.domain.SessionOverlay
 import com.sweatbuddy.app.domain.TimeBias
 import com.sweatbuddy.app.domain.LimitationAccess
+import com.sweatbuddy.app.domain.ScalingPreset
+import com.sweatbuddy.app.domain.ScalingPresetMemory
 import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.domain.WarmUpGenerator
 import com.sweatbuddy.app.domain.WarmUpLog
@@ -65,6 +67,7 @@ internal fun TodayScreen(
     onTakenEquipment: (workoutId: String, listedKeys: List<String>, taken: Set<String>) -> Unit,
     onStartSession: (String) -> Unit,
     onWarmUp: (String, String?) -> Unit = { _, _ -> },
+    onScalingPreset: (ScalingPreset) -> Unit = {},
     guidedViewModel: GuidedSessionViewModel = viewModel(),
 ) {
     val today = state.today ?: return
@@ -129,6 +132,10 @@ internal fun TodayScreen(
                 }
             }
             if (!workout.workout.isRestDay && !workout.workout.isCompleted) {
+                ScalingPresetRow(
+                    selection = ScalingPresetMemory.preset(today.activeGym?.gym?.id, today.settings.scalingPresetByGym),
+                    onSelect = onScalingPreset,
+                )
                 Text("This workout", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text(
                     if (workout.workout.methodologySourceValue == MethodologySource.OVERRIDE) {

@@ -56,7 +56,8 @@ enum ScalingEvaluator {
                 gym: gym,
                 movements: movements,
                 substitutions: substitutions,
-                limitations: WorkoutAdaptation.appliedLimitations(context: context)
+                limitations: WorkoutAdaptation.appliedLimitations(context: context),
+                preset: ScalingPresetStore.preset(for: gym.id, context: context)
             )
         } else {
             adapted = workout.orderedSlots.map(WorkoutAdaptation.passthrough)

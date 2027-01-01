@@ -66,6 +66,8 @@ data class UserSettingsEntity(
     val effortScaleKey: String = EffortScale.DEFAULT.key,
     /** Comma-separated limitation flag keys. Empty means none. */
     val limitationFlagKeys: String = "",
+    /** Last-used Today scaling preset per gym (`gymId=preset` pairs). Empty means Rx. */
+    val scalingPresetByGym: String = "",
 ) {
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
     val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)

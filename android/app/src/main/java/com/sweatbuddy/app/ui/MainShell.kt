@@ -123,6 +123,7 @@ internal fun MainShell(
                         onTakenEquipment = { id, keys, taken -> viewModel.setTakenEquipment(id, keys, taken) },
                         onStartSession = { viewModel.startSession(it) },
                         onWarmUp = { id, json -> viewModel.saveWarmUp(id, json) },
+                        onScalingPreset = { viewModel.setScalingPreset(it) },
                     )
                     tab == 1 -> WeekScreen(state, onGenerate = {
                         viewModel.previewGenerate()

@@ -8,22 +8,18 @@ enum WorkoutAdaptation {
         gym: Gym,
         movements: [Movement],
         substitutions: [MovementSubstitution],
-        limitations: Set<LimitationFlag> = []
+        limitations: Set<LimitationFlag> = [],
+        preset: ScalingPreset = .rx
     ) -> [AdaptedSlot] {
-        let profile = gym.inventoryProfile
-        let adapted = SessionOverlay.render(
+        ScalingPresetOverlay.render(
             slots: workout.orderedSlots,
-            profile: profile,
+            profile: gym.inventoryProfile,
             unavailable: workout.unavailableEquipmentKeys,
             movements: movements,
             substitutions: substitutions,
-            limitations: limitations
-        )
-        return WorkoutScaler.applyRenderScale(
-            slots: adapted,
-            workout: workout,
-            profile: profile.excluding(workout.unavailableEquipmentKeys),
-            movements: movements
+            limitations: limitations,
+            preset: preset,
+            storedLoadBias: workout.loadBiasValue
         )
     }
 
@@ -39,7 +35,8 @@ enum WorkoutAdaptation {
             gym: gym,
             movements: movements,
             substitutions: substitutions,
-            limitations: appliedLimitations(context: context)
+            limitations: appliedLimitations(context: context),
+            preset: ScalingPresetStore.preset(for: gym.id, context: context)
         )
     }
 

@@ -33,6 +33,10 @@ struct TodayView: View {
         return results.first { $0.workoutId == workout.id }
     }
 
+    private var currentPreset: ScalingPreset {
+        ScalingPresetMemory.preset(for: activeGym?.id, in: settings.first?.scalingPresetByGym ?? "")
+    }
+
     private var activeGym: Gym? {
         guard let activeId = settings.first?.activeGymId else {
             return gyms.first(where: \.isDefault) ?? gyms.first
@@ -48,6 +52,10 @@ struct TodayView: View {
     }
 
     var body: some View {
+        todayObservers
+    }
+
+    private var todayScroll: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 header
@@ -66,6 +74,10 @@ struct TodayView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .garageScreen()
+    }
+
+    private var todayObservers: some View {
+        todayScroll
         .task {
             try? WeekPlanSeeder.ensureCurrentWeek(context: modelContext)
             refreshAdaptation()
@@ -100,6 +112,9 @@ struct TodayView: View {
             refreshAdaptation()
         }
         .onChange(of: todayWorkout?.unavailableEquipmentKeys) { _, _ in
+            refreshAdaptation()
+        }
+        .onChange(of: settings.first?.scalingPresetByGym) { _, _ in
             refreshAdaptation()
         }
         .onAppear {
@@ -259,6 +274,9 @@ struct TodayView: View {
         }
 
         if !workout.isRestDay, !workout.isCompleted {
+            ScalingPresetRow(selection: currentPreset) { preset in
+                applyPreset(preset)
+            }
             sessionControls(workout)
         }
 
@@ -507,6 +525,13 @@ struct TodayView: View {
         }
     }
 
+    private func applyPreset(_ preset: ScalingPreset) {
+        guard let gym = activeGym, let workout = todayWorkout else { return }
+        try? ScalingPresetStore.remember(preset, gymId: gym.id, context: modelContext)
+        LogDraftBuilder.reconcileSavedDraft(workout: workout, context: modelContext)
+        refreshAdaptation()
+    }
+
     private func applyPendingMethodology() {
         guard let workout = todayWorkout else { return }
         try? WorkoutRebuildService.setMethodologyOverride(
@@ -551,7 +576,8 @@ struct TodayView: View {
             gym: gym,
             movements: Array(movements),
             substitutions: Array(substitutions),
-            limitations: WorkoutAdaptation.appliedLimitations(context: modelContext)
+            limitations: WorkoutAdaptation.appliedLimitations(context: modelContext),
+            preset: ScalingPresetStore.preset(for: gym.id, context: modelContext)
         )
         refreshWarmUp(workout)
         PhoneWatchBridge.shared.publishTodayIfPossible()

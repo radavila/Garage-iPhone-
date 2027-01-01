@@ -229,6 +229,30 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate8To9AddsScalingPresetMemory() {
+        helper.createDatabase(DB_NAME_8_9, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(
+            DB_NAME_8_9,
+            8,
+            true,
+            AppDatabase.MIGRATION_1_2,
+            AppDatabase.MIGRATION_2_3,
+            AppDatabase.MIGRATION_3_4,
+            AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6,
+            AppDatabase.MIGRATION_6_7,
+            AppDatabase.MIGRATION_7_8,
+        ).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_8_9, 9, true, AppDatabase.MIGRATION_8_9)
+        db.query("SELECT scalingPresetByGym FROM user_settings WHERE id = 'default'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("", cursor.getString(0))
+        }
+        db.close()
+    }
+
+    @Test
     fun version1DatabaseOpensOnLatestThroughAllMigrations() {
         helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
 
@@ -254,6 +278,7 @@ class MigrationTest {
                 assertTrue("Existing users skip onboarding", dao.settings()!!.hasCompletedOnboarding)
                 assertEquals("rir", dao.settings()?.effortScaleKey)
                 assertEquals("", dao.settings()?.limitationFlagKeys)
+                assertEquals("", dao.settings()?.scalingPresetByGym)
                 assertNull(dao.slotResultsFor("r1").single().plannedMovementKey)
                 assertEquals(emptyList<SetResultEntity>(), database.setLogDao().setsFor("sr1"))
                 assertNull(database.setLogDao().draft("w1"))
@@ -280,6 +305,7 @@ class MigrationTest {
         const val DB_NAME_5_6 = "migration-5-6-test.db"
         const val DB_NAME_6_7 = "migration-6-7-test.db"
         const val DB_NAME_7_8 = "migration-7-8-test.db"
+        const val DB_NAME_8_9 = "migration-8-9-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }
