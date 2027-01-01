@@ -147,6 +147,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** Start session: records the start once, like Log, so scale and methodology lock for the day. */
+    fun saveWarmUp(workoutId: String, json: String?) {
+        viewModelScope.launch {
+            repo.saveWarmUp(workoutId, json)
+            refresh()
+        }
+    }
+
     fun startSession(workoutId: String) {
         viewModelScope.launch {
             repo.markStarted(workoutId)

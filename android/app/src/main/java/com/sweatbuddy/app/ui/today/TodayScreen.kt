@@ -19,6 +19,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +42,10 @@ import com.sweatbuddy.app.domain.MethodologySource
 import com.sweatbuddy.app.domain.MovementRef
 import com.sweatbuddy.app.domain.SessionOverlay
 import com.sweatbuddy.app.domain.TimeBias
+import com.sweatbuddy.app.domain.LimitationAccess
 import com.sweatbuddy.app.domain.TrainingMethodology
+import com.sweatbuddy.app.domain.WarmUpGenerator
+import com.sweatbuddy.app.domain.WarmUpLog
 import com.sweatbuddy.app.ui.AppUiState
 import com.sweatbuddy.app.ui.components.PrimaryButton
 import com.sweatbuddy.app.ui.components.Wordmark
@@ -60,6 +64,7 @@ internal fun TodayScreen(
     onMethodology: (String, TrainingMethodology?) -> Unit,
     onTakenEquipment: (workoutId: String, listedKeys: List<String>, taken: Set<String>) -> Unit,
     onStartSession: (String) -> Unit,
+    onWarmUp: (String, String?) -> Unit = { _, _ -> },
     guidedViewModel: GuidedSessionViewModel = viewModel(),
 ) {
     val today = state.today ?: return
@@ -103,6 +108,25 @@ internal fun TodayScreen(
             Text("$slotCount slots · ~${workout.workout.estimatedMinutes} min", color = SweatColors.secondaryText)
             if (com.sweatbuddy.app.domain.LimitationAccess.isEnabled) {
                 com.sweatbuddy.app.ui.more.LimitationFlagChips(today.settings.limitationFlags)
+            }
+            val warmUp = rememberWarmUp(today)
+            if (!workout.workout.isRestDay && !workout.workout.isCompleted && warmUp != null) {
+                LaunchedEffect(warmUp.encode()) {
+                    if (workout.workout.warmUpJson != warmUp.encode()) onWarmUp(workout.workout.id, warmUp.encode())
+                }
+                if (warmUp.isOpen) {
+                    WarmUpCard(
+                        log = warmUp,
+                        onToggle = { itemId ->
+                            onWarmUp(workout.workout.id, WarmUpGenerator.toggling(warmUp, itemId).encode())
+                        },
+                        onSkip = {
+                            onWarmUp(workout.workout.id, WarmUpGenerator.skipping(warmUp).encode())
+                        },
+                    )
+                } else {
+                    WarmUpSummaryRow(warmUp)
+                }
             }
             if (!workout.workout.isRestDay && !workout.workout.isCompleted) {
                 Text("This workout", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
@@ -218,6 +242,7 @@ internal fun TodayScreen(
                 onComplete(guidedId)
             },
             onTakenEquipment = onTakenEquipment,
+            onWarmUp = onWarmUp,
         )
     }
     val workoutId = today.workout?.workout?.id
@@ -269,6 +294,23 @@ internal fun TodayScreen(
             },
         )
     }
+}
+
+@Composable
+internal fun rememberWarmUp(today: com.sweatbuddy.app.data.TodayState): WarmUpLog? {
+    val workout = today.workout?.workout ?: return null
+    if (workout.isRestDay) return null
+    val patterns = if (today.adaptedSlots.isEmpty()) {
+        today.workout?.orderedSlots.orEmpty().map { it.pattern }
+    } else {
+        today.adaptedSlots.map { it.pattern }
+    }
+    val equipment = (today.activeGym?.profile()?.enabledKeys ?: emptySet()) - workout.unavailableEquipmentKeys.toSet()
+    val limitations = if (LimitationAccess.isEnabled) today.settings.limitationFlags else emptySet()
+    return WarmUpGenerator.reconcile(
+        WarmUpLog.decode(workout.warmUpJson),
+        WarmUpGenerator.Input(patterns, equipment, limitations),
+    )
 }
 
 @Composable

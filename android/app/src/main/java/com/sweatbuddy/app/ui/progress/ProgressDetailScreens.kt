@@ -94,6 +94,7 @@ internal fun SessionDetailScreen(
             Text(meta.joinToString(" · "), color = SweatColors.secondaryText, fontSize = 14.sp)
             if (session.score > 0) Text("Score ${session.score}", color = SweatColors.steelBright, fontWeight = FontWeight.SemiBold)
             session.scalingLine?.let { Text(it, color = SweatColors.secondaryText, fontSize = 13.sp) }
+            session.warmUpLine?.let { Text(it, color = SweatColors.secondaryText, fontSize = 13.sp) }
         }
         session.slots.sortedBy { it.position }.forEach { SlotCard(it, effortScale) }
         if (session.notes.isNotBlank()) {

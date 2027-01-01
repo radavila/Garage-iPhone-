@@ -68,6 +68,19 @@ final class PhoneWatchBridge: NSObject, ObservableObject {
             pendingOpenLogWorkoutId = message.workoutId
             return ["ok": true, "command": message.command.rawValue]
 
+        case .toggleWarmUp:
+            guard let itemId = message.warmUpItemId else {
+                return ["ok": false, "error": "missing_warmup_item"]
+            }
+            applyWarmUpToggle(workoutId: message.workoutId, itemId: itemId, context: modelContext)
+            publishTodayIfPossible()
+            return ["ok": true, "command": message.command.rawValue]
+
+        case .skipWarmUp:
+            applyWarmUpSkip(workoutId: message.workoutId, context: modelContext)
+            publishTodayIfPossible()
+            return ["ok": true, "command": message.command.rawValue]
+
         case .completeSet:
             guard let setId = message.setId else {
                 return ["ok": false, "error": "missing_set"]
@@ -94,6 +107,20 @@ final class PhoneWatchBridge: NSObject, ObservableObject {
             }
             return reply
         }
+    }
+
+    private func applyWarmUpToggle(workoutId: String, itemId: String, context: ModelContext) {
+        var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == workoutId })
+        descriptor.fetchLimit = 1
+        guard let workout = try? context.fetch(descriptor).first else { return }
+        WarmUpStore.toggle(workout: workout, itemId: itemId, context: context)
+    }
+
+    private func applyWarmUpSkip(workoutId: String, context: ModelContext) {
+        var descriptor = FetchDescriptor<Workout>(predicate: #Predicate { $0.id == workoutId })
+        descriptor.fetchLimit = 1
+        guard let workout = try? context.fetch(descriptor).first else { return }
+        WarmUpStore.skip(workout: workout, context: context)
     }
 
     private func applyStart(_ message: WatchPhoneMessage, context: ModelContext) {

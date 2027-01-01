@@ -107,6 +107,7 @@ internal fun MainShell(
                         onMethodology = { id, methodology -> viewModel.setMethodologyOverride(id, methodology) },
                         onTakenEquipment = { id, keys, taken -> viewModel.setTakenEquipment(id, keys, taken) },
                         onStartSession = { viewModel.startSession(it) },
+                        onWarmUp = { id, json -> viewModel.saveWarmUp(id, json) },
                     )
                     tab == 1 -> WeekScreen(state, onGenerate = {
                         viewModel.previewGenerate()

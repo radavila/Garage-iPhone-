@@ -45,7 +45,21 @@ data class ProgressSession(
     val notes: String = "",
     val scalingLine: String? = null,
     val slots: List<ProgressSlot> = emptyList(),
-)
+    val warmUpStatus: String? = null,
+    val warmUpJson: String? = null,
+) {
+    val warmUpLine: String?
+        get() {
+            val status = WarmUpStatus.from(warmUpStatus)
+            if (warmUpStatus == null) return null
+            val log = WarmUpLog.decode(warmUpJson)
+            return if (log != null && (status == WarmUpStatus.COMPLETED || status == WarmUpStatus.PARTIAL)) {
+                "${status.historyLine} · ${log.doneCount} of ${log.items.size}"
+            } else {
+                status.historyLine
+            }
+        }
+}
 
 data class ProgressPlannedDay(val scheduledDate: Long, val isRestDay: Boolean, val isCompleted: Boolean)
 

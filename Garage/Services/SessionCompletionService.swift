@@ -108,6 +108,7 @@ enum SessionCompletionService {
             }
         }
 
+        WarmUpStore.stamp(result: result, workout: workout)
         context.insert(result)
         try? context.save()
 

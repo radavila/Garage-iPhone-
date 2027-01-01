@@ -35,6 +35,11 @@ struct SessionDetailView: View {
                             .font(.footnote)
                             .foregroundStyle(GarageTheme.secondaryText)
                     }
+                    if let warmUp = session.warmUpLine {
+                        Text(warmUp)
+                            .font(.footnote)
+                            .foregroundStyle(GarageTheme.secondaryText)
+                    }
                 }
 
                 ForEach(session.slots.sorted { $0.position < $1.position }) { slot in

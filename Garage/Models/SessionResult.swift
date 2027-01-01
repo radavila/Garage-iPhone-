@@ -32,6 +32,10 @@ final class SessionResult {
     var timeFit: String? = nil
     /// `lighter` / `matched` / `heavier` / `unknown`
     var loadFit: String? = nil
+    /// `none` / `partial` / `completed` / `skipped`. Missing warm-up is never a missed workout.
+    var warmUpStatus: String? = nil
+    /// Copy of the day's `WarmUpLog` JSON at save.
+    var warmUpJSON: String? = nil
 
     @Relationship(deleteRule: .cascade, inverse: \SlotResult.sessionResult)
     var slotResults: [SlotResult]
@@ -55,6 +59,8 @@ final class SessionResult {
         methodologyKey: String? = nil,
         timeFit: String? = nil,
         loadFit: String? = nil,
+        warmUpStatus: String? = nil,
+        warmUpJSON: String? = nil,
         slotResults: [SlotResult] = []
     ) {
         self.id = id
@@ -75,6 +81,8 @@ final class SessionResult {
         self.methodologyKey = methodologyKey
         self.timeFit = timeFit
         self.loadFit = loadFit
+        self.warmUpStatus = warmUpStatus
+        self.warmUpJSON = warmUpJSON
         self.slotResults = slotResults
     }
 

@@ -25,7 +25,8 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **14. Guided session outside the app** | iPhone Live Activity (Lock Screen, Dynamic Island) with **Set done**, Android ongoing rest notification with **Set done** / **Skip rest**, Watch guided card with **Set done**; barbell prescriptions without plate-size stamps | Shipped (#27) |
 | **15. Design restyle** | Coal / orange tokens, Barlow Condensed and Barlow, shared buttons and cards on iPhone, Watch, Live Activity, and Android | Shipped on `cursor/design-restyle-1d69` |
 | **16. Membership** | Monthly $28 and Sweat Buddy Lifetime $300; paywall; EntitlementManager; gates for extra gyms and Progress; StoreKit 2 and Play Billing | Shipped on `cursor/monetization-paywall-668c` |
-| **17. Limitation flags** | Paid chips for what to train around; AdaptationEngine and WeekPlanGenerator constraints; Today chips; iCloud profile field; Android parity | This change |
+| **17. Limitation flags** | Paid chips for what to train around; AdaptationEngine and WeekPlanGenerator constraints; Today chips; iCloud profile field; Android parity | Shipped on `cursor/limitation-flags-bc7d` |
+| **18. Warm-up** | 5–8 minute pattern-based warm-up with check-off on Today and the guided session; skip never misses the workout; persisted with the session log; Watch and Android | This change |
 | **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant

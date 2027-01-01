@@ -74,6 +74,10 @@ struct WatchTodayView: View {
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(WatchTheme.primaryText)
         } else {
+            if let warmup = workout.warmup, !workout.isCompleted, warmup.isOpen || warmup.status == "completed" {
+                warmUpCard(warmup)
+            }
+
             if let guided = workout.guided, !workout.isCompleted {
                 guidedCard(guided)
             }
@@ -86,6 +90,43 @@ struct WatchTodayView: View {
 
             actions(for: workout)
         }
+    }
+
+    private func warmUpCard(_ warmup: WatchWarmUpPayload) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("WARM-UP · ~\(warmup.estimatedMinutes) MIN")
+                .font(WatchTheme.display(13, weight: .heavy))
+                .foregroundStyle(WatchTheme.primaryText)
+            ForEach(warmup.items) { item in
+                Button {
+                    store.toggleWarmUp(itemId: item.id)
+                } label: {
+                    HStack(alignment: .top, spacing: 6) {
+                        Image(systemName: item.done ? "checkmark.circle.fill" : "circle")
+                            .foregroundStyle(item.done ? WatchTheme.success : WatchTheme.secondaryText)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(item.name)
+                                .font(.caption.weight(.semibold))
+                                .foregroundStyle(WatchTheme.primaryText)
+                            Text(item.prescription)
+                                .font(.caption2)
+                                .foregroundStyle(WatchTheme.secondaryText)
+                        }
+                    }
+                }
+                .buttonStyle(.plain)
+            }
+            if warmup.isOpen {
+                Button("Skip") { store.skipWarmUp() }
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(WatchTheme.accentBright)
+            }
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(WatchTheme.accent)
+        )
     }
 
     /// Guided mirror: current slot, set n of m, rest countdown, and **Set done**.

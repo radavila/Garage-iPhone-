@@ -14,6 +14,7 @@ struct TodayView: View {
     @State private var guidedWorkout: Workout?
     @State private var guidedResult: SessionResult?
     @State private var adaptedSlots: [AdaptedSlot] = []
+    @State private var warmUpLog: WarmUpLog?
     @State private var pendingMethodology: TrainingMethodology?
     @State private var confirmMethodologyChange = false
     @ObservedObject private var watchBridge = PhoneWatchBridge.shared
@@ -224,6 +225,36 @@ struct TodayView: View {
             if LimitationAccess.isEnabled {
                 LimitationFlagChips(flags: settings.first?.limitationFlags ?? [])
             }
+        }
+
+        if !workout.isRestDay, !workout.isCompleted, let warmUpLog {
+            if warmUpLog.isOpen {
+                WarmUpCard(
+                    log: warmUpLog,
+                    onToggle: { itemId in
+                        WarmUpStore.toggle(workout: workout, itemId: itemId, context: modelContext)
+                        refreshWarmUp(workout)
+                    },
+                    onSkip: {
+                        WarmUpStore.skip(workout: workout, context: modelContext)
+                        refreshWarmUp(workout)
+                    }
+                )
+            } else {
+                WarmUpSummaryRow(log: warmUpLog)
+            }
+        } else if workout.isCompleted, let result = todayResult, let line = ProgressSession(
+            id: result.id,
+            workoutId: result.workoutId,
+            title: workout.title,
+            loggedAt: result.loggedAt,
+            gymId: result.gymId,
+            warmUpStatus: result.warmUpStatus,
+            warmUpJSON: result.warmUpJSON
+        ).warmUpLine {
+            Text(line)
+                .font(.caption)
+                .foregroundStyle(GarageTheme.secondaryText)
         }
 
         if !workout.isRestDay, !workout.isCompleted {
@@ -493,11 +524,13 @@ struct TodayView: View {
     private func refreshAdaptation() {
         guard let workout = todayWorkout, !workout.isRestDay else {
             adaptedSlots = []
+            warmUpLog = nil
             PhoneWatchBridge.shared.publishTodayIfPossible()
             return
         }
         guard let gym = activeGym else {
             adaptedSlots = workout.orderedSlots.map(passthroughSlot)
+            refreshWarmUp(workout)
             PhoneWatchBridge.shared.publishTodayIfPossible()
             return
         }
@@ -508,7 +541,17 @@ struct TodayView: View {
             substitutions: Array(substitutions),
             limitations: WorkoutAdaptation.appliedLimitations(context: modelContext)
         )
+        refreshWarmUp(workout)
         PhoneWatchBridge.shared.publishTodayIfPossible()
+    }
+
+    private func refreshWarmUp(_ workout: Workout) {
+        warmUpLog = WarmUpStore.ensure(
+            workout: workout,
+            adapted: adaptedSlots,
+            gym: activeGym,
+            context: modelContext
+        )
     }
 
     private func passthroughSlot(_ slot: WorkoutSlot) -> AdaptedSlot {
