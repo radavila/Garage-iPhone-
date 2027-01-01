@@ -29,6 +29,8 @@ struct GuidedSessionView: View {
     @State private var savedResult: SessionResult?
     @State private var warmUpLog: WarmUpLog?
     @State private var warmUpContinued = false
+    @State private var lastCueSecond = -1
+    @ObservedObject private var entitlements = EntitlementManager.shared
 
     private let ticker = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
@@ -75,6 +77,21 @@ struct GuidedSessionView: View {
                         }
                     } else {
                     progressStrip
+                    ConditioningTimerPanel(
+                        run: draft.conditioning ?? ConditioningRun(),
+                        now: now,
+                        onChangeSetup: { next in
+                            var copy = next
+                            copy.phase = .idle
+                            draft.conditioning = copy
+                        },
+                        onStart: { startConditioning() },
+                        onRoundDone: { roundDoneConditioning() },
+                        onFinish: { finishConditioning() },
+                        onPartialReps: { reps in savePartialReps(reps) },
+                        onStop: { stopConditioning() },
+                        onUnlock: { _ = entitlements.request(.conditioningTimers) }
+                    )
                     if let index = slotIndex {
                         slotHeader(draft.slots[index])
                         GuidedTimerPanel(
@@ -141,19 +158,24 @@ struct GuidedSessionView: View {
         .onReceive(ticker) { date in
             now = date
             guard didLoad else { return }
-            let (next, event) = GuidedSessionState.tick(draft, methodology: methodology, now: date)
-            guard event != .none else { return }
-            draft = next
-            alert()
+            tickGuided(now: date)
+            tickConditioning(now: date)
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { now = .now }
+            if phase == .active {
+                now = .now
+                tickConditioning(now: now)
+            }
         }
         .onChange(of: draft) { _, newValue in
             guard didLoad else { return }
             LogDraftBuilder.autosave(newValue, workout: workout, context: modelContext)
         }
         .onChange(of: GuidedActivityContent.state(for: draft)) { _, _ in
+            guard didLoad, !workout.isCompleted else { return }
+            GuidedSessionCenter.shared.didChange(workout: workout, draft: draft)
+        }
+        .onChange(of: draft.conditioning) { _, _ in
             guard didLoad, !workout.isCompleted else { return }
             GuidedSessionCenter.shared.didChange(workout: workout, draft: draft)
         }
@@ -465,6 +487,84 @@ struct GuidedSessionView: View {
         if let warmUpLog, !warmUpLog.isOpen {
             warmUpContinued = true
         }
+        applyScreenshotTimerIfNeeded()
+    }
+
+    private func tickGuided(now date: Date) {
+        let (next, event) = GuidedSessionState.tick(draft, methodology: methodology, now: date)
+        guard event != .none else { return }
+        draft = next
+        alert()
+    }
+
+    private func tickConditioning(now date: Date) {
+        guard var run = draft.conditioning, run.isActive else { return }
+        let (next, event) = ConditioningTimer.tick(run, now: date)
+        guard event != .none else { return }
+        run = next
+        draft.conditioning = run
+        switch event {
+        case .cue(let second):
+            if second != lastCueSecond {
+                lastCueSecond = second
+                UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            }
+        case .phaseChanged, .scoring, .finished:
+            lastCueSecond = -1
+            alert()
+        case .none:
+            break
+        }
+    }
+
+    private func startConditioning() {
+        guard entitlements.canUse(.conditioningTimers) else {
+            _ = entitlements.request(.conditioningTimers)
+            return
+        }
+        draft.conditioning = ConditioningTimer.start(draft.conditioning ?? ConditioningRun(), now: .now)
+        lastCueSecond = -1
+        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+    }
+
+    private func roundDoneConditioning() {
+        guard var run = draft.conditioning else { return }
+        let expected = run.completedRounds
+        let (next, applied) = ConditioningTimer.roundDone(run, expectedRound: expected, now: .now)
+        guard applied else { return }
+        run = next
+        draft.conditioning = run
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+    }
+
+    private func finishConditioning() {
+        guard let run = draft.conditioning else { return }
+        draft.conditioning = ConditioningTimer.finishForTime(run, now: .now)
+        alert()
+    }
+
+    private func savePartialReps(_ reps: Int) {
+        guard let run = draft.conditioning else { return }
+        draft.conditioning = ConditioningTimer.savePartialReps(run, reps: reps, now: .now)
+        alert()
+    }
+
+    private func stopConditioning() {
+        guard let run = draft.conditioning else { return }
+        draft.conditioning = ConditioningTimer.stop(run, now: .now)
+    }
+
+    private func applyScreenshotTimerIfNeeded() {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-GarageConditioningTimer") else { return }
+        warmUpContinued = true
+        if draft.conditioning?.isActive != true {
+            draft.conditioning = ConditioningTimer.start(
+                ConditioningRun(mode: .intervals, workSeconds: 40, restSeconds: 20, rounds: 8),
+                now: .now
+            )
+        }
+        #endif
     }
 
     private func reloadWarmUp() {

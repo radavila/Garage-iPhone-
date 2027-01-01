@@ -47,6 +47,8 @@ data class ProgressSession(
     val slots: List<ProgressSlot> = emptyList(),
     val warmUpStatus: String? = null,
     val warmUpJson: String? = null,
+    val conditioningMode: String? = null,
+    val conditioningScore: String? = null,
 ) {
     val warmUpLine: String?
         get() {
@@ -58,6 +60,18 @@ data class ProgressSession(
             } else {
                 status.historyLine
             }
+        }
+
+    val conditioningLine: String?
+        get() {
+            val score = conditioningScore?.takeIf { it.isNotBlank() } ?: return null
+            val label = when (conditioningMode) {
+                "intervals" -> ConditioningMode.INTERVALS.label
+                "asManyRounds" -> ConditioningMode.AS_MANY_ROUNDS.label
+                "forTime" -> ConditioningMode.FOR_TIME.label
+                else -> return null
+            }
+            return "$label · $score"
         }
 }
 

@@ -26,6 +26,8 @@ struct LogDraft: Codable, Equatable {
     var slots: [SlotLogDraft]
     /// Guided session position; nil until **Start session**. Older drafts decode without it.
     var guided: GuidedProgress? = nil
+    /// Conditioning timer. Older drafts decode without it.
+    var conditioning: ConditioningRun? = nil
 
     static func decode(_ json: String?) -> LogDraft? {
         guard let json, let data = json.data(using: .utf8) else { return nil }
@@ -80,7 +82,7 @@ enum LogDraftBuilder {
             guard let kept = byId[card.id], kept.movementKey == card.movementKey else { return card }
             return kept
         }
-        return LogDraft(version: saved.version, scoreText: saved.scoreText, slots: slots, guided: saved.guided)
+        return LogDraft(version: saved.version, scoreText: saved.scoreText, slots: slots, guided: saved.guided, conditioning: saved.conditioning)
     }
 
     @MainActor

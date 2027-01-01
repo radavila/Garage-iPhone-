@@ -14,6 +14,10 @@ import com.sweatbuddy.app.domain.LastTimeHint
 import com.sweatbuddy.app.domain.SetEntry
 import com.sweatbuddy.app.domain.SetKind
 import com.sweatbuddy.app.domain.TrainingMethodology
+import com.sweatbuddy.app.domain.ConditioningEvent
+import com.sweatbuddy.app.domain.ConditioningRun
+import com.sweatbuddy.app.domain.ConditioningTimer
+import com.sweatbuddy.app.domain.PaidFeature
 import com.sweatbuddy.app.domain.WeightUnit
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -48,6 +52,9 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     private val _events = MutableSharedFlow<GuidedEvent>(extraBufferCapacity = 4)
     val events: SharedFlow<GuidedEvent> = _events
+
+    private val _conditioningEvents = MutableSharedFlow<ConditioningEvent>(extraBufferCapacity = 4)
+    val conditioningEvents: SharedFlow<ConditioningEvent> = _conditioningEvents
 
     private var ticker: Job? = null
     private var autosave: Job? = null
@@ -126,6 +133,37 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     fun goTo(index: Int) = edit { GuidedSessionState.goTo(it, index) }
 
+    fun setConditioning(run: ConditioningRun) = edit { it.copy(conditioning = run.copy(phase = com.sweatbuddy.app.domain.ConditioningPhase.IDLE)) }
+
+    fun startConditioning() {
+        if (!app.entitlements.canUse(PaidFeature.CONDITIONING_TIMERS)) {
+            app.entitlements.request(PaidFeature.CONDITIONING_TIMERS)
+            return
+        }
+        edit { it.copy(conditioning = ConditioningTimer.start(it.conditioning ?: ConditioningRun(), nowSeconds())) }
+    }
+
+    fun roundDone() = edit { draft ->
+        val run = draft.conditioning ?: return@edit draft
+        val (next, applied) = ConditioningTimer.roundDone(run, run.completedRounds)
+        if (applied) draft.copy(conditioning = next) else draft
+    }
+
+    fun finishConditioning() = edit { draft ->
+        val run = draft.conditioning ?: return@edit draft
+        draft.copy(conditioning = ConditioningTimer.finishForTime(run, nowSeconds()))
+    }
+
+    fun savePartialReps(reps: Int) = edit { draft ->
+        val run = draft.conditioning ?: return@edit draft
+        draft.copy(conditioning = ConditioningTimer.savePartialReps(run, reps, nowSeconds()))
+    }
+
+    fun stopConditioning() = edit { draft ->
+        val run = draft.conditioning ?: return@edit draft
+        draft.copy(conditioning = ConditioningTimer.stop(run, nowSeconds()))
+    }
+
     fun updateSet(position: Int, setId: String, transform: (SetEntry) -> SetEntry) = editSlot(position) { slot ->
         slot.copy(sets = slot.sets.map { if (it.id == setId) transform(it) else it })
     }
@@ -167,9 +205,17 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
         _now.value = now
         val current = _state.value ?: return
         val (next, event) = GuidedSessionState.tick(current.draft, current.methodology, now)
-        if (event == GuidedEvent.NONE) return
-        replace(current.copy(draft = next), debounce = false)
-        _events.tryEmit(event)
+        var draft = if (event == GuidedEvent.NONE) current.draft else next
+        if (event != GuidedEvent.NONE) {
+            replace(current.copy(draft = draft), debounce = false)
+            _events.tryEmit(event)
+        }
+        val run = draft.conditioning ?: return
+        val conditioning = ConditioningTimer.tick(run, now)
+        if (conditioning.event == ConditioningEvent.NONE) return
+        draft = draft.copy(conditioning = conditioning.run)
+        replace((_state.value ?: current).copy(draft = draft), debounce = false)
+        if (conditioning.event != ConditioningEvent.NONE) _conditioningEvents.tryEmit(conditioning.event)
     }
 
     private fun methodology(): TrainingMethodology = _state.value?.methodology ?: TrainingMethodology.DEFAULT

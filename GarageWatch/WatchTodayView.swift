@@ -78,6 +78,10 @@ struct WatchTodayView: View {
                 warmUpCard(warmup)
             }
 
+            if let conditioning = workout.conditioning, !workout.isCompleted {
+                conditioningCard(conditioning)
+            }
+
             if let guided = workout.guided, !workout.isCompleted {
                 guidedCard(guided)
             }
@@ -126,6 +130,48 @@ struct WatchTodayView: View {
         .background(
             RoundedRectangle(cornerRadius: 10)
                 .fill(WatchTheme.accent)
+        )
+    }
+
+    private func conditioningCard(_ timer: WatchConditioningPayload) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(timer.modeLabel.uppercased())
+                .font(.caption2.weight(.bold))
+                .foregroundStyle(WatchTheme.secondaryText)
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                if timer.countsDown, let endsAt = timer.clockEndsAt, endsAt > context.date {
+                    Text(timerInterval: context.date...endsAt, countsDown: true)
+                        .font(WatchTheme.display(28, weight: .bold).monospacedDigit())
+                        .foregroundStyle(WatchTheme.accentBright)
+                } else if !timer.countsDown, let started = timer.clockStartedAt {
+                    Text(timerInterval: started...started.addingTimeInterval(24 * 60 * 60), countsDown: false)
+                        .font(WatchTheme.display(28, weight: .bold).monospacedDigit())
+                        .foregroundStyle(WatchTheme.accentBright)
+                } else if let score = timer.scoreLine {
+                    Text(score)
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(WatchTheme.primaryText)
+                }
+            }
+            Text("\(timer.completedRounds) rounds")
+                .font(.caption2.monospacedDigit())
+                .foregroundStyle(WatchTheme.secondaryText)
+            if timer.canRoundDone {
+                Button {
+                    store.roundDone()
+                } label: {
+                    Text("Round done")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(WatchTheme.steelAccent)
+            }
+        }
+        .padding(8)
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(WatchTheme.cardFill)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(WatchTheme.cardBorder, lineWidth: 1))
         )
     }
 

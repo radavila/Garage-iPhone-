@@ -107,6 +107,9 @@ internal fun LogScreen(viewModel: AppViewModel, state: AppUiState, logViewModel:
                 fontSize = 12.sp,
                 textAlign = TextAlign.Center,
             )
+            draft.conditioning?.historyLine?.let {
+                Text(it, color = SweatColors.primaryText, fontSize = 14.sp)
+            }
         }
 
         draft.slots.forEach { slot ->

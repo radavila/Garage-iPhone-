@@ -49,6 +49,8 @@ struct WatchWorkoutPayload: Codable, Equatable, Sendable, Identifiable {
     var guided: WatchGuidedPayload? = nil
     /// Today's warm-up. Optional, so older Watch builds ignore it.
     var warmup: WatchWarmUpPayload? = nil
+    /// Conditioning timer mirror. Optional, so older Watch builds ignore it.
+    var conditioning: WatchConditioningPayload? = nil
 
     var summaryLine: String {
         if isRestDay { return "Rest day" }
@@ -94,6 +96,16 @@ struct WatchWarmUpItemPayload: Codable, Equatable, Sendable, Identifiable {
     var done: Bool
 }
 
+struct WatchConditioningPayload: Codable, Equatable, Sendable {
+    var modeLabel: String
+    var clockStartedAt: Date?
+    var clockEndsAt: Date?
+    var countsDown: Bool
+    var completedRounds: Int
+    var canRoundDone: Bool
+    var scoreLine: String?
+}
+
 struct WatchWarmUpPayload: Codable, Equatable, Sendable {
     var status: String
     var estimatedMinutes: Int
@@ -118,6 +130,8 @@ enum WatchPhoneCommand: String, Codable, Sendable {
     case toggleWarmUp
     /// Skip the warm-up. Never misses the workout.
     case skipWarmUp
+    /// Conditioning **Round done**. `score` carries the completed-round count the Watch saw.
+    case roundDone
 }
 
 struct WatchPhoneMessage: Codable, Sendable {
@@ -154,6 +168,10 @@ struct WatchPhoneMessage: Codable, Sendable {
 
     static func skipWarmUp(workoutId: String) -> WatchPhoneMessage {
         WatchPhoneMessage(command: .skipWarmUp, workoutId: workoutId, score: nil, skipDetails: nil)
+    }
+
+    static func roundDone(workoutId: String, completedRounds: Int) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .roundDone, workoutId: workoutId, score: completedRounds, skipDetails: nil)
     }
 
     func asDictionary() throws -> [String: Any] {

@@ -44,6 +44,14 @@ struct ProgressSession: Equatable, Identifiable {
     var slots: [ProgressSlot] = []
     var warmUpStatus: String? = nil
     var warmUpJSON: String? = nil
+    var conditioningMode: String? = nil
+    var conditioningScore: String? = nil
+
+    var conditioningLine: String? {
+        guard let mode = conditioningMode.flatMap(ConditioningMode.init(rawValue:)),
+              let score = conditioningScore, !score.isEmpty else { return nil }
+        return "\(mode.label) · \(score)"
+    }
 
     var warmUpLine: String? {
         guard let warmUpStatus else { return nil }

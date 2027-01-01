@@ -108,7 +108,8 @@ enum WatchSessionBuilder {
                 newRecords: records.isEmpty ? nil : records.map(\.watchPayload),
                 scalingLine: todayResult?.timeFit == nil ? nil : todayResult?.scalingLine,
                 guided: workout.isCompleted ? nil : guidedPayload(draft: LogDraft.decode(workout.logDraftJSON)),
-                warmup: warmUp.map(watchWarmUp)
+                warmup: warmUp.map(watchWarmUp),
+                conditioning: workout.isCompleted ? nil : conditioningPayload(draft: LogDraft.decode(workout.logDraftJSON))
             )
         }
 
@@ -143,6 +144,19 @@ enum WatchSessionBuilder {
             phase: state.phase,
             restEndsAt: state.restEndsAt,
             setDetail: state.setDetail
+        )
+    }
+
+    static func conditioningPayload(draft: LogDraft?) -> WatchConditioningPayload? {
+        guard let run = draft?.conditioning, run.isActive || run.phase == .scoring || run.phase == .finished else { return nil }
+        return WatchConditioningPayload(
+            modeLabel: run.mode.label,
+            clockStartedAt: (run.phaseStartedAt ?? run.startedAt).map(Date.init(timeIntervalSince1970:)),
+            clockEndsAt: run.phaseEndsAt.map(Date.init(timeIntervalSince1970:)),
+            countsDown: run.mode != .forTime,
+            completedRounds: run.completedRounds,
+            canRoundDone: run.showsRoundDone,
+            scoreLine: run.historyLine
         )
     }
 }

@@ -164,7 +164,7 @@ interface TrainingDao {
         GymEquipmentEntity::class,
         SubstitutionEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -251,8 +251,17 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Conditioning timer score on the session result. */
+        val MIGRATION_7_8 = object : Migration(7, 8) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE session_results ADD COLUMN conditioningMode TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN conditioningScore TEXT")
+                db.execSQL("ALTER TABLE session_results ADD COLUMN conditioningJson TEXT")
+            }
+        }
+
         /** Every migration in order. Each schema change appends one entry and commits its exported schema JSON. */
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
 
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "sweat-buddy.db")

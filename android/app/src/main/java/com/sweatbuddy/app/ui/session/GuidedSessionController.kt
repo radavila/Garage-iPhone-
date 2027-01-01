@@ -39,6 +39,12 @@ class GuidedSessionController(
         } else {
             GuidedNotifier.cancelRestEnd(context)
         }
+        val conditioningEnd = content.conditioningEndsAtMillis
+        if (conditioningEnd != null && conditioningEnd > clock() * 1000) {
+            GuidedNotifier.scheduleConditioningEnd(context, workoutId, conditioningEnd)
+        } else {
+            GuidedNotifier.cancelConditioningEnd(context)
+        }
     }
 
     /** The session was saved or skipped. */
@@ -47,7 +53,7 @@ class GuidedSessionController(
     }
 
     /** Applies a notification action. Returns true when the draft changed. */
-    suspend fun handle(action: String, workoutId: String, setId: String?): Boolean {
+    suspend fun handle(action: String, workoutId: String, setId: String?, completedRounds: Int? = null): Boolean {
         val workout = training.workoutSnapshot(workoutId)?.workout ?: return false
         if (workout.isCompleted) {
             stop()
@@ -64,6 +70,22 @@ class GuidedSessionController(
                     GuidedNotificationContent.from(workout.title, ticked)?.let { GuidedNotifier.showRestDone(context, it) }
                 }
                 ticked to (event != GuidedEvent.NONE)
+            }
+            GuidedNotifier.ACTION_ROUND_DONE -> {
+                val run = draft.conditioning
+                if (run == null) draft to false
+                else {
+                    val (next, applied) = com.sweatbuddy.app.domain.ConditioningTimer.roundDone(run, completedRounds)
+                    draft.copy(conditioning = next) to applied
+                }
+            }
+            GuidedNotifier.ACTION_CONDITIONING_END -> {
+                val run = draft.conditioning
+                if (run == null) draft to false
+                else {
+                    val tick = com.sweatbuddy.app.domain.ConditioningTimer.tick(run, now)
+                    draft.copy(conditioning = tick.run) to (tick.event != com.sweatbuddy.app.domain.ConditioningEvent.NONE)
+                }
             }
             else -> draft to false
         }

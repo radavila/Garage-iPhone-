@@ -18,7 +18,7 @@ struct SessionLiveActivity: Widget {
                             .font(.custom("BarlowCondensed-Bold", size: 16))
                             .foregroundStyle(LiveActivityTheme.primaryText)
                             .lineLimit(1)
-                        Text(setLine(context.state))
+                        Text(context.state.isConditioning ? (context.state.conditioningLabel ?? setLine(context.state)) : setLine(context.state))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(LiveActivityTheme.steel)
                             .lineLimit(1)
@@ -39,7 +39,7 @@ struct SessionLiveActivity: Widget {
                                 .lineLimit(1)
                         }
                         Spacer()
-                        SetDoneButton(attributes: context.attributes, state: context.state)
+                        SessionActionButton(attributes: context.attributes, state: context.state)
                     }
                     .padding(.horizontal, 4)
                 }
@@ -47,7 +47,12 @@ struct SessionLiveActivity: Widget {
                 Image(systemName: "figure.strengthtraining.traditional")
                     .foregroundStyle(LiveActivityTheme.steel)
             } compactTrailing: {
-                if context.state.isResting, !context.isStale, let range = restRange(context.state) {
+                if let range = conditioningRange(context.state), context.state.isConditioning, !context.isStale {
+                    Text(timerInterval: range, countsDown: context.state.conditioningCountsDown ?? true)
+                        .monospacedDigit()
+                        .frame(maxWidth: 52)
+                        .foregroundStyle(LiveActivityTheme.primaryText)
+                } else if context.state.isResting, !context.isStale, let range = restRange(context.state) {
                     Text(timerInterval: range, countsDown: true)
                         .monospacedDigit()
                         .frame(maxWidth: 44)
@@ -58,7 +63,12 @@ struct SessionLiveActivity: Widget {
                         .foregroundStyle(LiveActivityTheme.primaryText)
                 }
             } minimal: {
-                if context.state.isResting, !context.isStale, let range = restRange(context.state) {
+                if let range = conditioningRange(context.state), context.state.isConditioning, !context.isStale {
+                    Text(timerInterval: range, countsDown: context.state.conditioningCountsDown ?? true)
+                        .monospacedDigit()
+                        .font(.caption2)
+                        .foregroundStyle(LiveActivityTheme.primaryText)
+                } else if context.state.isResting, !context.isStale, let range = restRange(context.state) {
                     Text(timerInterval: range, countsDown: true)
                         .monospacedDigit()
                         .font(.caption2)
@@ -95,7 +105,7 @@ private struct SessionLockScreenView: View {
                         .font(.custom("BarlowCondensed-Bold", size: 20))
                         .foregroundStyle(LiveActivityTheme.primaryText)
                         .lineLimit(1)
-                    Text(setLine(state))
+                    Text(state.isConditioning ? conditioningLine(state) : setLine(state))
                         .font(.subheadline.monospacedDigit())
                         .foregroundStyle(LiveActivityTheme.steel)
                         .lineLimit(1)
@@ -109,7 +119,14 @@ private struct SessionLockScreenView: View {
                 Spacer(minLength: 8)
                 RestCountdown(state: state, isStale: context.isStale, size: 34)
             }
-            if state.isResting, !context.isStale, let range = restRange(state) {
+            if state.isConditioning, !context.isStale, let range = conditioningRange(state), state.conditioningCountsDown == true {
+                ProgressView(timerInterval: range, countsDown: true) {
+                    EmptyView()
+                } currentValueLabel: {
+                    EmptyView()
+                }
+                .tint(LiveActivityTheme.accentBright)
+            } else if state.isResting, !context.isStale, let range = restRange(state) {
                 ProgressView(timerInterval: range, countsDown: true) {
                     EmptyView()
                 } currentValueLabel: {
@@ -119,7 +136,7 @@ private struct SessionLockScreenView: View {
             }
             HStack {
                 Spacer()
-                SetDoneButton(attributes: context.attributes, state: state)
+                SessionActionButton(attributes: context.attributes, state: state)
             }
         }
         .padding(16)
@@ -137,6 +154,19 @@ private struct RestCountdown: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: size * 0.8))
                 .foregroundStyle(LiveActivityTheme.success)
+        } else if state.isConditioning, !isStale, let range = conditioningRange(state) {
+            VStack(alignment: .trailing, spacing: 0) {
+                if showsLabel {
+                    Text(state.conditioningCountsDown == true ? "TIMER" : "TIME")
+                        .font(.caption2.weight(.bold))
+                        .foregroundStyle(LiveActivityTheme.steel)
+                }
+                Text(timerInterval: range, countsDown: state.conditioningCountsDown ?? true)
+                    .font(.custom("BarlowCondensed-Bold", size: size).monospacedDigit())
+                    .foregroundStyle(LiveActivityTheme.accentBright)
+                    .multilineTextAlignment(.trailing)
+                    .frame(maxWidth: size * 3, alignment: .trailing)
+            }
         } else if state.isResting, !isStale, let range = restRange(state) {
             VStack(alignment: .trailing, spacing: 0) {
                 if showsLabel {
@@ -158,12 +188,23 @@ private struct RestCountdown: View {
     }
 }
 
-private struct SetDoneButton: View {
+private struct SessionActionButton: View {
     let attributes: SessionActivityAttributes
     let state: SessionActivityAttributes.ContentState
 
     var body: some View {
-        if let setId = state.setId {
+        if state.conditioningCanRoundDone == true {
+            Button(intent: ConditioningRoundDoneIntent(
+                workoutId: attributes.workoutId,
+                completedRounds: state.conditioningCompletedRounds ?? 0
+            )) {
+                Label("Round done", systemImage: "checkmark")
+                    .font(.custom("Barlow-ExtraBold", size: 14))
+                    .foregroundStyle(.white)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(LiveActivityTheme.accent)
+        } else if let setId = state.setId {
             Button(intent: GuidedSetDoneIntent(workoutId: attributes.workoutId, setId: setId)) {
                 Label("Set done", systemImage: "checkmark")
                     .font(.custom("Barlow-ExtraBold", size: 14))
@@ -171,6 +212,10 @@ private struct SetDoneButton: View {
             }
             .buttonStyle(.borderedProminent)
             .tint(LiveActivityTheme.accent)
+        } else if state.isConditioning {
+            Text("Timer running · finish in the app")
+                .font(.caption)
+                .foregroundStyle(LiveActivityTheme.steel)
         } else {
             Text("All sets done · finish in the app")
                 .font(.caption)
@@ -189,6 +234,24 @@ private func restRange(_ state: SessionActivityAttributes.ContentState) -> Close
     guard let end = state.restEndsAt else { return nil }
     let start = min(state.restStartedAt ?? end, end)
     return start...end
+}
+
+private func conditioningRange(_ state: SessionActivityAttributes.ContentState) -> ClosedRange<Date>? {
+    guard state.isConditioning else { return nil }
+    if state.conditioningCountsDown == false, let start = state.conditioningClockStartedAt {
+        return start...start.addingTimeInterval(24 * 60 * 60)
+    }
+    guard let end = state.conditioningClockEndsAt else { return nil }
+    let start = min(state.conditioningClockStartedAt ?? end, end)
+    return start...end
+}
+
+private func conditioningLine(_ state: SessionActivityAttributes.ContentState) -> String {
+    let label = state.conditioningLabel ?? "Timer"
+    if let rounds = state.conditioningCompletedRounds, state.conditioningCanRoundDone == true {
+        return "\(label) · \(rounds) rounds"
+    }
+    return label
 }
 
 private enum LiveActivityTheme {

@@ -34,6 +34,12 @@ data class GuidedNotificationContent(
     val finished: Boolean,
     /** `Next set: 1. Back squat` for the rest-done alert. */
     val nextSetLine: String,
+    val conditioningRunning: Boolean = false,
+    val conditioningCanRoundDone: Boolean = false,
+    val conditioningCompletedRounds: Int = 0,
+    val conditioningEndsAtMillis: Long? = null,
+    val conditioningCountsDown: Boolean = true,
+    val conditioningStartedAtMillis: Long? = null,
 ) {
     companion object {
         fun from(workoutTitle: String, draft: LogDraft): GuidedNotificationContent? {
@@ -46,13 +52,23 @@ data class GuidedNotificationContent(
             val set = setIndex?.let { slot.sets[it] }
             val setLine = if (finished) "All sets done" else "Set ${(setIndex ?: slot.sets.lastIndex) + 1} of ${slot.sets.size}"
             val parts = listOfNotNull(setLine, set?.let(::detail)?.takeIf { !finished }, workoutTitle)
+            val timer = draft.conditioning?.takeIf { it.isActive || it.phase == com.sweatbuddy.app.domain.ConditioningPhase.SCORING }
+            val timerParts = timer?.let {
+                listOf(it.mode.label, "${it.completedRounds} rounds")
+            }
             return GuidedNotificationContent(
-                title = "${slot.position}. ${slot.movementName}",
-                text = parts.joinToString(" · "),
-                setId = if (finished) null else set?.id,
-                restEndsAtMillis = progress.restEndsAt?.takeIf { progress.phase == GuidedPhase.REST }?.let { (it * 1000).toLong() },
+                title = timer?.mode?.label ?: "${slot.position}. ${slot.movementName}",
+                text = (timerParts ?: parts).joinToString(" · "),
+                setId = if (finished || timer?.showsRoundDone == true) null else set?.id,
+                restEndsAtMillis = progress.restEndsAt?.takeIf { progress.phase == GuidedPhase.REST && timer == null }?.let { (it * 1000).toLong() },
                 finished = finished,
                 nextSetLine = "Next set: ${slot.position}. ${slot.movementName}",
+                conditioningRunning = timer != null,
+                conditioningCanRoundDone = timer?.showsRoundDone == true,
+                conditioningCompletedRounds = timer?.completedRounds ?: 0,
+                conditioningEndsAtMillis = timer?.phaseEndsAt?.let { (it * 1000).toLong() },
+                conditioningCountsDown = timer?.mode != com.sweatbuddy.app.domain.ConditioningMode.FOR_TIME,
+                conditioningStartedAtMillis = (timer?.phaseStartedAt ?: timer?.startedAt)?.let { (it * 1000).toLong() },
             )
         }
 
@@ -83,13 +99,18 @@ object GuidedNotifier {
     const val ACTION_SET_DONE = "com.sweatbuddy.app.guided.SET_DONE"
     const val ACTION_SKIP_REST = "com.sweatbuddy.app.guided.SKIP_REST"
     const val ACTION_REST_END = "com.sweatbuddy.app.guided.REST_END"
+    const val ACTION_ROUND_DONE = "com.sweatbuddy.app.guided.ROUND_DONE"
+    const val ACTION_CONDITIONING_END = "com.sweatbuddy.app.guided.CONDITIONING_END"
     const val EXTRA_WORKOUT_ID = "workoutId"
     const val EXTRA_SET_ID = "setId"
+    const val EXTRA_COMPLETED_ROUNDS = "completedRounds"
 
     private const val REQUEST_SET_DONE = 1
     private const val REQUEST_SKIP_REST = 2
     private const val REQUEST_REST_END = 3
     private const val REQUEST_OPEN = 4
+    private const val REQUEST_ROUND_DONE = 5
+    private const val REQUEST_CONDITIONING_END = 6
 
     fun ensureChannels(context: Context) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
@@ -122,11 +143,28 @@ object GuidedNotifier {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setContentIntent(openApp(context))
         val restEnds = content.restEndsAtMillis
-        if (restEnds != null) {
-            builder.setWhen(restEnds).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
-            builder.setSubText("Rest")
-        } else {
-            builder.setShowWhen(false)
+        val conditioningEnd = content.conditioningEndsAtMillis
+        when {
+            content.conditioningRunning && conditioningEnd != null && content.conditioningCountsDown -> {
+                builder.setWhen(conditioningEnd).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                builder.setSubText(content.title)
+            }
+            content.conditioningRunning && content.conditioningStartedAtMillis != null && !content.conditioningCountsDown -> {
+                builder.setWhen(content.conditioningStartedAtMillis).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(false)
+                builder.setSubText(content.title)
+            }
+            restEnds != null -> {
+                builder.setWhen(restEnds).setShowWhen(true).setUsesChronometer(true).setChronometerCountDown(true)
+                builder.setSubText("Rest")
+            }
+            else -> builder.setShowWhen(false)
+        }
+        if (content.conditioningCanRoundDone) {
+            builder.addAction(
+                0,
+                "Round done",
+                roundDoneIntent(context, workoutId, content.conditioningCompletedRounds),
+            )
         }
         content.setId?.let { setId ->
             builder.addAction(0, "Set done", actionIntent(context, ACTION_SET_DONE, workoutId, setId, REQUEST_SET_DONE))
@@ -178,8 +216,31 @@ object GuidedNotifier {
         alarms.cancel(actionIntent(context, ACTION_REST_END, "", null, REQUEST_REST_END))
     }
 
+    fun scheduleConditioningEnd(context: Context, workoutId: String, atMillis: Long) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        alarms.setAndAllowWhileIdle(
+            AlarmManager.RTC_WAKEUP,
+            atMillis,
+            actionIntent(context, ACTION_CONDITIONING_END, workoutId, null, REQUEST_CONDITIONING_END),
+        )
+    }
+
+    fun cancelConditioningEnd(context: Context) {
+        val alarms = context.getSystemService(AlarmManager::class.java) ?: return
+        alarms.cancel(actionIntent(context, ACTION_CONDITIONING_END, "", null, REQUEST_CONDITIONING_END))
+    }
+
+    private fun roundDoneIntent(context: Context, workoutId: String, completedRounds: Int): PendingIntent {
+        val intent = Intent(context, GuidedActionReceiver::class.java)
+            .setAction(ACTION_ROUND_DONE)
+            .putExtra(EXTRA_WORKOUT_ID, workoutId)
+            .putExtra(EXTRA_COMPLETED_ROUNDS, completedRounds)
+        return PendingIntent.getBroadcast(context, REQUEST_ROUND_DONE, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+    }
+
     fun cancelAll(context: Context) {
         cancelRestEnd(context)
+        cancelConditioningEnd(context)
         NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
         NotificationManagerCompat.from(context).cancel(REST_DONE_ID)
     }

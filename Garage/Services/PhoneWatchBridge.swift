@@ -81,6 +81,14 @@ final class PhoneWatchBridge: NSObject, ObservableObject {
             publishTodayIfPossible()
             return ["ok": true, "command": message.command.rawValue]
 
+        case .roundDone:
+            let applied = GuidedSessionCenter.shared.roundDoneExternally(
+                workoutId: message.workoutId,
+                expectedCompleted: message.score ?? -1
+            )
+            publishTodayIfPossible()
+            return ["ok": true, "command": message.command.rawValue, "applied": applied]
+
         case .completeSet:
             guard let setId = message.setId else {
                 return ["ok": false, "error": "missing_set"]

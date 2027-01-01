@@ -204,6 +204,31 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate7To8AddsConditioningColumns() {
+        helper.createDatabase(DB_NAME_7_8, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(
+            DB_NAME_7_8,
+            7,
+            true,
+            AppDatabase.MIGRATION_1_2,
+            AppDatabase.MIGRATION_2_3,
+            AppDatabase.MIGRATION_3_4,
+            AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6,
+            AppDatabase.MIGRATION_6_7,
+        ).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_7_8, 8, true, AppDatabase.MIGRATION_7_8)
+        db.query("SELECT conditioningMode, conditioningScore, conditioningJson FROM session_results WHERE id = 'r1'").use { cursor ->
+            cursor.moveToFirst()
+            assertTrue(cursor.isNull(0))
+            assertTrue(cursor.isNull(1))
+            assertTrue(cursor.isNull(2))
+        }
+        db.close()
+    }
+
+    @Test
     fun version1DatabaseOpensOnLatestThroughAllMigrations() {
         helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
 
@@ -254,6 +279,7 @@ class MigrationTest {
         const val DB_NAME_4_5 = "migration-4-5-test.db"
         const val DB_NAME_5_6 = "migration-5-6-test.db"
         const val DB_NAME_6_7 = "migration-6-7-test.db"
+        const val DB_NAME_7_8 = "migration-7-8-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }
