@@ -87,7 +87,7 @@ internal fun SetRow(
                 Modifier.fillMaxSize().background(Color(0xFFB3261E), RoundedCornerShape(10.dp)).padding(end = 16.dp),
                 contentAlignment = Alignment.CenterEnd,
             ) {
-                Icon(Icons.Outlined.Delete, contentDescription = null, tint = Color.White)
+                Icon(Icons.Outlined.Delete, contentDescription = null, tint = SweatColors.primaryText)
             }
         },
         modifier = Modifier.semantics {
@@ -152,7 +152,7 @@ internal fun SetRow(
                     Icon(
                         if (entry.isCompleted) Icons.Filled.CheckCircle else Icons.Outlined.Circle,
                         contentDescription = if (entry.isCompleted) "Set $index done" else "Mark set $index done",
-                        tint = if (entry.isCompleted) SweatColors.steelBright else SweatColors.mutedText,
+                        tint = if (entry.isCompleted) SweatColors.success else SweatColors.mutedText,
                     )
                 }
             }
@@ -298,7 +298,7 @@ private fun BoxedField(
         value = value,
         onValueChange = onChange,
         singleLine = true,
-        textStyle = TextStyle(color = Color.White, fontSize = 14.sp, textAlign = TextAlign.Center),
+        textStyle = TextStyle(color = SweatColors.primaryText, fontSize = 14.sp, textAlign = TextAlign.Center),
         keyboardOptions = KeyboardOptions(keyboardType = keyboard),
         modifier = Modifier
             .width(width)

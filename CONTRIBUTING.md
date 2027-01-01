@@ -37,4 +37,4 @@ Full commands and checklists: [docs/testing.md](./docs/testing.md).
 - **Room:** one migration per schema change, appended to `AppDatabase.ALL_MIGRATIONS`, with the exported `android/app/schemas/…/<version>.json` committed and a `MigrationTest` case. If two pull requests claim the same version, the later merge renumbers.
 - **Structure:** add a feature's Android screens, ViewModel, and DAO in new files under `ui/<feature>/` and `data/` instead of growing `MainShell.kt`, `AppViewModel.kt`, or `TrainingRepository.kt`.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md), and [docs/mockups.md](./docs/mockups.md) (Phase 0 screenshots under `docs/screenshots/`) for structure and design references.
+See [ARCHITECTURE.md](./ARCHITECTURE.md), [docs/phases.md](./docs/phases.md), and [docs/mockups.md](./docs/mockups.md) for structure and design references. Visual tokens live in `Garage/Theme/GarageTheme.swift` and Android `ui/theme/Theme.kt`. Live screenshots are under `docs/screenshots/`.

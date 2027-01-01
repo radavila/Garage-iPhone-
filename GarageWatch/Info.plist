@@ -8,5 +8,15 @@
 	<string>com.garage.Garage</string>
 	<key>WKRunsIndependentlyOfCompanionApp</key>
 	<false/>
+	<key>UIAppFonts</key>
+	<array>
+		<string>Barlow-Regular.ttf</string>
+		<string>Barlow-Medium.ttf</string>
+		<string>Barlow-SemiBold.ttf</string>
+		<string>Barlow-Bold.ttf</string>
+		<string>Barlow-ExtraBold.ttf</string>
+		<string>BarlowCondensed-Bold.ttf</string>
+		<string>BarlowCondensed-ExtraBold.ttf</string>
+	</array>
 </dict>
 </plist>

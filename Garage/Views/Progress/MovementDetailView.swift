@@ -13,7 +13,7 @@ struct MovementDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(detail.row.movementName)
                         .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text("\(detail.row.pattern.capitalized) · \(filterLabel)")
                         .font(.subheadline)
                         .foregroundStyle(GarageTheme.secondaryText)
@@ -55,7 +55,7 @@ struct MovementDetailView: View {
                     if let last = detail.points.last {
                         Text(detail.valueText(last.value))
                             .font(.title3.weight(.bold).monospacedDigit())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                     }
                 }
 

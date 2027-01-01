@@ -1,6 +1,6 @@
 # Apple Watch companion
 
-Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iPhone app. The Watch display name is **Sweat Buddy**. The phone remains the SwiftData source of truth; the Watch mirrors today’s adapted session over **WatchConnectivity**. Internal scheme, target, and bundle IDs stay `Garage` / `GarageWatch` / `com.garage.Garage`.
+Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iPhone app. The Watch display name is **Sweat Buddy**. Watch chrome follows the same coal / orange tokens as the phone (`WatchTheme`), with Barlow Condensed for the wordmark, session title, and rest countdown. The phone remains the SwiftData source of truth; the Watch mirrors today’s adapted session over **WatchConnectivity**. Internal scheme, target, and bundle IDs stay `Garage` / `GarageWatch` / `com.garage.Garage`.
 
 ## What the Watch shows
 

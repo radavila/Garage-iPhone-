@@ -19,14 +19,14 @@ struct CoachImportView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Coach import")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("Paste a Sweat Buddy coach JSON plan or import a `.json` file. Local data is kept by default — preview conflicts, then confirm. Health data is never imported.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
 
             TextEditor(text: $pasteText)
                 .font(.system(.footnote, design: .monospaced))
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
                 .scrollContentBackground(.hidden)
                 .frame(minHeight: 110)
                 .padding(10)
@@ -68,12 +68,12 @@ struct CoachImportView: View {
                         HStack(alignment: .top, spacing: 10) {
                             Image(systemName: policy == option ? "checkmark.circle.fill" : "circle")
                                 .foregroundStyle(
-                                    policy == option ? GarageTheme.steelBright : GarageTheme.mutedText
+                                    policy == option ? GarageTheme.success : GarageTheme.mutedText
                                 )
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(option.label)
                                     .font(.subheadline.weight(.semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(GarageTheme.primaryText)
                                 Text(option.detail)
                                     .font(.caption)
                                     .foregroundStyle(GarageTheme.secondaryText)
@@ -92,13 +92,14 @@ struct CoachImportView: View {
                 runPreview()
             } label: {
                 Text(isBusy ? "Working…" : "Preview import")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GarageTheme.body(16, weight: .heavy))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
                     .padding(.vertical, 12)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(GarageTheme.steelAccent)
+                        RoundedRectangle(cornerRadius: GarageTheme.buttonRadius, style: .continuous)
+                            .fill(GarageTheme.accent)
                     )
             }
             .buttonStyle(.plain)
@@ -163,7 +164,7 @@ struct CoachImportView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(item.title)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                         Text(item.detail)
                             .font(.caption2)
                             .foregroundStyle(GarageTheme.mutedText)
@@ -181,7 +182,7 @@ struct CoachImportView: View {
             } label: {
                 Text(confirmTitle(for: preview))
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(
@@ -219,12 +220,12 @@ struct CoachImportView: View {
     private func labelChip(title: String, systemImage: String) -> some View {
         Label(title, systemImage: systemImage)
             .font(.caption.weight(.semibold))
-            .foregroundStyle(.white)
+            .foregroundStyle(GarageTheme.primaryText)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(GarageTheme.divider, lineWidth: 1)
+                    .stroke(GarageTheme.controlBorder, lineWidth: 1)
             )
     }
 

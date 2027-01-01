@@ -19,17 +19,16 @@ struct GarageLoadingView: View {
                     .accessibilityLabel("Sweat Buddy")
 
                 Text("Loading your training")
-                    .font(.subheadline)
+                    .font(GarageTheme.body(14))
                     .foregroundStyle(GarageTheme.secondaryText)
                     .opacity(wordmarkVisible ? 1 : 0)
 
-                // Steel progress rail — intentional motion, not noise
                 ZStack(alignment: .leading) {
                     Capsule()
-                        .fill(Color.white.opacity(0.08))
+                        .fill(GarageTheme.progressTrack)
                         .frame(width: 160, height: 3)
                     Capsule()
-                        .fill(GarageTheme.steelBright.opacity(pulse ? 0.95 : 0.55))
+                        .fill(GarageTheme.accentBright.opacity(pulse ? 0.95 : 0.55))
                         .frame(width: 160 * barProgress, height: 3)
                 }
                 .opacity(wordmarkVisible ? 1 : 0)

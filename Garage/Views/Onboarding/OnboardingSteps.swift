@@ -123,7 +123,7 @@ struct OnboardingGymStep: View {
                                 .stroke(GarageTheme.divider, lineWidth: 1)
                         )
                 )
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
                 .accessibilityIdentifier("onboarding-gym-name")
         }
 
@@ -146,7 +146,7 @@ struct OnboardingGymStep: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Check equipment (optional)")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text("\(choices.equipmentKeys.count) of \(catalog.count) selected. Edit details later in Gyms.")
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)
@@ -184,7 +184,7 @@ struct OnboardingGymStep: View {
         } label: {
             HStack(spacing: 6) {
                 Image(systemName: isOn ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isOn ? GarageTheme.steelBright : GarageTheme.mutedText)
+                    .foregroundStyle(isOn ? GarageTheme.success : GarageTheme.mutedText)
                 Text(item.name)
                     .font(.footnote.weight(isOn ? .semibold : .regular))
                     .foregroundStyle(isOn ? .white : GarageTheme.secondaryText)
@@ -271,7 +271,7 @@ struct OnboardingScheduleStep: View {
 
             Text("Usual session length")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
                 .padding(.top, 8)
 
             ForEach(TimeBias.allCases) { bias in
@@ -317,9 +317,9 @@ struct OnboardingHeading: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title)
-                .font(.system(size: 28, weight: .bold))
-                .foregroundStyle(.white)
+            Text(title.uppercased())
+                .font(GarageTheme.display(28, weight: .heavy))
+                .foregroundStyle(GarageTheme.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Text(detail)
                 .font(.subheadline)
@@ -339,12 +339,12 @@ struct OnboardingOptionCard: View {
         Button(action: action) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
-                    .foregroundStyle(isSelected ? GarageTheme.steelBright : GarageTheme.mutedText)
+                    .foregroundStyle(isSelected ? GarageTheme.success : GarageTheme.mutedText)
                     .font(.title3)
                 VStack(alignment: .leading, spacing: 4) {
                     Text(title)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)

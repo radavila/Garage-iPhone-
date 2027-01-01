@@ -188,7 +188,7 @@ struct GuidedSessionView: View {
             VStack(spacing: 2) {
                 Text(workout.title)
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .lineLimit(1)
                 if let index = slotIndex {
                     Text("Slot \(index + 1) of \(draft.slots.count)")
@@ -240,9 +240,9 @@ struct GuidedSessionView: View {
     private func slotHeader(_ slot: SlotLogDraft) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text("\(slot.position). \(slot.movementName)")
-                    .font(.system(size: 28, weight: .bold))
-                    .foregroundStyle(.white)
+                Text("\(slot.position). \(slot.movementName)".uppercased())
+                    .font(GarageTheme.display(28, weight: .heavy))
+                    .foregroundStyle(GarageTheme.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 8)
                 Text(slot.pattern.uppercased())
@@ -288,7 +288,7 @@ struct GuidedSessionView: View {
                 .foregroundStyle(GarageTheme.mutedText)
             Text("\(slot.position). \(slot.movementName)")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Spacer()
             Text(slot.plannedPrescription)
                 .font(.caption.monospacedDigit())
@@ -368,7 +368,7 @@ struct GuidedSessionView: View {
                 .foregroundStyle(GarageTheme.steelBright)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(Capsule().stroke(GarageTheme.divider, lineWidth: 1))
+                .background(Capsule().stroke(GarageTheme.controlBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
     }

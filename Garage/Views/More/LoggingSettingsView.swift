@@ -14,7 +14,7 @@ struct LoggingSettingsView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Logging")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("Effort on each set is optional. It is saved the same way whichever scale you pick, so you can switch any time.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -25,12 +25,12 @@ struct LoggingSettingsView: View {
                 } label: {
                     HStack(alignment: .top, spacing: 12) {
                         Image(systemName: active == option ? "checkmark.circle.fill" : "circle")
-                            .foregroundStyle(active == option ? GarageTheme.steelBright : GarageTheme.mutedText)
+                            .foregroundStyle(active == option ? GarageTheme.success : GarageTheme.mutedText)
                             .font(.title3)
                         VStack(alignment: .leading, spacing: 4) {
                             Text(option.label)
                                 .font(.body.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(GarageTheme.primaryText)
                             Text(option.detail)
                                 .font(.caption)
                                 .foregroundStyle(GarageTheme.secondaryText)

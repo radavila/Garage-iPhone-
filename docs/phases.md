@@ -22,7 +22,8 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **11. Set-level logging** | Sets, effort, last time, drafts, optional score; Watch **Last:** line | Shipped (#24) |
 | **12. Guided session (in-app)** | **Start session** on Today: one slot at a time, set checklist, rest timer by methodology, plate math from the gym's **Bar weights** and plates, Equipment taken in the session; iPhone and Android | Shipped (#25) |
 | **13. Progress** | Fifth tab: history and session detail, PR board with estimated 1RM, per-movement charts, weekly volume by pattern, gym / range / pattern filters, older free-text logs read as **from notes**; iPhone and Android | Shipped (#26) |
-| **14. Guided session outside the app** | iPhone Live Activity (Lock Screen, Dynamic Island) with **Set done**, Android ongoing rest notification with **Set done** / **Skip rest**, Watch guided card with **Set done**; barbell prescriptions without plate-size stamps | This change |
+| **14. Guided session outside the app** | iPhone Live Activity (Lock Screen, Dynamic Island) with **Set done**, Android ongoing rest notification with **Set done** / **Skip rest**, Watch guided card with **Set done**; barbell prescriptions without plate-size stamps | Shipped (#27) |
+| **15. Design restyle** | Coal / orange tokens, Barlow Condensed and Barlow, shared buttons and cards on iPhone, Watch, Live Activity, and Android | This change |
 | **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant
@@ -31,7 +32,7 @@ Native iPhone + Watch companion, SwiftUI + SwiftData (phone), local-first. Andro
 
 ## Design references
 
-Phase 0 mockups: [mockups.md](./mockups.md) · [screenshots/](./screenshots/) · also embedded in the root [README](../README.md).
+Phase 0 mockups: [mockups.md](./mockups.md) · [screenshots/](./screenshots/) · also embedded in the root [README](../README.md). Live UI uses the coal / orange design system from GitHub issue #33 (`GarageTheme`, Android `Theme.kt`, Barlow / Barlow Condensed).
 
 Coach import schema: [coach-import-schema.md](./coach-import-schema.md) · [examples/coach-import-sample.json](./examples/coach-import-sample.json).
 

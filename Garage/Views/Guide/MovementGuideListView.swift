@@ -33,7 +33,7 @@ struct MovementGuideListView: View {
                                     PatternArtView(pattern: pattern, size: 32)
                                     Text(pattern.label.capitalized)
                                         .font(.headline)
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(GarageTheme.primaryText)
                                 }
                                 .padding(.bottom, 6)
                                 ForEach(rows, id: \.key) { movement in
@@ -42,7 +42,7 @@ struct MovementGuideListView: View {
                                     } label: {
                                         HStack {
                                             Text(movement.name)
-                                                .foregroundStyle(.white)
+                                                .foregroundStyle(GarageTheme.primaryText)
                                             Spacer()
                                             Image(systemName: "chevron.right")
                                                 .font(.caption.weight(.semibold))

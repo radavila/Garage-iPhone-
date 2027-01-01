@@ -48,7 +48,7 @@ struct SetRowView: View {
                     .labelStyle(.iconOnly)
                     .frame(width: revealWidth - 8, height: 40)
                     .background(RoundedRectangle(cornerRadius: 10).fill(Color.red.opacity(0.8)))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
             }
             .opacity(offset < 0 ? 1 : 0)
             .accessibilityHidden(offset == 0)
@@ -123,7 +123,7 @@ struct SetRowView: View {
             } label: {
                 Image(systemName: entry.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
-                    .foregroundStyle(entry.isCompleted ? GarageTheme.steelBright : GarageTheme.mutedText)
+                    .foregroundStyle(entry.isCompleted ? GarageTheme.success : GarageTheme.mutedText)
             }
             .buttonStyle(.plain)
             .accessibilityLabel(entry.isCompleted ? "Set \(index) done" : "Mark set \(index) done")
@@ -161,10 +161,14 @@ struct SetRowView: View {
             Text(entry.rpe.map { effortScale.label(forRPE: $0) } ?? effortPlaceholder)
                 .font(.caption2.weight(.semibold))
                 .lineLimit(1)
-                .foregroundStyle(entry.rpe == nil ? GarageTheme.mutedText : GarageTheme.steelBright)
+                .foregroundStyle(entry.rpe == nil ? GarageTheme.mutedText : GarageTheme.background)
                 .frame(width: 52)
                 .padding(.vertical, 5)
-                .background(Capsule().stroke(GarageTheme.divider, lineWidth: 1))
+                .background(
+                    Capsule()
+                        .fill(entry.rpe == nil ? Color.clear : GarageTheme.primaryText)
+                        .overlay(Capsule().stroke(entry.rpe == nil ? GarageTheme.controlBorder : Color.clear, lineWidth: 1))
+                )
         }
         .accessibilityLabel("Set \(index) effort")
     }
@@ -194,7 +198,7 @@ struct SetRowView: View {
             .keyboardType(keyboard)
             .multilineTextAlignment(.center)
             .font(.subheadline.monospacedDigit())
-            .foregroundStyle(.white)
+            .foregroundStyle(GarageTheme.primaryText)
             .frame(width: width)
             .padding(.vertical, 7)
             .background(LogFieldBackground())

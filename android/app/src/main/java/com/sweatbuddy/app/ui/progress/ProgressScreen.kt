@@ -123,13 +123,13 @@ private fun ProgressHome(
     ) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Wordmark() }
         Column {
-            Text("Progress", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+            Text("PROGRESS", color = SweatColors.primaryText, style = com.sweatbuddy.app.ui.theme.SweatType.display)
             Text("History, records, and trends", color = SweatColors.secondaryText)
         }
         if (!state.loaded) return@Column
         if (!state.hasLogs) {
             ProgressCard(Modifier.testTag("progress-empty")) {
-                Text("Nothing logged yet", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Nothing logged yet", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text(
                     "Finish a session from Today and log your sets. Your history, personal records, estimated 1RM, and weekly charts appear here after the first log.",
                     color = SweatColors.secondaryText,
@@ -142,7 +142,7 @@ private fun ProgressHome(
         FilterRow(state, viewModel)
         if (state.filtered.isEmpty()) {
             ProgressCard {
-                Text("No logs match", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("No logs match", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text("Try another gym, a longer range, or All patterns.", color = SweatColors.secondaryText, fontSize = 14.sp)
             }
             return@Column
@@ -169,7 +169,7 @@ internal fun ProgressCard(modifier: Modifier = Modifier, content: @Composable Co
 @Composable
 internal fun SectionTitle(title: String, detail: String? = null) {
     Column {
-        Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+        Text(title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
         if (detail != null) Text(detail, color = SweatColors.secondaryText, fontSize = 13.sp)
     }
 }
@@ -203,7 +203,7 @@ private fun SummaryCard(summary: ProgressWeekSummary) {
 @Composable
 private fun Stat(value: String, label: String, modifier: Modifier) {
     Column(modifier) {
-        Text(value, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(value, color = SweatColors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(label, color = SweatColors.secondaryText, fontSize = 12.sp)
     }
 }
@@ -240,13 +240,13 @@ private fun FilterChip(text: String, active: Boolean, tag: String, options: List
     Box {
         Text(
             "$text ▾",
-            color = if (active) Color.White else SweatColors.steelBright,
+            color = if (active) Color.White else SweatColors.primaryText,
             fontWeight = FontWeight.SemiBold,
             fontSize = 14.sp,
             modifier = Modifier
-                .border(1.dp, SweatColors.divider, RoundedCornerShape(50))
+                .border(1.dp, if (active) Color.Transparent else SweatColors.controlBorder, RoundedCornerShape(50))
                 .background(
-                    if (active) SweatColors.steelAccent.copy(alpha = 0.55f) else SweatColors.charcoalMid,
+                    if (active) SweatColors.accent else Color.Transparent,
                     RoundedCornerShape(50),
                 )
                 .clickable { expanded = true }
@@ -293,7 +293,7 @@ internal fun BoardRowCard(row: ProgressBoardRow, modifier: Modifier = Modifier, 
     }
     ProgressCard(modifier) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(row.movementName, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(row.movementName, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(row.pattern.uppercase(), color = ProgressPalette.color(row.pattern), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             if (showsChevron) Text("  ›", color = SweatColors.mutedText)
         }
@@ -302,7 +302,7 @@ internal fun BoardRowCard(row: ProgressBoardRow, modifier: Modifier = Modifier, 
                 pair.forEach { (label, value) ->
                     Column(Modifier.weight(1f)) {
                         Text(label, color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        Text(value.text, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
+                        Text(value.text, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
                         if (value.isEstimated) FromNotesBadge()
                     }
                 }
@@ -358,7 +358,7 @@ private fun HistoryRow(session: ProgressSession, gymName: String, modifier: Modi
     val meta = listOfNotNull(ProgressText.day(session.loggedAt), gymName, ProgressText.duration(session.durationSeconds)).joinToString(" · ")
     ProgressCard(modifier) {
         Row(Modifier.fillMaxWidth()) {
-            Text(session.title, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(session.title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text("›", color = SweatColors.mutedText)
         }
         Text(meta, color = SweatColors.secondaryText, fontSize = 12.sp)
@@ -366,7 +366,7 @@ private fun HistoryRow(session: ProgressSession, gymName: String, modifier: Modi
         lines.forEach { line ->
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(line.movementName, color = SweatColors.steelBright, fontSize = 14.sp)
-                Text(line.summary, color = Color.White, fontSize = 14.sp, maxLines = 1)
+                Text(line.summary, color = SweatColors.primaryText, fontSize = 14.sp, maxLines = 1)
                 if (line.isFromNotes) FromNotesBadge()
             }
         }

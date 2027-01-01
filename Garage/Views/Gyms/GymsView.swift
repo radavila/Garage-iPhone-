@@ -40,7 +40,7 @@ struct GymsView: View {
                             .frame(maxWidth: .infinity)
                         Text("Gyms")
                             .font(.title2.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                     }
 
                     if orderedGyms.isEmpty {
@@ -102,7 +102,7 @@ struct GymsView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(gym.name)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
 
                 if gym.isDefault {
                     Text("Default")

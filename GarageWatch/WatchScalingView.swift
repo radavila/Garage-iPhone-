@@ -10,7 +10,7 @@ struct WatchScalingView: View {
             VStack(alignment: .leading, spacing: 10) {
                 Text("Scaling")
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(WatchTheme.primaryText)
                 Text(line)
                     .font(.caption)
                     .foregroundStyle(WatchTheme.secondaryText)

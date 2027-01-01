@@ -90,7 +90,7 @@ struct LogResultsView: View {
                 .frame(maxWidth: .infinity)
             Text("Log results")
                 .font(.title2.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("\(workout.title) · \(dayLabel)")
                 .font(.subheadline)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -101,9 +101,9 @@ struct LogResultsView: View {
         VStack(spacing: 6) {
             TextField("—", text: $draft.scoreText)
                 .keyboardType(.numberPad)
-                .font(.system(size: 56, weight: .bold, design: .rounded))
+                .font(GarageTheme.stat(46))
                 .multilineTextAlignment(.center)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
                 .frame(maxWidth: .infinity)
                 .onChange(of: draft.scoreText) { _, newValue in
                     let digits = String(newValue.filter(\.isNumber).prefix(3))

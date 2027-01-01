@@ -66,7 +66,7 @@ struct CreateGymSheet: View {
                                         .stroke(GarageTheme.divider, lineWidth: 1)
                                 )
                         )
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                 }
 
                 GaragePrimaryButton(title: "Create gym") {

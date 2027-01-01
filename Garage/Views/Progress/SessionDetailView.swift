@@ -21,7 +21,7 @@ struct SessionDetailView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(session.title)
                         .font(.largeTitle.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text(meta.joined(separator: " · "))
                         .font(.subheadline)
                         .foregroundStyle(GarageTheme.secondaryText)
@@ -48,7 +48,7 @@ struct SessionDetailView: View {
                             .foregroundStyle(GarageTheme.mutedText)
                         Text(session.notes)
                             .font(.subheadline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                     }
                 }
 
@@ -72,7 +72,7 @@ struct SessionDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(slot.position). \(slot.movementName)")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Spacer()
                 Text(slot.pattern.uppercased())
                     .font(.caption2.weight(.semibold))
@@ -91,7 +91,7 @@ struct SessionDetailView: View {
                     HStack(spacing: 8) {
                         Text(slot.summary)
                             .font(.subheadline.monospacedDigit())
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                         FromNotesBadge()
                     }
                     Text("Logged as text before set-level logging. Records and charts read it as an estimate.")
@@ -108,7 +108,7 @@ struct SessionDetailView: View {
                                 .frame(width: 44, alignment: .leading)
                             Text(ProgressFormat.setLine(set, effortScale: effortScale))
                                 .font(.subheadline.monospacedDigit())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(GarageTheme.primaryText)
                         }
                     }
                 }

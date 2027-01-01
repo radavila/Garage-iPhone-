@@ -33,7 +33,7 @@ internal fun GlossaryDialog(onDismiss: () -> Unit) {
         ) {
             catalog.glossary.forEach { term ->
                 Column(Modifier.padding(vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(term.term, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                    Text(term.term, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                     Text(term.definition, color = SweatColors.secondaryText, fontSize = 14.sp)
                 }
                 HorizontalDivider(color = SweatColors.divider)

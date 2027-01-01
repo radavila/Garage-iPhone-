@@ -9,8 +9,8 @@ User-facing product name: **Sweat Buddy**. Internal repo, Xcode, bundle, and Clo
 - [movement-guide-content.md](./movement-guide-content.md) — movement guide JSON shape, writing rules, how to add a movement
 - [coach-import-schema.md](./coach-import-schema.md) — portable coach JSON format
 - [examples/coach-import-sample.json](./examples/coach-import-sample.json) — sample import document
-- [mockups.md](./mockups.md) — Phase 0 mockups with captions
-- [screenshots/](./screenshots/) — mockup PNG assets and live feature screenshots
+- [mockups.md](./mockups.md) — Phase 0 mockups, restyle notes, and captions
+- [screenshots/](./screenshots/) — live restyle screenshots and remaining Phase 0 mockup PNGs
 - ../[ARCHITECTURE.md](../ARCHITECTURE.md) — stack, adaptation, generative week, HealthKit, iCloud Sync, coach import, Watch
 - ../[CONTRIBUTING.md](../CONTRIBUTING.md) — docs-with-PR rule and conventions
 - ../[README.md](../README.md) — product overview, Xcode setup, screenshot gallery

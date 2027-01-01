@@ -59,7 +59,7 @@ internal fun GuideTopBar(title: String, onBack: (() -> Unit)? = null, onDone: ()
         } else {
             Spacer(Modifier.width(56.dp))
         }
-        Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         Text("Done", color = SweatColors.steelBright, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onDone).padding(8.dp).testTag("guide-done"))
     }
 }
@@ -74,14 +74,14 @@ internal fun MovementGuideContent(movementKey: String, context: GuideContext, ad
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         if (guide == null) {
-            Text("No guide yet", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text("No guide yet", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
             Text("This movement has no guide entry.", color = SweatColors.secondaryText)
             return@Column
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             PatternArt(guide.artPattern)
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                Text(name, color = SweatColors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                 Text(guide.artPattern.label.uppercase(), color = SweatColors.steelBright, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 context.gymName?.let { Text(it, color = SweatColors.secondaryText, fontSize = 12.sp) }
             }
@@ -90,11 +90,11 @@ internal fun MovementGuideContent(movementKey: String, context: GuideContext, ad
             Column(
                 Modifier.fillMaxWidth().background(SweatColors.steelAccent.copy(alpha = 0.22f), RoundedCornerShape(12.dp)).padding(14.dp),
             ) {
-                Text("Why it was adapted", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Why it was adapted", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text(adaptationNote, color = SweatColors.secondaryText, fontSize = 14.sp)
             }
         }
-        Text(guide.summary, color = Color.White)
+        Text(guide.summary, color = SweatColors.primaryText)
         GuideCues(guide)
         GuideFaults(guide)
         GuideOptions("Easier", guide.easier, context)
@@ -111,7 +111,7 @@ private fun GuideCues(guide: MovementGuide) {
         guide.cues.forEachIndexed { index, cue ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text("${index + 1}", color = SweatColors.steelBright, fontWeight = FontWeight.Bold, modifier = Modifier.width(18.dp))
-                Text(cue, color = Color.White, fontSize = 14.sp)
+                Text(cue, color = SweatColors.primaryText, fontSize = 14.sp)
             }
         }
     }
@@ -123,7 +123,7 @@ private fun GuideFaults(guide: MovementGuide) {
         SectionTitle(if (guide.faults.size == 1) "Common fault" else "Common faults")
         guide.faults.forEach { fault ->
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(fault.fault, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(fault.fault, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text("Fix: ${fault.fix}", color = SweatColors.secondaryText, fontSize = 14.sp)
             }
         }
@@ -148,7 +148,7 @@ private fun OptionRow(option: ResolvedGuideOption) {
     ) {
         Text(if (option.isAvailable) "✓" else "–", color = if (option.isAvailable) SweatColors.steelBright else SweatColors.mutedText, fontWeight = FontWeight.Bold)
         Column {
-            Text(option.title, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+            Text(option.title, color = SweatColors.primaryText, fontSize = 14.sp, fontWeight = FontWeight.Medium)
             Text(
                 option.availabilityLabel(),
                 color = if (option.isAvailable) SweatColors.steelBright else SweatColors.mutedText,
@@ -160,7 +160,7 @@ private fun OptionRow(option: ResolvedGuideOption) {
 
 @Composable
 private fun SectionTitle(title: String) {
-    Text(title, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+    Text(title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
 }
 
 /** More → Movement guide: every catalog movement, grouped by pattern. */
@@ -189,12 +189,12 @@ internal fun MovementGuideListDialog(context: GuideContext, onDismiss: () -> Uni
                         Column {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                                 PatternArt(pattern, size = 32.dp)
-                                Text(pattern.label.replaceFirstChar { it.uppercase() }, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                                Text(pattern.label.replaceFirstChar { it.uppercase() }, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                             }
                             rows.forEach { movement ->
                                 Text(
                                     movement.name,
-                                    color = Color.White,
+                                    color = SweatColors.primaryText,
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clickable { selected = movement.key }

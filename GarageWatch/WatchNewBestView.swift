@@ -22,7 +22,7 @@ struct WatchNewBestView: View {
             VStack(spacing: 8) {
                 Text("New best")
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(WatchTheme.primaryText)
                     .accessibilityFocused($headlineFocused)
                     .accessibilityAddTraits(.isHeader)
 
@@ -35,10 +35,10 @@ struct WatchNewBestView: View {
                 if let topRecord {
                     Text(topRecord.title)
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(WatchTheme.primaryText)
                     Text("\(topRecord.newValue) · was \(topRecord.previousBest)")
                         .font(.caption2)
-                        .foregroundStyle(WatchTheme.steelBright)
+                        .foregroundStyle(WatchTheme.primaryText)
                         .accessibilityLabel("\(topRecord.title), new best \(topRecord.newValue), previous best \(topRecord.previousBest)")
                 }
 

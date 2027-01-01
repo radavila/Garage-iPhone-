@@ -21,7 +21,7 @@ struct WeekMethodologySheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(workout.title)
                         .font(.title2.weight(.bold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text("This workout can use one methodology. Settings stays \(settingsLabel).")
                         .font(.footnote)
                         .foregroundStyle(GarageTheme.secondaryText)
@@ -85,7 +85,7 @@ struct WeekMethodologySheet: View {
         HStack {
             Text(title)
                 .font(.body.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Spacer()
             if selected {
                 Image(systemName: "checkmark.circle.fill")

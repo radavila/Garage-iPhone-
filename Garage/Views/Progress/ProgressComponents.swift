@@ -63,14 +63,7 @@ struct ProgressCard<Content: View>: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(GarageTheme.charcoalMid.opacity(0.45))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(GarageTheme.divider, lineWidth: 1)
-                )
-        )
+        .garageCard()
     }
 }
 
@@ -80,9 +73,9 @@ struct ProgressSectionTitle: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(.white)
+            Text(title.uppercased())
+                .font(GarageTheme.display(22, weight: .bold))
+                .foregroundStyle(GarageTheme.primaryText)
             if let detail {
                 Text(detail)
                     .font(.footnote)
@@ -101,7 +94,7 @@ struct FromNotesBadge: View {
             .foregroundStyle(GarageTheme.mutedText)
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
-            .background(Capsule().stroke(GarageTheme.divider, lineWidth: 1))
+            .background(Capsule().stroke(GarageTheme.controlBorder, lineWidth: 1))
             .accessibilityLabel("Estimated from notes")
     }
 }

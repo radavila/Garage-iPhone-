@@ -337,7 +337,8 @@ Garage/                 # iPhone app
   GarageApp.swift       # @main + SwiftData container + Watch bridge activate
   ContentView.swift     # Tab shell: Today | Week | Progress | Gyms | More
   Garage.entitlements   # HealthKit + iCloud CloudKit
-  Theme/                # Charcoal / steel visual language
+  Theme/                # Coal / orange tokens, Barlow type, shared chrome
+  Fonts/                # Barlow and Barlow Condensed (SIL OFL 1.1)
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
   Services/             # AdaptationEngine, set logging rules + LastTimeService, guided session (GuidedSessionState, RestDefaults, PlateMath), ProgressService + OneRepMaxEstimator, Watch bridge/builder, HealthKit, CloudSync, …
@@ -375,23 +376,42 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 12. Guided session, in-app (set checklist, rest timer, plate math, Bar weights) | Shipped |
 | 13. Progress tab (history, PR board, estimated 1RM, charts, per-gym filter) | Shipped |
 | 14. Guided session outside the app (Live Activity, Android ongoing notification, Watch **Set done**) | Shipped |
+| 15. Design restyle (coal / orange tokens, Barlow type) | Shipped |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change keeps the guided session visible outside the app: an iPhone Live Activity (Lock Screen and Dynamic Island) with **Set done**, an Android ongoing rest notification with **Set done** and **Skip rest**, and a Watch guided card with **Set done**. It also stops stamping plate sizes onto barbell prescriptions. No SwiftData or Room schema change; the Watch payload gains optional fields and stays version 1. Device installs wait on one Apple Developer step: [Live Activity signing](#live-activity-signing-one-time-apple-developer-step).
+This change restyles the visual layer only: coal background, orange accent, Barlow Condensed display type, and shared buttons, chips, and cards on iPhone, Watch, Live Activity, and Android. Behavior, data models, and navigation stay the same. No SwiftData or Room schema change.
 
-## Phase 0 mockups
+## Design system
 
-Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./docs/screenshots/) and cataloged in [`docs/mockups.md`](./docs/mockups.md)).
+Visual-only restyle (issue #33). Behavior, data models, and navigation are unchanged. Tokens and shared chrome are centralized so later screens inherit them:
+
+| Token | Value |
+|---|---|
+| Background | `#141414` coal, dark-only |
+| Card | fill `#22211f`, 1px border `#35342f`, radius 16 |
+| Raised / plan card | fill `#2a2926`, radius 14 |
+| Control border | `#4a4a45`, transparent fill |
+| Text | `#f5f2ee`; secondary 50–68% |
+| Accent | `#e83e08`; bright `#ff6a33` |
+| Success | `#9ed69e` (checkmarks and PR arrows) |
+| Progress | track `#333333`, fill `#ff6a33` |
+
+Primary buttons are full-width solid accent, white ExtraBold text, radius 12, min height 44. Ghost buttons and chips use the control border. One solid-orange focal card per screen at most. Display titles use **Barlow Condensed**; body uses **Barlow**. Both families ship in the app under the SIL Open Font License 1.1.
+
+Live iPhone captures of the restyle are in [`docs/screenshots/`](./docs/screenshots/).
+
+## Screenshots
+
+Live iPhone Simulator captures of the coal / orange restyle (also under [`docs/screenshots/`](./docs/screenshots/) and cataloged in [`docs/mockups.md`](./docs/mockups.md)).
 
 | Screen | Preview |
 |---|---|
-| **Today** — session with Sweat Buddy wordmark, slots, Complete CTA, gym control. Phase 0 PNG still shows the former Garage wordmark. | <img src="docs/screenshots/today.png" alt="Today mockup" width="220" /> |
-| **Week** — calm Mon–Sun list with today highlighted | <img src="docs/screenshots/week.png" alt="Week mockup" width="220" /> |
-| **Log results** — Phase 0 mockup (session score + per-slot loads/notes); the shipped set-level Log is below | <img src="docs/screenshots/log-results.png" alt="Log results mockup" width="220" /> |
-| **Log results · sets** — set rows, effort chips, last time, optional score (iPhone simulator) | <img src="docs/screenshots/log-sets.png" alt="Set-level Log results" width="220" /> |
-| **Gyms management** — list, Default, create from template | <img src="docs/screenshots/gyms-management.png" alt="Gyms management mockup" width="220" /> |
-| **Today · Active gym** — switcher sheet; switching re-adapts the session | <img src="docs/screenshots/today-gym-switcher.png" alt="Today gym switcher mockup" width="220" /> |
-| **Workout adapted** — **Adapted · was …** marks; no slots dropped | <img src="docs/screenshots/workout-adapted.png" alt="Adapted workout mockup" width="220" /> |
+| **Today** — session with Sweat Buddy wordmark, slots, Start session, gym control | <img src="docs/screenshots/today.png" alt="Today session" width="220" /> |
+| **Week** — calm Mon–Sun list with today highlighted | <img src="docs/screenshots/week.png" alt="Week overview" width="220" /> |
+| **Log results · sets** — set rows, effort chips, last time, optional score | <img src="docs/screenshots/log-sets.png" alt="Set-level Log results" width="220" /> |
+| **Gyms management** — list, Default, create from template | <img src="docs/screenshots/gyms-management.png" alt="Gyms management" width="220" /> |
+| **Today · Active gym** — switcher sheet; switching re-adapts the session | <img src="docs/screenshots/today-gym-switcher.png" alt="Today gym switcher" width="220" /> |
+| **Workout adapted** — **Adapted · was …** marks; no slots dropped | <img src="docs/screenshots/workout-adapted.png" alt="Adapted workout" width="220" /> |
 
 ## Docs
 
@@ -409,5 +429,5 @@ Approved charcoal/steel reference screens (also under [`docs/screenshots/`](./do
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), first-run onboarding (#23), set-level logging (#24), the in-app guided session (#25), and the Progress tab (#26). This change adds the Live Activity, the Android ongoing notification, and Watch **Set done**.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), first-run onboarding (#23), set-level logging (#24), the in-app guided session (#25), the Progress tab (#26), and the Live Activity / Watch **Set done** work (#27). This change restyles iPhone, Watch, Live Activity, and Android to the coal / orange design system.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

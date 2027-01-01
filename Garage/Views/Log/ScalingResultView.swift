@@ -18,7 +18,7 @@ struct ScalingResultView: View {
 
                 Text("Scaling")
                     .font(.title.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .frame(maxWidth: .infinity)
                     .accessibilityFocused($headlineFocused)
                     .accessibilityAddTraits(.isHeader)
@@ -73,7 +73,7 @@ struct ScalingResultView: View {
         HStack {
             Text(title)
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Spacer()
             Text(value)
                 .font(.subheadline.weight(.semibold))

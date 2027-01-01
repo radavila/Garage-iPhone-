@@ -14,7 +14,7 @@ struct MovementGuideMoreSection: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Learn")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("On-device how-to for every movement, and plain-language terms. Works offline.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -44,7 +44,7 @@ struct MovementGuideMoreSection: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text(detail)
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)

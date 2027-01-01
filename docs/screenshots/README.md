@@ -1,6 +1,6 @@
 # Screenshots
 
-Phase 0 mockup PNGs embedded from the README and [`../mockups.md`](../mockups.md). These images predate the Sweat Buddy rename and still show the former Garage wordmark. Live app screens use **Sweat Buddy**.
+Live iPhone Simulator captures of the coal / orange restyle (Barlow Condensed display, Barlow body). Phase 0 mockup PNGs that were never replaced stay listed where a live capture is not in this set. Live app screens use **Sweat Buddy**.
 
 | File | Screen |
 |---|---|
@@ -11,22 +11,22 @@ Phase 0 mockup PNGs embedded from the README and [`../mockups.md`](../mockups.md
 | `today-gym-switcher.png` | Active gym switcher sheet |
 | `workout-adapted.png` | Adapted slots (**Adapted · was …**) |
 
-Live iPhone Simulator captures (Sweat Buddy wordmark):
+Live iPhone Simulator captures after the coal / orange restyle (Sweat Buddy wordmark):
 
 | File | Screen |
 |---|---|
 | `movement-guide.png` | Movement guide for Goblet squat, opened from the Today slot menu at Home Garage |
 | `movement-guide-adapted.png` | Movement guide for Run at Hotel Downtown, with **Why it was adapted** |
 | `equipment-taken-sheet.png` | Equipment taken sheet from a Today slot's actions menu |
-| `busy-gym-sheet.png` | Busy gym sheet with Quiet corner applied |
+| `busy-gym-sheet.png` | Busy gym sheet with Quiet corner, Cardio taken, and Reset |
 | `today-swapped.png` | Today with two slots **Swapped · … taken** |
-| `onboarding-goal.png` | First-run setup, step 1 **Goal**, with Strength chosen |
+| `onboarding-goal.png` | First-run setup, step 1 **Goal**, with General conditioning chosen |
 | `onboarding-experience.png` | Step 2 **Experience**, with Building chosen |
 | `onboarding-gym.png` | Step 3 **Where you train**: gym name, starting template, and the ⓘ **Adapted** term |
 | `onboarding-schedule.png` | Step 4 **Schedule**: 3 days a week (Mon · Wed · Fri) and usual session length |
 | `log-sets.png` | Shipped set-level Log results |
-| `today-start-session.png` | Today with **Start session** and **Log without guide** (Lower Strength at Home Garage) |
-| `guided-session.png` | Guided session: Back squat set checklist with `Per side: 45 + 25 · bar 45 lb` under 185 lb |
+| `today-start-session.png` | Today with **Start session** and **Log without guide** (Full Body Mix at Home Garage) |
+| `guided-session.png` | Guided session: Goblet squat set checklist |
 | `guided-rest.png` | Guided session rest countdown with ±15 s and **Skip rest** |
 | `guided-closest-here.png` | 182.5 lb on set 2: **Closest here: 180 lb 185 lb** with one-tap change, and the slot's adjusted rest |
 | `guided-equipment-taken.png` | Guided session after **Equipment taken** (rack): Goblet squat, **Swapped · rack taken**, sets reset |
@@ -34,7 +34,7 @@ Live iPhone Simulator captures (Sweat Buddy wordmark):
 | `live-activity-lock-screen.png` | Guided Live Activity on the Lock Screen: Back squat, set 3 of 5, rest countdown, **Set done** |
 | `live-activity-island-expanded.png` | Expanded Dynamic Island with the rest countdown and **Set done** |
 | `live-activity-island-compact.png` | Compact Dynamic Island with the rest countdown |
-| `gym-bar-weights.png` | Gym edit: barbell row **Bar weights** with 35 lb and 45 lb bars |
+| `gym-bar-weights.png` | Gym edit: barbell row **Bar weights** (empty list uses the default 45 lb bar) |
 | `progress.png` | Progress tab: this week, gym / range / pattern filters, and the PR board with estimated 1RM |
 | `progress-movement.png` | Movement detail for Back squat: estimated 1RM chart (square points are from older notes), records, and recent logs |
 | `progress-session.png` | Session detail: every set with effort, and **Adapted · was …** on swapped slots |

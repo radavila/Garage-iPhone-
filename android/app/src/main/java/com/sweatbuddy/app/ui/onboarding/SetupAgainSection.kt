@@ -31,7 +31,7 @@ internal fun SetupAgainSection(settings: UserSettingsEntity, onRunSetupAgain: ()
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Setup", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text("Setup", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text(
             "Answer the four setup questions again to change your goal, level, gym, and training days. Gyms, results, and completed days stay.",
             color = SweatColors.secondaryText,

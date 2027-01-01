@@ -45,21 +45,18 @@ struct GuidedTimerPanel: View {
 
     private var rest: some View {
         VStack(spacing: 12) {
-            Text("REST")
-                .font(.caption.weight(.bold))
-                .tracking(1.5)
-                .foregroundStyle(GarageTheme.steelBright)
+            GarageEyebrow(text: "REST")
             ZStack {
                 Circle()
-                    .stroke(GarageTheme.divider, lineWidth: 8)
+                    .stroke(GarageTheme.progressTrack, lineWidth: 8)
                 Circle()
                     .trim(from: 0, to: restFraction)
-                    .stroke(GarageTheme.steelBright, style: StrokeStyle(lineWidth: 8, lineCap: .round))
+                    .stroke(GarageTheme.accentBright, style: StrokeStyle(lineWidth: 8, lineCap: .round))
                     .rotationEffect(.degrees(-90))
                     .animation(.linear(duration: 0.5), value: restFraction)
                 Text(SetNumberFormat.clock(restRemaining))
-                    .font(.system(size: 44, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.white)
+                    .font(GarageTheme.timer(46))
+                    .foregroundStyle(GarageTheme.primaryText)
             }
             .frame(width: 150, height: 150)
             .accessibilityElement(children: .ignore)
@@ -68,11 +65,11 @@ struct GuidedTimerPanel: View {
             HStack(spacing: 12) {
                 adjustButton(-RestDefaults.step)
                 Button("Skip rest", action: onSkipRest)
-                    .font(.subheadline.weight(.semibold))
+                    .font(GarageTheme.body(14, weight: .heavy))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
-                    .background(Capsule().fill(GarageTheme.steelAccent))
+                    .background(Capsule().fill(GarageTheme.accent))
                     .buttonStyle(.plain)
                 adjustButton(RestDefaults.step)
             }
@@ -81,13 +78,10 @@ struct GuidedTimerPanel: View {
 
     private var work: some View {
         VStack(spacing: 10) {
-            Text("WORK")
-                .font(.caption.weight(.bold))
-                .tracking(1.5)
-                .foregroundStyle(GarageTheme.steelBright)
+            GarageEyebrow(text: "WORK")
             Text(SetNumberFormat.clock(workRemaining))
-                .font(.system(size: 52, weight: .bold, design: .rounded).monospacedDigit())
-                .foregroundStyle(.white)
+                .font(GarageTheme.timer(74))
+                .foregroundStyle(GarageTheme.primaryText)
                 .accessibilityLabel("Work, \(workRemaining) seconds left")
             Button("Stop timer", action: onStopWork)
                 .font(.subheadline.weight(.semibold))
@@ -101,7 +95,7 @@ struct GuidedTimerPanel: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Rest \(SetNumberFormat.clock(slotRestSeconds)) after each set")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Text("Starts when you mark a set done.")
                     .font(.caption)
                     .foregroundStyle(GarageTheme.secondaryText)
@@ -116,11 +110,11 @@ struct GuidedTimerPanel: View {
         HStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
                 .font(.title2)
-                .foregroundStyle(GarageTheme.steelBright)
+                .foregroundStyle(GarageTheme.success)
             VStack(alignment: .leading, spacing: 2) {
                 Text("All sets done")
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Text("Finish to review and save your log.")
                     .font(.caption)
                     .foregroundStyle(GarageTheme.secondaryText)
@@ -143,7 +137,7 @@ struct GuidedTimerPanel: View {
                 .foregroundStyle(GarageTheme.steelBright)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 10)
-                .background(Capsule().stroke(GarageTheme.divider, lineWidth: 1))
+                .background(Capsule().stroke(GarageTheme.controlBorder, lineWidth: 1))
         }
         .buttonStyle(.plain)
         .accessibilityLabel(delta > 0 ? "Add \(delta) seconds of rest" : "Remove \(-delta) seconds of rest")

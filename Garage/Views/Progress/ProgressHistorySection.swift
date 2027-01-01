@@ -48,7 +48,7 @@ struct ProgressHistoryRow: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(session.title)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.caption.weight(.semibold))
@@ -71,7 +71,7 @@ struct ProgressHistoryRow: View {
                                 .foregroundStyle(GarageTheme.steelBright)
                             Text(line.summary)
                                 .font(.subheadline.monospacedDigit())
-                                .foregroundStyle(.white)
+                                .foregroundStyle(GarageTheme.primaryText)
                                 .lineLimit(1)
                             if line.isFromNotes { FromNotesBadge() }
                         }

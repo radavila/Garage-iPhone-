@@ -23,7 +23,7 @@ struct TodaySlotRow: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(slot.renderedMovementName)
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
 
                     if let adaptedLabel = slot.adaptedLabel {
                         Button {
@@ -49,7 +49,7 @@ struct TodaySlotRow: View {
 
                 Text(slot.prescription)
                     .font(.body.weight(.medium).monospacedDigit())
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .multilineTextAlignment(.trailing)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: 140, alignment: .trailing)

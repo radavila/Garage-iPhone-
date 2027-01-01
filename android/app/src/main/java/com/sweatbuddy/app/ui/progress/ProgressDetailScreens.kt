@@ -90,7 +90,7 @@ internal fun SessionDetailScreen(
     ) {
         BackRow(onBack)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(session.title, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(session.title, color = SweatColors.primaryText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text(meta.joinToString(" · "), color = SweatColors.secondaryText, fontSize = 14.sp)
             if (session.score > 0) Text("Score ${session.score}", color = SweatColors.steelBright, fontWeight = FontWeight.SemiBold)
             session.scalingLine?.let { Text(it, color = SweatColors.secondaryText, fontSize = 13.sp) }
@@ -99,7 +99,7 @@ internal fun SessionDetailScreen(
         if (session.notes.isNotBlank()) {
             ProgressCard {
                 Text("NOTES", color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Text(session.notes, color = Color.White, fontSize = 14.sp)
+                Text(session.notes, color = SweatColors.primaryText, fontSize = 14.sp)
             }
         }
         Text("Past results are view-only.", color = SweatColors.mutedText, fontSize = 12.sp)
@@ -111,7 +111,7 @@ private fun SlotCard(slot: ProgressSlot, effortScale: EffortScale) {
     val effective = slot.effective
     ProgressCard {
         Row(Modifier.fillMaxWidth()) {
-            Text("${slot.position}. ${slot.movementName}", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("${slot.position}. ${slot.movementName}", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(slot.pattern.uppercase(), color = ProgressPalette.color(slot.pattern), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         if (slot.isAdapted) {
@@ -127,7 +127,7 @@ private fun SlotCard(slot: ProgressSlot, effortScale: EffortScale) {
                 Text("No sets logged", color = SweatColors.mutedText, fontSize = 14.sp)
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(slot.summary, color = Color.White, fontSize = 14.sp)
+                    Text(slot.summary, color = SweatColors.primaryText, fontSize = 14.sp)
                     FromNotesBadge()
                 }
                 Text(
@@ -140,7 +140,7 @@ private fun SlotCard(slot: ProgressSlot, effortScale: EffortScale) {
             effective.sets.forEachIndexed { index, set ->
                 Row {
                     Text("Set ${index + 1}", color = SweatColors.mutedText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(48.dp))
-                    Text(progressSetLine(set, effortScale), color = Color.White, fontSize = 14.sp)
+                    Text(progressSetLine(set, effortScale), color = SweatColors.primaryText, fontSize = 14.sp)
                 }
             }
         }
@@ -163,7 +163,7 @@ internal fun MovementDetailScreen(
     ) {
         BackRow(onBack)
         Column {
-            Text(detail.row.movementName, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            Text(detail.row.movementName, color = SweatColors.primaryText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text("${detail.row.pattern.replaceFirstChar { it.uppercase() }} · $filterLabel", color = SweatColors.secondaryText, fontSize = 14.sp)
         }
         ProgressCard {
@@ -173,7 +173,7 @@ internal fun MovementDetailScreen(
             } else {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(metric.label.uppercase(), color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
-                    Text(detail.valueText(detail.points.last().value), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                    Text(detail.valueText(detail.points.last().value), color = SweatColors.primaryText, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 }
                 TrendLineChart(detail.points, metric.label, detail::valueText)
                 Text(caption(metric, detail), color = SweatColors.secondaryText, fontSize = 12.sp)
@@ -185,7 +185,7 @@ internal fun MovementDetailScreen(
             Column(Modifier.fillMaxWidth().clickable { onOpenSession(entry.sessionId) }.padding(vertical = 6.dp)) {
                 Text("${ProgressText.day(entry.date)} · ${ProgressService.gymLabel(entry.gymId, gymNames)}", color = SweatColors.secondaryText, fontSize = 12.sp)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(entry.summary.ifEmpty { "No sets logged" }, color = if (entry.summary.isEmpty()) SweatColors.mutedText else Color.White, fontSize = 14.sp)
+                    Text(entry.summary.ifEmpty { "No sets logged" }, color = if (entry.summary.isEmpty()) SweatColors.mutedText else SweatColors.primaryText, fontSize = 14.sp)
                     if (entry.isFromNotes) FromNotesBadge()
                     if (entry.isAdapted) Text("Adapted", color = SweatColors.steelBright, fontSize = 12.sp)
                 }

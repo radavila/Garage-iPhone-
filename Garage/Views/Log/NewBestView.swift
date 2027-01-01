@@ -19,9 +19,9 @@ struct NewBestView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.top, 12)
 
-                    Text("New best")
-                        .font(.title.weight(.bold))
-                        .foregroundStyle(.white)
+                    Text("NEW BEST")
+                        .font(GarageTheme.display(30, weight: .heavy))
+                        .foregroundStyle(GarageTheme.primaryText)
                         .frame(maxWidth: .infinity)
                         .accessibilityFocused($headlineFocused)
                         .accessibilityAddTraits(.isHeader)
@@ -43,7 +43,7 @@ struct NewBestView: View {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(record.title)
                                     .font(.body.weight(.semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(GarageTheme.primaryText)
                                 Text("\(record.newValue) · was \(record.previousBest)")
                                     .font(.subheadline)
                                     .foregroundStyle(GarageTheme.steelBright)

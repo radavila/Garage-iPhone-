@@ -18,7 +18,7 @@ struct SetupAgainSection: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Setup")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("Answer the four setup questions again to change your goal, level, gym, and training days. Gyms, results, and completed days stay.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -31,13 +31,14 @@ struct SetupAgainSection: View {
                 showSetup = true
             } label: {
                 Text("Run setup again")
-                    .font(.subheadline.weight(.semibold))
+                    .font(GarageTheme.body(16, weight: .heavy))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
                     .padding(.vertical, 12)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(GarageTheme.steelAccent)
+                        RoundedRectangle(cornerRadius: GarageTheme.buttonRadius, style: .continuous)
+                            .fill(GarageTheme.accent)
                     )
             }
             .buttonStyle(.plain)

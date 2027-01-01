@@ -31,7 +31,7 @@ struct GymEditView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         TextField("Gym name", text: $gym.name)
                             .font(.title2.weight(.bold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
 
                         Text(gym.template?.label ?? "Custom inventory")
                             .font(.subheadline)
@@ -43,7 +43,7 @@ struct GymEditView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Inventory")
                             .font(.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                         Text("Toggle gear, set quantity, and list the weights or heights this gym actually has. Programming uses those values when generating and adapting sessions.")
                             .font(.footnote)
                             .foregroundStyle(GarageTheme.secondaryText)
@@ -142,7 +142,7 @@ struct GymEditView: View {
             .frame(maxWidth: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(GarageTheme.divider, lineWidth: 1)
+                    .stroke(GarageTheme.controlBorder, lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -172,7 +172,7 @@ struct GymEditView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(catalogNameByKey[row.equipmentKey] ?? row.equipmentKey)
                         .font(.body.weight(.medium))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     if let summary = row.attributeSummary, row.enabled {
                         Text(row.equipmentKey == EquipmentAttributeDefaults.barbellKey ? "Bars: \(summary)" : summary)
@@ -288,7 +288,7 @@ struct GymEditView: View {
                 .keyboardType(.decimalPad)
                 .padding(10)
                 .background(fieldBackground)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
 
                 Button("Add") {
                     addDraftValue(for: row)
@@ -340,7 +340,7 @@ struct GymEditView: View {
             .fill(GarageTheme.charcoal.opacity(0.85))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(GarageTheme.divider, lineWidth: 1)
+                    .stroke(GarageTheme.controlBorder, lineWidth: 1)
             )
     }
 
@@ -381,7 +381,7 @@ private struct FlowChipWrap: View {
                     Image(systemName: "xmark")
                         .font(.caption2.weight(.bold))
                 }
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
                 .background(

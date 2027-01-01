@@ -25,7 +25,7 @@ struct WatchTodayView: View {
                 if let error = store.lastError {
                     Text(error)
                         .font(.caption2)
-                        .foregroundStyle(.orange)
+                        .foregroundStyle(WatchTheme.accentBright)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -38,9 +38,9 @@ struct WatchTodayView: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("SWEAT BUDDY")
-                .font(.system(size: 12, weight: .heavy, design: .rounded))
+                .font(WatchTheme.display(14, weight: .heavy))
                 .tracking(0.8)
-                .foregroundStyle(WatchTheme.steelBright)
+                .foregroundStyle(WatchTheme.accentBright)
                 .minimumScaleFactor(0.7)
                 .lineLimit(1)
 
@@ -59,9 +59,9 @@ struct WatchTodayView: View {
     @ViewBuilder
     private func sessionBlock(_ workout: WatchWorkoutPayload) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(workout.title)
-                .font(.headline.weight(.bold))
-                .foregroundStyle(.white)
+            Text(workout.title.uppercased())
+                .font(WatchTheme.display(18, weight: .bold))
+                .foregroundStyle(WatchTheme.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
 
             Text(workout.summaryLine)
@@ -72,7 +72,7 @@ struct WatchTodayView: View {
         if workout.isRestDay {
             Label("Rest day", systemImage: "moon.zzz")
                 .font(.caption.weight(.semibold))
-                .foregroundStyle(WatchTheme.steelBright)
+                .foregroundStyle(WatchTheme.primaryText)
         } else {
             if let guided = workout.guided, !workout.isCompleted {
                 guidedCard(guided)
@@ -93,7 +93,7 @@ struct WatchTodayView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("\(guided.currentSlotPosition). \(guided.movementName)")
                 .font(.caption.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(WatchTheme.primaryText)
                 .fixedSize(horizontal: false, vertical: true)
             Text(setLine(guided))
                 .font(.caption2.monospacedDigit())
@@ -103,21 +103,21 @@ struct WatchTodayView: View {
                 if guided.phase == "finished" {
                     Label("All sets done", systemImage: "checkmark.circle.fill")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(WatchTheme.steelBright)
+                        .foregroundStyle(WatchTheme.success)
                 } else if guided.isResting, let endsAt = guided.restEndsAt, endsAt > context.date {
                     HStack(alignment: .firstTextBaseline, spacing: 4) {
                         Text("Rest")
                             .font(.caption2.weight(.semibold))
-                            .foregroundStyle(WatchTheme.steelBright)
+                            .foregroundStyle(WatchTheme.primaryText)
                         Text(timerInterval: context.date...endsAt, countsDown: true)
-                            .font(.title3.weight(.bold).monospacedDigit())
-                            .foregroundStyle(.white)
+                            .font(WatchTheme.display(22, weight: .bold).monospacedDigit())
+                            .foregroundStyle(WatchTheme.accentBright)
                     }
                     .accessibilityElement(children: .combine)
                 } else if guided.isResting {
                     Text("Rest done")
                         .font(.caption.weight(.semibold))
-                        .foregroundStyle(WatchTheme.steelBright)
+                        .foregroundStyle(WatchTheme.primaryText)
                 }
             }
 
@@ -134,7 +134,11 @@ struct WatchTodayView: View {
             }
         }
         .padding(8)
-        .background(RoundedRectangle(cornerRadius: 10).fill(WatchTheme.steelAccent.opacity(0.18)))
+        .background(
+            RoundedRectangle(cornerRadius: 10)
+                .fill(WatchTheme.cardFill)
+                .overlay(RoundedRectangle(cornerRadius: 10).stroke(WatchTheme.cardBorder, lineWidth: 1))
+        )
     }
 
     private func setLine(_ guided: WatchGuidedPayload) -> String {
@@ -148,12 +152,12 @@ struct WatchTodayView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(slot.position). \(slot.movementName)")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(WatchTheme.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: 4)
                 Text(slot.prescription)
                     .font(.caption.weight(.medium).monospacedDigit())
-                    .foregroundStyle(WatchTheme.steelBright)
+                    .foregroundStyle(WatchTheme.primaryText)
             }
             if let adapted = slot.adaptedLabel {
                 Text(adapted)
@@ -188,7 +192,7 @@ struct WatchTodayView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Label("Completed", systemImage: "checkmark.circle.fill")
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(WatchTheme.steelBright)
+                    .foregroundStyle(WatchTheme.success)
                 if let score = workout.loggedScore, score > 0 {
                     Text("Score \(score)")
                         .font(.caption2)
@@ -215,7 +219,7 @@ struct WatchTodayView: View {
             } else {
                 Label("In progress", systemImage: "figure.strengthtraining.traditional")
                     .font(.caption2.weight(.semibold))
-                    .foregroundStyle(WatchTheme.steelBright)
+                    .foregroundStyle(WatchTheme.primaryText)
             }
 
             Button {
@@ -246,7 +250,7 @@ struct WatchTodayView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("No session yet")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(WatchTheme.primaryText)
             Text("Open Sweat Buddy on iPhone to sync today’s plan.")
                 .font(.caption2)
                 .foregroundStyle(WatchTheme.secondaryText)

@@ -23,7 +23,7 @@ import com.sweatbuddy.app.ui.theme.SweatColors
 @Composable
 internal fun LoggingSection(selected: EffortScale, onSelect: (EffortScale) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Logging", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text("Logging", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text(
             "Effort on each set is optional. It is saved the same way whichever scale you pick, so you can switch any time.",
             color = SweatColors.secondaryText,
@@ -43,7 +43,7 @@ internal fun LoggingSection(selected: EffortScale, onSelect: (EffortScale) -> Un
                     .padding(14.dp)
                     .testTag("effort-${option.key}"),
             ) {
-                Text(option.label, color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(option.label, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text(option.detail, color = SweatColors.secondaryText, fontSize = 12.sp)
             }
         }

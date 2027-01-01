@@ -21,7 +21,7 @@ struct WatchLogScoreView: View {
 
                 Text(scoreText)
                     .font(.system(size: 44, weight: .bold, design: .rounded))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(WatchTheme.primaryText)
                     .focusable(true)
                     .digitalCrownRotation(
                         $scoreValue,

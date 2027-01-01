@@ -57,11 +57,11 @@ internal fun GymsScreen(state: AppUiState, onOpen: (String) -> Unit, onCreate: (
         Row(verticalAlignment = Alignment.Bottom) {
             Wordmark(32)
             Spacer(Modifier.width(12.dp))
-            Text("Gyms", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Text("Gyms", color = SweatColors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         }
         state.gyms.forEach { gym ->
             Column(Modifier.fillMaxWidth().clickable { onOpen(gym.gym.id) }.padding(vertical = 12.dp).testTag("gym-row-${gym.gym.name}")) {
-                Text(gym.gym.name, color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text(gym.gym.name, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 if (gym.gym.isDefault) Text("Default", color = SweatColors.steelBright, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 val active = if (gym.gym.id == state.today?.settings?.activeGymId) " · Active" else ""
                 Text("${gym.gym.template?.label ?: "Custom"} · ${gym.enabledPieceCount} pieces$active", color = SweatColors.secondaryText, fontSize = 13.sp)
@@ -83,7 +83,7 @@ internal fun CreateGymDialog(onCreate: (String, GymTemplateKey) -> Unit, onDismi
                 GymTemplateKey.entries.forEach { option ->
                     Text(
                         option.label,
-                        color = if (option == template) Color.White else SweatColors.secondaryText,
+                        color = if (option == template) SweatColors.primaryText else SweatColors.secondaryText,
                         fontWeight = if (option == template) FontWeight.SemiBold else FontWeight.Normal,
                         modifier = Modifier.fillMaxWidth().clickable {
                             val previous = template.label
@@ -138,7 +138,7 @@ internal fun GymEditScreen(viewModel: AppViewModel, state: AppUiState, gymId: St
                 modifier = Modifier.border(1.dp, SweatColors.divider, RoundedCornerShape(10.dp)).clickable { viewModel.selectGym(gymId) }.padding(10.dp).testTag("use-on-today"),
             )
         }
-        Text("Inventory", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text("Inventory", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("Toggle gear, set quantity, and list the weights or heights this gym actually has. Programming uses those values when generating and adapting sessions.", color = SweatColors.secondaryText, fontSize = 13.sp)
         val sorted = gym.equipment.sortedWith(compareByDescending<GymEquipmentEntity> { it.enabled }.thenBy { it.equipmentKey })
         val plateUnit = PlateInventory.plateUnit(gym.profile())
@@ -177,7 +177,7 @@ private fun EquipmentEditor(row: GymEquipmentEntity, plateUnit: EquipmentAttribu
     Column(Modifier.fillMaxWidth().padding(vertical = 8.dp).testTag("equipment-${row.equipmentKey}")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(row.equipmentKey, color = Color.White, fontWeight = FontWeight.Medium)
+                Text(row.equipmentKey, color = SweatColors.primaryText, fontWeight = FontWeight.Medium)
                 val summary = row.attributeSummary()
                 val defaultBar = "${EquipmentAttributeDefaults.formatValue(EquipmentAttributeDefaults.defaultBarWeight(plateUnit))} ${plateUnit.shortLabel}"
                 val detail = when {
@@ -188,7 +188,7 @@ private fun EquipmentEditor(row: GymEquipmentEntity, plateUnit: EquipmentAttribu
                 }
                 Text(detail ?: row.equipmentKey, color = if (detail != null) SweatColors.steelBright else SweatColors.mutedText, fontSize = 12.sp)
             }
-            Text("${row.quantity}", color = Color.White, modifier = Modifier.padding(horizontal = 8.dp))
+            Text("${row.quantity}", color = SweatColors.primaryText, modifier = Modifier.padding(horizontal = 8.dp))
             Switch(
                 checked = row.enabled,
                 onCheckedChange = { enabled ->
@@ -207,7 +207,7 @@ private fun EquipmentEditor(row: GymEquipmentEntity, plateUnit: EquipmentAttribu
                 units.forEach { unit ->
                     Text(
                         unit.shortLabel,
-                        color = if (row.attributeUnit == unit.raw) Color.White else SweatColors.mutedText,
+                        color = if (row.attributeUnit == unit.raw) SweatColors.primaryText else SweatColors.mutedText,
                         modifier = Modifier.clickable { onChange(row.copy(attributeUnit = unit.raw)) }.padding(4.dp),
                     )
                 }
@@ -217,7 +217,7 @@ private fun EquipmentEditor(row: GymEquipmentEntity, plateUnit: EquipmentAttribu
                     val unit = EquipmentAttributeUnit.from(row.attributeUnit) ?: EquipmentAttributeUnit.LB
                     Text(
                         "${EquipmentAttributeDefaults.formatValue(value)} ${unit.shortLabel} ×",
-                        color = Color.White,
+                        color = SweatColors.primaryText,
                         modifier = Modifier
                             .background(SweatColors.steelAccent.copy(alpha = 0.35f), RoundedCornerShape(20.dp))
                             .clickable {

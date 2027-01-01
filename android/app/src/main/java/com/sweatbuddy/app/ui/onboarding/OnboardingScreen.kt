@@ -226,7 +226,7 @@ private fun GymStep(state: OnboardingUiState, viewModel: OnboardingViewModel) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text("Check equipment (optional)", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text("Check equipment (optional)", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
             Text("${choices.equipmentKeys.size} of ${state.catalog.size} selected. Edit details later in Gyms.", color = SweatColors.secondaryText, fontSize = 12.sp)
         }
         Text(if (state.showEquipment) "Hide" else "Show", color = SweatColors.steelBright)
@@ -238,7 +238,7 @@ private fun GymStep(state: OnboardingUiState, viewModel: OnboardingViewModel) {
                     val on = item.key in choices.equipmentKeys
                     Text(
                         (if (on) "✓ " else "○ ") + item.name,
-                        color = if (on) Color.White else SweatColors.secondaryText,
+                        color = if (on) SweatColors.primaryText else SweatColors.secondaryText,
                         fontSize = 13.sp,
                         fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal,
                         maxLines = 1,
@@ -276,7 +276,7 @@ private fun ScheduleStep(state: OnboardingUiState, viewModel: OnboardingViewMode
                     .testTag("days-$count"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("$count", color = if (selected) Color.White else SweatColors.secondaryText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                Text("$count", color = if (selected) SweatColors.primaryText else SweatColors.secondaryText, fontWeight = FontWeight.Bold, fontSize = 20.sp)
             }
         }
     }
@@ -284,7 +284,7 @@ private fun ScheduleStep(state: OnboardingUiState, viewModel: OnboardingViewMode
     val titles = WeekPlanBlueprints.scheduledDayTitles(choices.methodology, choices.trainingDaysPerWeek).filter { it != "Rest" }
     Text("Training on $days. ${choices.methodology.label} week: ${titles.joinToString(", ")}.", color = SweatColors.secondaryText, fontSize = 13.sp)
 
-    Text("Usual session length", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+    Text("Usual session length", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
     TimeBias.entries.forEach { bias ->
         OptionCard(bias.sessionLengthLabel, bias.sessionLengthDetail, choices.timeBias == bias, "length-${bias.key}") {
             viewModel.setTimeBias(bias)
@@ -304,7 +304,7 @@ private fun ScheduleStep(state: OnboardingUiState, viewModel: OnboardingViewMode
 @Composable
 private fun Heading(title: String, detail: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+        Text(title, color = SweatColors.primaryText, fontSize = 26.sp, fontWeight = FontWeight.Bold)
         Text(detail, color = SweatColors.secondaryText, fontSize = 14.sp)
     }
 }
@@ -325,7 +325,7 @@ private fun OptionCard(title: String, detail: String, selected: Boolean, tag: St
             .padding(14.dp)
             .testTag(tag),
     ) {
-        Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+        Text(title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
         Text(detail, color = SweatColors.secondaryText, fontSize = 12.sp)
     }
 }

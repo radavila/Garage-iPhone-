@@ -147,9 +147,7 @@ struct ProgressSummaryCard: View {
 
     var body: some View {
         ProgressCard {
-            Text("THIS WEEK · ALL GYMS")
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(GarageTheme.mutedText)
+            GarageEyebrow(text: "THIS WEEK · ALL GYMS")
             HStack(alignment: .top, spacing: 12) {
                 stat(value: "\(summary.sessionsDone)/\(summary.sessionsPlanned)", label: "sessions")
                 stat(value: "\(summary.completedSets)", label: "sets done")
@@ -163,8 +161,8 @@ struct ProgressSummaryCard: View {
     private func stat(value: String, label: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(value)
-                .font(.title2.weight(.bold).monospacedDigit())
-                .foregroundStyle(.white)
+                .font(GarageTheme.stat(31))
+                .foregroundStyle(GarageTheme.primaryText)
             Text(label)
                 .font(.caption)
                 .foregroundStyle(GarageTheme.secondaryText)

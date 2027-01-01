@@ -127,7 +127,7 @@ internal fun GuidedSessionScreen(
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = close, modifier = Modifier.testTag("guided-close")) { Text("Close", color = SweatColors.steelBright) }
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(current?.title.orEmpty(), color = Color.White, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    Text(current?.title.orEmpty(), color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     if (draft != null && slotIndex != null) {
                         Text("Slot ${slotIndex + 1} of ${draft.slots.size}", color = SweatColors.secondaryText, fontSize = 12.sp)
                     }
@@ -297,7 +297,7 @@ private fun ProgressStrip(slots: List<SlotLogDraft>, currentIndex: Int, onSelect
 private fun SlotHeader(slot: SlotLogDraft, hintLine: String?, onGuide: (() -> Unit)?, onEquipmentTaken: (() -> Unit)?) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(verticalAlignment = Alignment.Bottom) {
-            Text("${slot.position}. ${slot.movementName}", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Text("${slot.position}. ${slot.movementName}", color = SweatColors.primaryText, fontSize = 26.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             Text(slot.pattern.uppercase(), color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -351,31 +351,30 @@ private fun TimerPanel(
         val workLeft = GuidedSessionState.remainingSeconds(progress.workEndsAt, now)
         when {
             finished -> {
-                Text("All sets done", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+                Text("All sets done", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                 Text("Finish to review and save your log.", color = SweatColors.secondaryText, fontSize = 12.sp)
             }
             progress.workEndsAt != null -> {
-                Text("WORK", color = SweatColors.steelBright, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                Text(SetNumberFormat.clock(workLeft), color = Color.White, fontSize = 48.sp, fontWeight = FontWeight.Bold)
+                Text("WORK", color = SweatColors.mutedText, style = com.sweatbuddy.app.ui.theme.SweatType.eyebrow)
+                Text(SetNumberFormat.clock(workLeft), color = SweatColors.primaryText, style = com.sweatbuddy.app.ui.theme.SweatType.timerActive)
                 TextButton(onClick = onStopWork) { Text("Stop timer", color = SweatColors.steelBright) }
             }
             progress.phase == GuidedPhase.REST && progress.restEndsAt != null -> {
-                Text("REST", color = SweatColors.steelBright, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("REST", color = SweatColors.mutedText, style = com.sweatbuddy.app.ui.theme.SweatType.eyebrow)
                 val total = progress.restTotalSeconds ?: 0
                 Box(Modifier.size(150.dp), contentAlignment = Alignment.Center) {
                     CircularProgressIndicator(
                         progress = { if (total > 0) restLeft.toFloat() / total else 0f },
                         modifier = Modifier.fillMaxSize(),
-                        color = SweatColors.steelBright,
+                        color = SweatColors.accentBright,
                         strokeWidth = 8.dp,
-                        trackColor = SweatColors.divider,
+                        trackColor = SweatColors.progressTrack,
                         strokeCap = StrokeCap.Round,
                     )
                     Text(
                         SetNumberFormat.clock(restLeft),
-                        color = Color.White,
-                        fontSize = 42.sp,
-                        fontWeight = FontWeight.Bold,
+                        color = SweatColors.primaryText,
+                        style = com.sweatbuddy.app.ui.theme.SweatType.timerActive,
                         modifier = Modifier.testTag("guided-rest-countdown"),
                     )
                 }
@@ -384,9 +383,9 @@ private fun TimerPanel(
                     Text(
                         "Skip rest",
                         color = Color.White,
-                        fontWeight = FontWeight.SemiBold,
+                        fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier
-                            .background(SweatColors.steelAccent, RoundedCornerShape(50))
+                            .background(SweatColors.accent, RoundedCornerShape(50))
                             .clickable(onClick = onSkipRest)
                             .padding(horizontal = 16.dp, vertical = 10.dp)
                             .testTag("guided-skip-rest"),
@@ -397,7 +396,7 @@ private fun TimerPanel(
             else -> {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Rest ${SetNumberFormat.clock(slotRestSeconds)} after each set", color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text("Rest ${SetNumberFormat.clock(slotRestSeconds)} after each set", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                         Text("Starts when you mark a set done.", color = SweatColors.secondaryText, fontSize = 12.sp)
                     }
                     AdjustButton(-RestDefaults.STEP, onAdjust)
@@ -438,12 +437,12 @@ private fun Checklist(slot: SlotLogDraft, state: GuidedUiState, viewModel: Guide
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Sets", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("Sets", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (slot.sets.any { it.kind == SetKind.REPS }) {
                 WeightUnit.entries.forEach { unit ->
                     Text(
                         unit.raw,
-                        color = if (slot.loadUnit == unit.raw) Color.White else SweatColors.mutedText,
+                        color = if (slot.loadUnit == unit.raw) SweatColors.primaryText else SweatColors.mutedText,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.clickable { viewModel.setUnit(slot.position, unit) }.padding(horizontal = 6.dp, vertical = 4.dp),
@@ -494,7 +493,7 @@ private fun UpNext(slot: SlotLogDraft) {
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text("UP NEXT", color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-        Text("${slot.position}. ${slot.movementName}", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text("${slot.position}. ${slot.movementName}", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         Text(slot.plannedPrescription, color = SweatColors.secondaryText, fontSize = 12.sp)
     }
 }

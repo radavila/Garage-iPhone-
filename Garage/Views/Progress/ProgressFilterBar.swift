@@ -68,13 +68,13 @@ struct ProgressFilterBar: View {
                 .font(.caption2.weight(.bold))
                 .accessibilityHidden(true)
         }
-        .foregroundStyle(active ? .white : GarageTheme.steelBright)
+        .foregroundStyle(active ? Color.white : GarageTheme.primaryText)
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(
             Capsule()
-                .fill(active ? GarageTheme.steelAccent.opacity(0.55) : GarageTheme.charcoalMid.opacity(0.8))
-                .overlay(Capsule().stroke(GarageTheme.divider, lineWidth: 1))
+                .fill(active ? GarageTheme.accent : Color.clear)
+                .overlay(Capsule().stroke(active ? Color.clear : GarageTheme.controlBorder, lineWidth: 1))
         )
     }
 }

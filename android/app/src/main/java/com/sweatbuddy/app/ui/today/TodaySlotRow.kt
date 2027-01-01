@@ -51,7 +51,7 @@ internal fun TodaySlotRow(slot: AdaptedSlot, guideContext: GuideContext, onEquip
 
     Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
-            Text("${slot.position}. ${slot.renderedMovementName}", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text("${slot.position}. ${slot.renderedMovementName}", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
             if (slot.wasAdapted) {
                 Text(
                     "${slot.adaptedLabel} ⓘ",
@@ -63,7 +63,7 @@ internal fun TodaySlotRow(slot: AdaptedSlot, guideContext: GuideContext, onEquip
                 Text(slot.pattern, color = SweatColors.mutedText, fontSize = 12.sp)
             }
         }
-        Text(slot.prescription, color = Color.White, textAlign = TextAlign.End, modifier = Modifier.width(120.dp))
+        Text(slot.prescription, color = SweatColors.primaryText, textAlign = TextAlign.End, modifier = Modifier.width(120.dp))
         Box {
             IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("slot-actions-${slot.position}")) {
                 Icon(Icons.Outlined.MoreVert, contentDescription = "Actions for ${slot.renderedMovementName}", tint = SweatColors.steelBright)
