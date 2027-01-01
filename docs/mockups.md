@@ -31,6 +31,8 @@ Fifth tab on the iPhone simulator: this week’s sessions, sets, and conditionin
 
 ![Progress tab](./screenshots/progress.png)
 
+Live Form check and the Progress effort trend: [form-check.png](./screenshots/form-check.png), [progress-effort.png](./screenshots/progress-effort.png).
+
 ![Back squat estimated 1RM chart](./screenshots/progress-movement.png)
 
 ## Gyms + adaptation

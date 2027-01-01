@@ -88,6 +88,72 @@ internal fun VolumeBarChart(weeks: List<ProgressVolumeWeek>) {
     }
 }
 
+/** Average RPE by week as a bright-orange line on the card. */
+@Composable
+internal fun RpeWeekChart(weeks: List<com.sweatbuddy.app.domain.ProgressRPEWeek>) {
+    val plotted = weeks.filter { it.average != null }
+    if (plotted.isEmpty()) return
+    val line = SweatColors.accentBright
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("RPE 10", color = SweatColors.mutedText, fontSize = 11.sp)
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(160.dp)
+                .testTag("progress-rpe-week-chart")
+                .semantics { contentDescription = "Average RPE by week" },
+        ) {
+            val pad = 6.dp.toPx()
+            fun x(index: Int) =
+                if (plotted.size == 1) size.width / 2 else pad + (size.width - 2 * pad) * index / (plotted.size - 1)
+            fun y(average: Double) = (pad + (size.height - 2 * pad) * (1 - ((average - 1.0) / 9.0))).toFloat()
+
+            drawLine(SweatColors.divider, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            val path = Path()
+            plotted.forEachIndexed { index, week ->
+                val average = week.average ?: return@forEachIndexed
+                if (index == 0) path.moveTo(x(index).toFloat(), y(average)) else path.lineTo(x(index).toFloat(), y(average))
+            }
+            drawPath(path, line, style = Stroke(width = 2.dp.toPx()))
+            plotted.forEachIndexed { index, week ->
+                val average = week.average ?: return@forEachIndexed
+                drawCircle(line, 4.dp.toPx(), Offset(x(index).toFloat(), y(average)))
+            }
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            plotted.firstOrNull()?.let { Text(ProgressText.shortDay(it.weekStart), color = SweatColors.secondaryText, fontSize = 11.sp) }
+            plotted.lastOrNull()?.let { Text(ProgressText.shortDay(it.weekStart), color = SweatColors.secondaryText, fontSize = 11.sp) }
+        }
+        Text("RPE 1", color = SweatColors.mutedText, fontSize = 11.sp)
+    }
+}
+
+/** Average RPE by movement as bright-orange bars. */
+@Composable
+internal fun RpeMovementChart(rows: List<com.sweatbuddy.app.domain.ProgressRPEMovement>) {
+    if (rows.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.forEach { row ->
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(row.movementName, color = SweatColors.primaryText, fontSize = 13.sp)
+                    Text(String.format(java.util.Locale.US, "%.1f", row.average), color = SweatColors.secondaryText, fontSize = 13.sp)
+                }
+                Canvas(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .testTag("progress-rpe-movement-${row.movementKey}"),
+                ) {
+                    val width = size.width * ((row.average - 1.0) / 9.0).coerceIn(0.0, 1.0).toFloat()
+                    drawRect(SweatColors.progressTrack, Offset.Zero, Size(size.width, size.height))
+                    drawRect(SweatColors.accentBright, Offset.Zero, Size(width, size.height))
+                }
+            }
+        }
+    }
+}
+
 /** Movement trend line; points read from older notes are drawn hollow. */
 @Composable
 internal fun TrendLineChart(points: List<ProgressPoint>, label: String, valueText: (Double) -> String) {

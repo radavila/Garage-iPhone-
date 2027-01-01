@@ -92,6 +92,16 @@ struct ProgressTabView: View {
                                 now: now
                             )
 
+                            EffortTrendChart(
+                                weeks: ProgressService.weeklyRPE(
+                                    filtered,
+                                    start: filter.range.start(now: now, calendar: calendar),
+                                    now: now,
+                                    calendar: calendar
+                                ),
+                                movements: ProgressService.rpeByMovement(filtered)
+                            )
+
                             ProgressHistorySection(
                                 groups: ProgressService.history(filtered, calendar: calendar),
                                 gymNames: gymNames,

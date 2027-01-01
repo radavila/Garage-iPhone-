@@ -14,9 +14,9 @@ GarageApp (iPhone)
             ├─ GarageLoadingView (brief brand-forward startup)
             ├─ OnboardingView (first run only: goal → experience → gym → schedule → train around)
             └─ ContentView (TabView)
-                 ├─ TodayView      → AdaptationEngine + scale controls + LogResultsView + Session complete / New best / Scaling + Watch publish
+                 ├─ TodayView      → AdaptationEngine + scale controls + Form check + LogResultsView + Session complete / New best / Scaling + Watch publish
                  ├─ WeekView       → week plan query + Generate week
-                 ├─ ProgressTabView → ProgressSnapshots → ProgressService (summary, PR board, weekly volume, history) → Session / Movement detail / Monday review
+                 ├─ ProgressTabView → ProgressSnapshots → ProgressService (summary, PR board, weekly volume, RPE trend, history) → Session / Movement detail / Monday review
                  ├─ GymsView       → create / edit / default / delete
                  └─ MoreView       → methodology + fitness level + Train around + Learn (Movement guide, Terms) + Run setup again + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 
@@ -82,7 +82,8 @@ Read-only, with no model change. `ProgressTabView` queries `SessionResult`, `Wor
 4. **PR board** — per performed `movementKey`: best load (heaviest completed set, pounds), best estimated 1RM, most reps at the best load (or most unloaded reps), and fastest time over the distance logged most recently (old text times match any distance). Each value keeps whether it came from notes. Rows sort by last logged.
 5. **Movement detail** — metric per movement: estimated 1RM (barbell), top-set load (other loads), time (monostructural), else best reps. Load points convert to the unit of the latest loaded set. Last 10 entries, newest first.
 6. **Weekly volume** — completed effective sets per pattern per Monday week, from the range start (or first log) to this week, capped at 26 weeks.
-7. **This week** — training days planned versus completed this Monday week, effective sets logged this week, and minutes from `durationSeconds` on monostructural sets. Planned or estimated minutes never count.
+7. **Effort trend** — average logged RPE per Monday week and per performed movement. Sets without RPE add nothing. Same week window and cap as weekly volume. No schema change.
+8. **This week** — training days planned versus completed this Monday week, effective sets logged this week, and minutes from `durationSeconds` on monostructural sets. Planned or estimated minutes never count.
 
 Charts are Swift Charts on iPhone and a small Compose `Canvas` line and bar chart on Android (no chart dependency). Android adds `PersonalRecords.kt`, a port of `SlotRecordRules` and the score rule, and the Progress tab reads through `data/ProgressDao` and `ProgressRepository` into `ui/progress/ProgressViewModel`, which rebuilds when `session_results` changes. Debug iPhone builds accept `-GarageProgressDemo` to seed eight weeks of logs into an empty store for screenshots.
 
@@ -115,7 +116,7 @@ Guide content is one bundled JSON file, `content/movement-guides.json`, shared b
 - `MovementGuideCatalog` (Swift and Kotlin) decodes the file once and looks up a guide, a glossary term, or the first cue.
 - `GuideOptionResolver` turns each easier or harder option into a title plus the equipment it needs, then compares that with the active gym's enabled equipment (`GymInventoryProfile.enabledKeys`) to label it **Available here** or **Needs: …**.
 - `AdaptationExplanation` builds the Adapted sentence from the rendered movement's pattern and the original movement's equipment that the gym lacks, falling back to the substitution's `notes`.
-- iPhone views live in `Garage/Views/Guide/` (`MovementGuideSheet`, `MovementGuideListView`, `GlossaryView`, `GlossaryInfoButton`, `PatternArtView`). `TodaySlotRow` owns the Guide menu and the Adapted alert. Pattern art is six SVG template images in the asset catalog (`PatternSquat` … `PatternCore`); Android uses vector drawables with the same path data (`pattern_*.xml`).
+- iPhone views live in `Garage/Views/Guide/` (`MovementGuideSheet`, `FormCheckView`, `MovementGuideListView`, `GlossaryView`, `GlossaryInfoButton`, `PatternArtView`). `TodaySlotRow` owns the Guide menu and the Adapted alert. Form Check is a sheet from Today and from the guided session; it is not a tab. Pattern art is six SVG template images in the asset catalog (`PatternSquat` … `PatternCore`); Android uses vector drawables with the same path data (`pattern_*.xml`).
 - `WatchSessionBuilder` adds the first cue to each `WatchSlotPayload.cue` (optional, so older Watch builds still decode).
 
 Authoring rules: [docs/movement-guide-content.md](docs/movement-guide-content.md).

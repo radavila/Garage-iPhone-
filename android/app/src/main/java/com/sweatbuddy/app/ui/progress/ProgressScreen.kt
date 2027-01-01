@@ -204,6 +204,7 @@ private fun ProgressHome(
         }
         BoardSection(state.board, showAll, onToggle = { showAll = !showAll }, onOpenMovement)
         VolumeSection(state.volume)
+        EffortSection(state.rpeWeeks, state.rpeMovements)
         HistorySection(state.history, state.gymNames, onOpenSession)
     }
 }
@@ -382,6 +383,31 @@ private fun VolumeSection(weeks: List<ProgressVolumeWeek>) {
             } else {
                 VolumeBarChart(weeks)
                 weeks.lastOrNull()?.let { Text("This week: ${it.total} sets", color = SweatColors.secondaryText, fontSize = 12.sp) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EffortSection(
+    weeks: List<com.sweatbuddy.app.domain.ProgressRPEWeek>,
+    movements: List<com.sweatbuddy.app.domain.ProgressRPEMovement>,
+) {
+    val hasEffort = weeks.any { it.average != null } || movements.isNotEmpty()
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.testTag("progress-effort-trend")) {
+        SectionTitle("Effort trend", "Average RPE by week and by movement. Only sets with logged effort count.")
+        ProgressCard {
+            if (!hasEffort) {
+                Text("No effort logged in this range.", color = SweatColors.secondaryText)
+            } else {
+                if (weeks.any { it.average != null }) {
+                    Text("BY WEEK", color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    RpeWeekChart(weeks)
+                }
+                if (movements.isNotEmpty()) {
+                    Text("BY MOVEMENT", color = SweatColors.mutedText, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    RpeMovementChart(movements)
+                }
             }
         }
     }

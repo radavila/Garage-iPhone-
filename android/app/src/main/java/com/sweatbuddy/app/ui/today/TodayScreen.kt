@@ -49,8 +49,10 @@ import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.domain.WarmUpGenerator
 import com.sweatbuddy.app.domain.WarmUpLog
 import com.sweatbuddy.app.ui.AppUiState
+import com.sweatbuddy.app.ui.components.GhostButton
 import com.sweatbuddy.app.ui.components.PrimaryButton
 import com.sweatbuddy.app.ui.components.Wordmark
+import com.sweatbuddy.app.ui.guide.FormCheckDialog
 import com.sweatbuddy.app.ui.guide.GuideContext
 import com.sweatbuddy.app.ui.session.GuidedSessionScreen
 import com.sweatbuddy.app.ui.session.GuidedSessionViewModel
@@ -73,6 +75,7 @@ internal fun TodayScreen(
     val today = state.today ?: return
     var takenTarget by remember { mutableStateOf<TakenEquipmentTarget?>(null) }
     var guidedWorkoutId by rememberSaveable { mutableStateOf<String?>(null) }
+    var showFormCheck by rememberSaveable { mutableStateOf(false) }
     var confirmMethodology by remember { mutableStateOf<TrainingMethodology?>(null) }
     var confirmDefault by remember { mutableStateOf(false) }
     Column(
@@ -172,6 +175,7 @@ internal fun TodayScreen(
             if (workout.workout.isRestDay) {
                 Text("Rest day", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text("No slots planned. Recover and check the Week tab for what’s next.", color = SweatColors.secondaryText)
+                GhostButton("Form check", "today-form-check") { showFormCheck = true }
             } else {
                 val guideContext = remember(today) { GuideContext.from(today) }
                 val canSwap = workout.workout.canSwapEquipment && today.activeGym != null
@@ -233,9 +237,21 @@ internal fun TodayScreen(
                             .testTag("complete-session"),
                     )
                 }
+                GhostButton("Form check", "today-form-check") { showFormCheck = true }
             }
         }
         Spacer(Modifier.height(24.dp))
+    }
+    if (showFormCheck) {
+        val sessionKeys = today.adaptedSlots.map { it.renderedMovementKey }.ifEmpty {
+            today.workout?.orderedSlots?.map { it.movementKey }.orEmpty()
+        }
+        FormCheckDialog(
+            context = GuideContext.from(today),
+            initialMovementKey = sessionKeys.firstOrNull(),
+            sessionMovementKeys = sessionKeys,
+            onDismiss = { showFormCheck = false },
+        )
     }
     val guidedId = guidedWorkoutId
     if (guidedId != null && today.workout?.workout?.id == guidedId && today.workout.workout.isCompleted.not()) {

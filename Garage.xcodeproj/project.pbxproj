@@ -218,6 +218,10 @@
 		B13300000000000000000002 /* ScalingPresetOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23300000000000000000002 /* ScalingPresetOverlay.swift */; };
 		B13300000000000000000003 /* ScalingPresetRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23300000000000000000003 /* ScalingPresetRow.swift */; };
 		C13300000000000000000001 /* ScalingPresetTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23300000000000000000001 /* ScalingPresetTests.swift */; };
+		B13400000000000000000001 /* FormCheckRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23400000000000000000001 /* FormCheckRules.swift */; };
+		B13400000000000000000002 /* FormCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23400000000000000000002 /* FormCheckView.swift */; };
+		B13400000000000000000003 /* EffortTrendChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23400000000000000000003 /* EffortTrendChart.swift */; };
+		C13400000000000000000001 /* FormCheckRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23400000000000000000001 /* FormCheckRulesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -418,6 +422,10 @@
 		B23300000000000000000002 /* ScalingPresetOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingPresetOverlay.swift; sourceTree = "<group>"; };
 		B23300000000000000000003 /* ScalingPresetRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingPresetRow.swift; sourceTree = "<group>"; };
 		C23300000000000000000001 /* ScalingPresetTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalingPresetTests.swift; sourceTree = "<group>"; };
+		B23400000000000000000001 /* FormCheckRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormCheckRules.swift; sourceTree = "<group>"; };
+		B23400000000000000000002 /* FormCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormCheckView.swift; sourceTree = "<group>"; };
+		B23400000000000000000003 /* EffortTrendChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortTrendChart.swift; sourceTree = "<group>"; };
+		C23400000000000000000001 /* FormCheckRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormCheckRulesTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -714,6 +722,7 @@
 				B23200000000000000000001 /* ConditioningTimer.swift */,
 				B23200000000000000000002 /* ConditioningAlertScheduler.swift */,
 				B23300000000000000000002 /* ScalingPresetOverlay.swift */,
+				B23400000000000000000001 /* FormCheckRules.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -788,6 +797,7 @@
 				C23100000000000000000001 /* MondayReviewTests.swift */,
 				C23200000000000000000001 /* ConditioningTimerTests.swift */,
 				C23300000000000000000001 /* ScalingPresetTests.swift */,
+				C23400000000000000000001 /* FormCheckRulesTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -800,6 +810,7 @@
 				D20000000000000000000205 /* MovementGuideListView.swift */,
 				D20000000000000000000206 /* GlossaryView.swift */,
 				D20000000000000000000207 /* MovementGuideMoreSection.swift */,
+				B23400000000000000000002 /* FormCheckView.swift */,
 			);
 			path = Guide;
 			sourceTree = "<group>";
@@ -824,6 +835,7 @@
 				E2F30000000000000000000B /* SessionDetailView.swift */,
 				E2F30000000000000000000C /* MovementDetailView.swift */,
 				B23100000000000000000005 /* MondayReviewView.swift */,
+				B23400000000000000000003 /* EffortTrendChart.swift */,
 			);
 			path = Progress;
 			sourceTree = "<group>";
@@ -1248,6 +1260,9 @@
 				B13300000000000000000001 /* ScalingPreset.swift in Sources */,
 				B13300000000000000000002 /* ScalingPresetOverlay.swift in Sources */,
 				B13300000000000000000003 /* ScalingPresetRow.swift in Sources */,
+				B13400000000000000000001 /* FormCheckRules.swift in Sources */,
+				B13400000000000000000002 /* FormCheckView.swift in Sources */,
+				B13400000000000000000003 /* EffortTrendChart.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1299,6 +1314,7 @@
 				C13100000000000000000001 /* MondayReviewTests.swift in Sources */,
 				C13200000000000000000001 /* ConditioningTimerTests.swift in Sources */,
 				C13300000000000000000001 /* ScalingPresetTests.swift in Sources */,
+				C13400000000000000000001 /* FormCheckRulesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

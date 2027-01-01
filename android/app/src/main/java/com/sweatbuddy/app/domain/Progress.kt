@@ -187,6 +187,15 @@ data class ProgressVolumeWeek(val weekStart: LocalDate, val setsByPattern: Map<S
     val total: Int get() = setsByPattern.values.sum()
 }
 
+data class ProgressRPEWeek(val weekStart: LocalDate, val average: Double?, val setCount: Int)
+
+data class ProgressRPEMovement(
+    val movementKey: String,
+    val movementName: String,
+    val average: Double,
+    val setCount: Int,
+)
+
 data class ProgressWeekSummary(
     val sessionsDone: Int,
     val sessionsPlanned: Int,
@@ -432,6 +441,61 @@ object ProgressService {
         }
         return weeks.map { (start, counts) -> ProgressVolumeWeek(start, counts.toMap()) }
     }
+
+    /**
+     * Average logged RPE per Monday week, same window and cap as weekly volume.
+     * Sets without RPE, incomplete sets, and notes-only logs add nothing. No schema change.
+     */
+    fun weeklyRPE(sessions: List<ProgressSession>, start: Long?, now: Long, zone: ZoneId): List<ProgressRPEWeek> {
+        if (sessions.isEmpty()) return emptyList()
+        val current = ProgressCalendar.weekStart(now, zone)
+        val earliestLog = sessions.minOf { it.loggedAt }
+        val from = ProgressCalendar.weekStart(start ?: earliestLog, zone)
+        val cap = current.minusWeeks((MAX_VOLUME_WEEKS - 1).toLong())
+        var week = if (from.isAfter(cap)) from else cap
+        val totals = linkedMapOf<LocalDate, Pair<Double, Int>>()
+        while (!week.isAfter(current)) {
+            totals[week] = 0.0 to 0
+            week = week.plusWeeks(1)
+        }
+        for (session in sessions) {
+            val bucketKey = ProgressCalendar.weekStart(session.loggedAt, zone)
+            val currentBucket = totals[bucketKey] ?: continue
+            var sum = currentBucket.first
+            var count = currentBucket.second
+            for (value in rpeValues(session)) {
+                sum += value
+                count += 1
+            }
+            totals[bucketKey] = sum to count
+        }
+        return totals.map { (startWeek, bucket) ->
+            val average = if (bucket.second == 0) null else bucket.first / bucket.second
+            ProgressRPEWeek(startWeek, average, bucket.second)
+        }
+    }
+
+    /** Average logged RPE per performed movement, highest average first, then name. */
+    fun rpeByMovement(sessions: List<ProgressSession>): List<ProgressRPEMovement> {
+        data class Bucket(var name: String, var sum: Double, var count: Int)
+        val totals = linkedMapOf<String, Bucket>()
+        for (session in sessions) {
+            for (slot in session.slots) {
+                val values = slot.effective.sets.mapNotNull { it.rpe }
+                if (values.isEmpty()) continue
+                val bucket = totals.getOrPut(slot.movementKey) { Bucket(slot.movementName, 0.0, 0) }
+                bucket.name = slot.movementName
+                bucket.sum += values.sum()
+                bucket.count += values.size
+            }
+        }
+        return totals.map { (key, value) ->
+            ProgressRPEMovement(key, value.name, value.sum / value.count, value.count)
+        }.sortedWith(compareByDescending<ProgressRPEMovement> { it.average }.thenBy { it.movementName })
+    }
+
+    private fun rpeValues(session: ProgressSession): List<Double> =
+        session.slots.flatMap { it.effective.sets }.mapNotNull { it.rpe }
 
     // Summary
 
