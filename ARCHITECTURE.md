@@ -54,7 +54,7 @@ Shared rules (Swift in `Garage/Services/SetEntry.swift`, `SetLoggingRules.swift`
 
 ## Warm-up
 
-`WarmUpGenerator` (Kotlin `domain/WarmUp.kt`) builds a 5–8 minute list from the day's adapted patterns, the active gym minus taken gear, and limitation flags only when `LimitationAccess` is on and flags are set. The orange card on Today and at the start of the guided session checks items off. **Skip** writes `skipped` and never completes or misses the workout. `WarmUpStore` saves `Workout.warmUpJSON`; `SessionCompletionService` copies it onto `SessionResult`. Watch mirrors `WatchWorkoutPayload.warmup` and sends `toggleWarmUp` / `skipWarmUp`. Android Room schema 7 stores the same JSON.
+`WarmUpGenerator` (Kotlin `domain/WarmUp.kt`) builds a 5–8 minute list from the day's adapted patterns, the active gym minus taken gear, and limitation flags only when `LimitationAccess` is on and flags are set. Today and the guided session show a dark collapsed strip by default and expand to a compact checklist. **Skip warm-up** writes `skipped` and never completes or misses the workout. `WarmUpStore` saves `Workout.warmUpJSON`; `SessionCompletionService` copies it onto `SessionResult`. Watch mirrors `WatchWorkoutPayload.warmup` and sends `toggleWarmUp` / `skipWarmUp`. Android Room schema 7 stores the same JSON.
 
 ## Conditioning timers
 

@@ -4,7 +4,7 @@ Live iPhone Simulator captures of the coal / orange restyle (Barlow Condensed di
 
 | File | Screen |
 |---|---|
-| `today.png` | Today session |
+| `today.png` | Today session with the collapsed warm-up strip |
 | `week.png` | Week overview |
 | `log-results.png` | Log results |
 | `gyms-management.png` | Gyms management |
@@ -28,7 +28,10 @@ Live iPhone Simulator captures after the coal / orange restyle (Sweat Buddy word
 | `log-sets.png` | Shipped set-level Log results |
 | `today-start-session.png` | Today with **Start session** and **Log without guide** (Full Body Mix at Home Garage) |
 | `today-form-check.png` | Today with **Form check** under **Start session** and **Log without guide** |
-| `guided-session.png` | Guided session: Goblet squat set checklist |
+| `guided-session.png` | Guided session: collapsed warm-up strip above Goblet squat |
+| `warmup-collapsed.png` | Today warm-up collapsed: flame, piece count, minutes, and chevron |
+| `warmup-expanded.png` | Today warm-up expanded: dark checklist, progress, and **Skip warm-up** |
+| `guided-warmup-expanded.png` | Guided session with the warm-up checklist expanded |
 | `guided-rest.png` | Guided session rest countdown with ±15 s and **Skip rest** |
 | `guided-closest-here.png` | 182.5 lb on set 2: **Closest here: 180 lb 185 lb** with one-tap change, and the slot's adjusted rest |
 | `guided-equipment-taken.png` | Guided session after **Equipment taken** (rack): Goblet squat, **Swapped · rack taken**, sets reset |

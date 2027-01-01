@@ -7,7 +7,7 @@ Live UI is now the Ferguson mockup restyle: coal `#141414`, molten orange accent
 ## Core flow
 
 ### Today
-Hero session, Sweat Buddy wordmark, ordered pattern-tagged slots, Start session, gym control.
+Hero session, Sweat Buddy wordmark, collapsed warm-up strip, ordered pattern-tagged slots, Start session, gym control.
 
 ![Today](./screenshots/today.png)
 

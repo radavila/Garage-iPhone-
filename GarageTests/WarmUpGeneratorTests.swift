@@ -104,4 +104,31 @@ final class WarmUpGeneratorTests: XCTestCase {
         XCTAssertEqual(decoded.items.map(\.key), log.items.map(\.key))
         XCTAssertEqual(decoded.estimatedSeconds, log.estimatedSeconds)
     }
+
+    func testWarmUpCardStartsCollapsedWhenNothingChecked() {
+        let log = WarmUpGenerator.generate(.init(patterns: ["squat"], equipment: home, limitations: []))
+        XCTAssertEqual(log.status, .none)
+        XCTAssertEqual(log.doneCount, 0)
+        XCTAssertFalse(WarmUpCardPresentation.startsExpanded(log))
+        XCTAssertTrue(WarmUpCardPresentation.collapsedSubtitle(log).contains("pieces"))
+        XCTAssertTrue(WarmUpCardPresentation.collapsedSubtitle(log).contains("~\(log.estimatedMinutes) min"))
+    }
+
+    func testWarmUpCardStartsExpandedWhenPartiallyChecked() {
+        var log = WarmUpGenerator.generate(.init(patterns: ["press"], equipment: home, limitations: []))
+        log = WarmUpGenerator.toggling(log, itemId: log.items[0].id)
+        XCTAssertEqual(log.status, .partial)
+        XCTAssertGreaterThan(log.doneCount, 0)
+        XCTAssertTrue(WarmUpCardPresentation.startsExpanded(log))
+        XCTAssertEqual(WarmUpCardPresentation.progressLabel(log), "\(log.doneCount)/\(log.items.count)")
+    }
+
+    func testSkipStillNeverMarksWorkoutMissed() {
+        XCTAssertFalse(WarmUpGenerator.countsAsMissedWorkout(.skipped))
+        let skipped = WarmUpGenerator.skipping(
+            WarmUpGenerator.generate(.init(patterns: ["hinge"], equipment: home, limitations: []))
+        )
+        XCTAssertEqual(skipped.status, .skipped)
+        XCTAssertFalse(WarmUpGenerator.countsAsMissedWorkout(skipped.status))
+    }
 }

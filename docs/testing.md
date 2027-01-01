@@ -33,7 +33,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `LimitationRulesTests` | Chip toggle, full rule table, knees / shoulders / lower-back swaps, never-drop slots, week generation, free installs ignore stored flags |
 | `ScalingPresetTests` | Rx as generated, Scaled lighter load and reduced volume, DB-only dumbbell swaps, Bodyweight no-equipment, Rx restore, limitation flags, per-gym memory, stored week unchanged |
 | `FormCheckRulesTests` | Cue cycling wraps, initial movement prefers the requested key then today's session, bundled guide has three cues |
-| `WarmUpGeneratorTests` | Squat and press pattern rules, gym equipment, limitation swaps, 5–8 minute duration, check-off, skip never a missed workout, JSON round trip |
+| `WarmUpGeneratorTests` | Squat and press pattern rules, gym equipment, limitation swaps, 5–8 minute duration, check-off, skip never a missed workout, JSON round trip, warm-up card starts collapsed with nothing checked and expanded after a partial check |
 | `MondayReviewTests` | Last-week digest reuses `weekSummary`, two missed sessions drop days, add 5 lb to squat, hold loads when effort is high, warm-up only when present, notification permission never on first launch, load bump text |
 | `ConditioningTimerTests` | Interval work/rest/finish, catch-up after a gap, 3-second cues, as-many-rounds Round done and leftover reps, for-time finish score, stale Round done ignored, draft round trip, descriptive labels |
 

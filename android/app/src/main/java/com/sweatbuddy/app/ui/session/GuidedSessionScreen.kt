@@ -115,14 +115,7 @@ internal fun GuidedSessionScreen(
     var formCheckKey by remember { mutableStateOf<String?>(null) }
     var takenSlot by remember { mutableStateOf<AdaptedSlot?>(null) }
     var confirmSwap by remember { mutableStateOf<AdaptedSlot?>(null) }
-    var warmUpContinued by remember { mutableStateOf(false) }
     val warmUp = com.sweatbuddy.app.ui.today.rememberWarmUp(today)
-    val showWarmUp = warmUp != null && !warmUpContinued && (warmUp.isOpen || warmUp.statusValue == com.sweatbuddy.app.domain.WarmUpStatus.COMPLETED)
-    LaunchedEffect(warmUp?.status) {
-        if (warmUp != null && warmUp.statusValue == com.sweatbuddy.app.domain.WarmUpStatus.SKIPPED) {
-            warmUpContinued = true
-        }
-    }
     val guideContext = remember(today) { GuideContext.from(today) }
     val close = {
         viewModel.close()
@@ -173,21 +166,20 @@ internal fun GuidedSessionScreen(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                if (showWarmUp) {
-                    com.sweatbuddy.app.ui.today.WarmUpCard(
-                        log = warmUp!!,
-                        onToggle = { itemId ->
-                            onWarmUp(workoutId, com.sweatbuddy.app.domain.WarmUpGenerator.toggling(warmUp, itemId).encode())
-                        },
-                        onSkip = {
-                            onWarmUp(workoutId, com.sweatbuddy.app.domain.WarmUpGenerator.skipping(warmUp).encode())
-                            warmUpContinued = true
-                        },
-                    )
-                    if (warmUp.statusValue == com.sweatbuddy.app.domain.WarmUpStatus.COMPLETED) {
-                        PrimaryButton("Start workout", "warmup-continue") { warmUpContinued = true }
+                if (warmUp != null) {
+                    if (warmUp.isOpen) {
+                        com.sweatbuddy.app.ui.today.WarmUpCard(
+                            log = warmUp,
+                            onToggle = { itemId ->
+                                onWarmUp(workoutId, com.sweatbuddy.app.domain.WarmUpGenerator.toggling(warmUp, itemId).encode())
+                            },
+                            onSkip = {
+                                onWarmUp(workoutId, com.sweatbuddy.app.domain.WarmUpGenerator.skipping(warmUp).encode())
+                            },
+                        )
+                    } else {
+                        com.sweatbuddy.app.ui.today.WarmUpSummaryRow(warmUp)
                     }
-                    return@Column
                 }
                 ProgressStrip(draft.slots, slotIndex) { viewModel.goTo(it) }
                 SlotHeader(
@@ -228,7 +220,7 @@ internal fun GuidedSessionScreen(
                 Checklist(slot, current, viewModel)
                 GuidedSessionState.nextSlot(draft)?.let { UpNext(it) }
             }
-            if (!showWarmUp) Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PrimaryButton(primaryTitle(draft, finished), "guided-primary") {
                     if (finished) {
                         viewModel.close()
