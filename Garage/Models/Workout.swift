@@ -29,6 +29,8 @@ final class Workout {
     var createdAt: Date
     /// Autosaved Log draft (`LogDraft` JSON). Cleared on Save or Skip.
     var logDraftJSON: String? = nil
+    /// Warm-up check-off (`WarmUpLog` JSON). Independent of workout completion.
+    var warmUpJSON: String? = nil
 
     @Relationship(deleteRule: .cascade, inverse: \WorkoutSlot.workout)
     var slots: [WorkoutSlot]

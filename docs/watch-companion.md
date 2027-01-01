@@ -10,6 +10,7 @@ Sweat Buddy ships a **watchOS 10+** companion (`GarageWatch`) paired with the iP
 | **Active gym** | Name from phone `UserSettings.activeGymId` |
 | **Start** | Local “in progress” state + phone persists `Workout.startedAt` |
 | **Complete** | Optional wrist score (Digital Crown / steppers; starts blank, and blank saves as 0 = not scored) → phone marks workout complete + `SessionResult` score. This simple log writes no slot or set rows. Watch then shows compact **Session complete**. If Sweat Buddy on iPhone is in the foreground, the phone also shows the full celebration. **Completed** on Watch records duration and time domain. After that finish moment, Watch can show the one-line **Scaling** fit the phone wrote. |
+| **Warm-up** | Today’s 5–8 minute warm-up items (`WatchWorkoutPayload.warmup`, optional) with check-off and **Skip**. Toggle sends `toggleWarmUp`; Skip sends `skipWarmUp`. Skip never marks the workout missed. |
 | **Guided session** | While a guided session runs on the phone, a card at the top of Today shows the current slot, set n of m with its load and reps, and the rest countdown (`WatchWorkoutPayload.guided`, optional). **Set done** sends `completeSet` with the set's id; the phone applies it only if that set is still the next open one, then republishes. A haptic plays at rest end while the Watch app is open. On watchOS 11 and later the phone's Live Activity also appears in the Smart Stack. |
 | **Full log on iPhone** | Asks phone to open the full Log results sheet for set-by-set logging. Saving or skipping on the phone shows the phone celebration. Watch shows the compact celebration when the completed session arrives. |
 
@@ -47,7 +48,7 @@ PhoneWatchBridge ── WCSession.updateApplicationContext ──► WatchSessio
         └── WCSession messages (start / complete / openLog / finishCelebration / completeSet) ◄──┘
 ```
 
-Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). New fields are optional and additive, so `payloadVersion` stays 1 and older Watch builds keep decoding: `WatchSlotPayload.lastTime` is a ready-to-show string, `loggedScore` is nil when the session was not scored, and `WatchWorkoutPayload.guided` is nil unless a guided session is running. `WatchPhoneMessage.setId` is set only for `completeSet`. Pattern/equipment language only — no branded methodology company names.
+Shared Codable types live in `GarageShared/WatchSessionPayload.swift` (membership on both targets). New fields are optional and additive, so `payloadVersion` stays 1 and older Watch builds keep decoding: `WatchSlotPayload.lastTime` is a ready-to-show string, `loggedScore` is nil when the session was not scored, and `WatchWorkoutPayload.guided` is nil unless a guided session is running. `WatchWorkoutPayload.warmup` is nil on rest days and completed sessions. `WatchPhoneMessage.setId` is set only for `completeSet`. `WatchPhoneMessage.warmUpItemId` is set only for `toggleWarmUp`. Pattern/equipment language only — no branded methodology company names.
 
 ## Offline / unpaired
 

@@ -75,6 +75,23 @@ enum WatchSessionBuilder {
             }
 
             let records = todayResult.map { PersonalRecordService.records(for: $0, context: context) } ?? []
+            let adaptedForWarmUp: [AdaptedSlot]
+            if workout.isRestDay {
+                adaptedForWarmUp = []
+            } else if let gym = activeGym {
+                adaptedForWarmUp = WorkoutAdaptation.render(
+                    workout: workout,
+                    gym: gym,
+                    movements: movements,
+                    substitutions: substitutions,
+                    limitations: WorkoutAdaptation.appliedLimitations(context: context)
+                )
+            } else {
+                adaptedForWarmUp = []
+            }
+            let warmUp = workout.isRestDay || workout.isCompleted
+                ? nil
+                : WarmUpStore.ensure(workout: workout, adapted: adaptedForWarmUp, gym: activeGym, context: context)
 
             return WatchWorkoutPayload(
                 id: workout.id,
@@ -90,7 +107,8 @@ enum WatchSessionBuilder {
                 timeDomain: todayResult?.timeDomain,
                 newRecords: records.isEmpty ? nil : records.map(\.watchPayload),
                 scalingLine: todayResult?.timeFit == nil ? nil : todayResult?.scalingLine,
-                guided: workout.isCompleted ? nil : guidedPayload(draft: LogDraft.decode(workout.logDraftJSON))
+                guided: workout.isCompleted ? nil : guidedPayload(draft: LogDraft.decode(workout.logDraftJSON)),
+                warmup: warmUp.map(watchWarmUp)
             )
         }
 
@@ -100,6 +118,16 @@ enum WatchSessionBuilder {
             activeGymName: activeGym?.name,
             activeGymId: activeGym?.id,
             workout: workoutPayload
+        )
+    }
+
+    static func watchWarmUp(_ log: WarmUpLog) -> WatchWarmUpPayload {
+        WatchWarmUpPayload(
+            status: log.status.rawValue,
+            estimatedMinutes: log.estimatedMinutes,
+            items: log.items.map {
+                WatchWarmUpItemPayload(id: $0.id, name: $0.name, prescription: $0.prescription, done: $0.done)
+            }
         )
     }
 

@@ -386,6 +386,7 @@ class TrainingRepository(
         val source = if (methodology == null) MethodologySource.SETTINGS else MethodologySource.OVERRIDE
         val resolved = methodology ?: settings.methodology
         val takenThisSession = snapshot.workout.unavailableEquipmentJson
+        val warmUpJson = snapshot.workout.warmUpJson
         deleteWorkout(workoutId)
         val movements = dao.movements().associateBy { it.key }
         val timeBias = settings.defaultTimeBiasValue
@@ -416,6 +417,7 @@ class TrainingRepository(
             insertPlan(plan, day, resolved.key, settings.fitnessLevel, movements, source, timeBias)
         }
         carryTakenEquipment(day, takenThisSession)
+        carryWarmUp(day, warmUpJson)
     }
 
     suspend fun setHealthSync(enabled: Boolean) {
@@ -524,6 +526,7 @@ class TrainingRepository(
         val completedAt = now()
         val startedAt = workout.startedAt
         dao.updateWorkout(workout.copy(isCompleted = true, completedAt = completedAt, logDraftJson = null))
+        val warmUp = com.sweatbuddy.app.domain.WarmUpLog.decode(workout.warmUpJson)
         val gymId = activeGym(requireSettings(), gymSnapshots())?.gym?.id
         val durationSeconds = startedAt?.let { maxOf(0, ((completedAt - it) / 1000).toInt()) }
         val timeDomain = durationSeconds?.let { seconds ->
@@ -548,6 +551,8 @@ class TrainingRepository(
             loadBias = workout.loadBias,
             fitnessLevelKey = workout.fitnessLevelKey,
             methodologyKey = workout.methodologyKey,
+            warmUpStatus = warmUp?.status ?: com.sweatbuddy.app.domain.WarmUpStatus.NONE.key,
+            warmUpJson = workout.warmUpJson,
         )
         dao.upsertResult(result)
         if (!skipDetails) {
@@ -1003,6 +1008,7 @@ class TrainingRepository(
         val methodology = if (followsSettings) settings.methodology else existing.workout.methodology
         val source = existing.workout.methodologySourceValue
         val takenThisSession = existing.workout.unavailableEquipmentJson
+        val warmUpJson = existing.workout.warmUpJson
         deleteWorkout(existing.workout.id)
         if (source == MethodologySource.SETTINGS && settings.trainingDaysPerWeek == 0) {
             insertSession(
@@ -1032,6 +1038,7 @@ class TrainingRepository(
             insertPlan(plan, Dates.today(), methodology.key, settings.fitnessLevel, movements, source, timeBias, loadBias)
         }
         carryTakenEquipment(Dates.today(), takenThisSession)
+        carryWarmUp(Dates.today(), warmUpJson)
     }
 
     /** A rebuilt day keeps the session's taken equipment; the overlay belongs to the day, not the slot list. */
@@ -1039,6 +1046,18 @@ class TrainingRepository(
         if (WorkoutEntity.decodeKeys(unavailableJson).isEmpty()) return
         val rebuilt = workoutOn(day)?.workout ?: return
         dao.updateWorkout(rebuilt.copy(unavailableEquipmentJson = unavailableJson))
+    }
+
+    private suspend fun carryWarmUp(day: LocalDate, warmUpJson: String?) {
+        if (warmUpJson.isNullOrBlank()) return
+        val rebuilt = workoutOn(day)?.workout ?: return
+        dao.updateWorkout(rebuilt.copy(warmUpJson = warmUpJson))
+    }
+
+    suspend fun saveWarmUp(workoutId: String, json: String?) {
+        val workout = dao.workout(workoutId) ?: return
+        if (workout.isCompleted) return
+        dao.updateWorkout(workout.copy(warmUpJson = json))
     }
 
     private suspend fun deleteWorkout(id: String) {

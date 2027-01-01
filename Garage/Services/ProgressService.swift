@@ -42,6 +42,17 @@ struct ProgressSession: Equatable, Identifiable {
     var notes: String = ""
     var scalingLine: String? = nil
     var slots: [ProgressSlot] = []
+    var warmUpStatus: String? = nil
+    var warmUpJSON: String? = nil
+
+    var warmUpLine: String? {
+        guard let warmUpStatus else { return nil }
+        let status = WarmUpStatus(rawValue: warmUpStatus) ?? .none
+        if let log = WarmUpLog.decode(warmUpJSON), status == .completed || status == .partial {
+            return "\(status.historyLine) · \(log.doneCount) of \(log.items.count)"
+        }
+        return status.historyLine
+    }
 }
 
 struct ProgressPlannedDay: Equatable {

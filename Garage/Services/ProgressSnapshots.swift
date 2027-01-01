@@ -33,7 +33,9 @@ enum ProgressSnapshots {
                         notes: slot.notes,
                         sets: slot.setEntries
                     )
-                }
+                },
+                warmUpStatus: result.warmUpStatus,
+                warmUpJSON: result.warmUpJSON
             )
         }
     }

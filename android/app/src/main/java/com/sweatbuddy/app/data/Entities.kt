@@ -96,6 +96,8 @@ data class WorkoutEntity(
     val unavailableEquipmentJson: String = "[]",
     /** Autosaved Log draft (`LogDraft` JSON). Written only through `SetLogDao`; cleared on Save or Skip. */
     val logDraftJson: String? = null,
+    /** Warm-up check-off (`WarmUpLog` JSON). Independent of workout completion. */
+    val warmUpJson: String? = null,
 ) {
     val unavailableEquipmentKeys: List<String> get() = decodeKeys(unavailableEquipmentJson)
     val isRestDay: Boolean get() = title.equals("Rest", ignoreCase = true)
@@ -167,6 +169,9 @@ data class SessionResultEntity(
     val methodologyKey: String? = null,
     val timeFit: String? = null,
     val loadFit: String? = null,
+    /** `none` / `partial` / `completed` / `skipped`. Missing warm-up is never a missed workout. */
+    val warmUpStatus: String? = null,
+    val warmUpJson: String? = null,
 ) {
     val scalingLine: String
         get() = "Time: ${TimeFit.from(timeFit).label} · Load: ${LoadFit.from(loadFit).label}"

@@ -47,6 +47,8 @@ struct WatchWorkoutPayload: Codable, Equatable, Sendable, Identifiable {
     var scalingLine: String? = nil
     /// Guided session state while it runs on the phone. Optional, so older Watch builds ignore it.
     var guided: WatchGuidedPayload? = nil
+    /// Today's warm-up. Optional, so older Watch builds ignore it.
+    var warmup: WatchWarmUpPayload? = nil
 
     var summaryLine: String {
         if isRestDay { return "Rest day" }
@@ -85,6 +87,21 @@ struct WatchGuidedPayload: Codable, Equatable, Sendable {
     var isResting: Bool { phase == "rest" && restEndsAt != nil }
 }
 
+struct WatchWarmUpItemPayload: Codable, Equatable, Sendable, Identifiable {
+    var id: String
+    var name: String
+    var prescription: String
+    var done: Bool
+}
+
+struct WatchWarmUpPayload: Codable, Equatable, Sendable {
+    var status: String
+    var estimatedMinutes: Int
+    var items: [WatchWarmUpItemPayload]
+
+    var isOpen: Bool { status == "none" || status == "partial" }
+}
+
 /// Commands Watch → Phone over WatchConnectivity messages / userInfo.
 enum WatchPhoneCommand: String, Codable, Sendable {
     /// Watch began the session (UI state); phone acknowledges.
@@ -97,6 +114,10 @@ enum WatchPhoneCommand: String, Codable, Sendable {
     case finishCelebration
     /// Guided session **Set done** for `setId`.
     case completeSet
+    /// Toggle one warm-up item by id.
+    case toggleWarmUp
+    /// Skip the warm-up. Never misses the workout.
+    case skipWarmUp
 }
 
 struct WatchPhoneMessage: Codable, Sendable {
@@ -105,6 +126,7 @@ struct WatchPhoneMessage: Codable, Sendable {
     var score: Int?
     var skipDetails: Bool?
     var setId: String? = nil
+    var warmUpItemId: String? = nil
 
     static func start(workoutId: String) -> WatchPhoneMessage {
         WatchPhoneMessage(command: .startSession, workoutId: workoutId, score: nil, skipDetails: nil)
@@ -124,6 +146,14 @@ struct WatchPhoneMessage: Codable, Sendable {
 
     static func completeSet(workoutId: String, setId: String) -> WatchPhoneMessage {
         WatchPhoneMessage(command: .completeSet, workoutId: workoutId, score: nil, skipDetails: nil, setId: setId)
+    }
+
+    static func toggleWarmUp(workoutId: String, itemId: String) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .toggleWarmUp, workoutId: workoutId, score: nil, skipDetails: nil, warmUpItemId: itemId)
+    }
+
+    static func skipWarmUp(workoutId: String) -> WatchPhoneMessage {
+        WatchPhoneMessage(command: .skipWarmUp, workoutId: workoutId, score: nil, skipDetails: nil)
     }
 
     func asDictionary() throws -> [String: Any] {

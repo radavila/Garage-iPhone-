@@ -27,6 +27,8 @@ struct GuidedSessionView: View {
     @State private var sheet: GuidedSheet?
     @State private var pendingSwap: AdaptedSlot?
     @State private var savedResult: SessionResult?
+    @State private var warmUpLog: WarmUpLog?
+    @State private var warmUpContinued = false
 
     private let ticker = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
 
@@ -42,11 +44,36 @@ struct GuidedSessionView: View {
 
     private var isFinished: Bool { !draft.slots.isEmpty && GuidedSessionState.isFinished(draft) }
 
+    private var showsWarmUp: Bool {
+        guard let warmUpLog else { return false }
+        if warmUpContinued { return false }
+        return warmUpLog.isOpen || warmUpLog.status == .completed
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             topBar
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
+                    if showsWarmUp, let warmUpLog {
+                        WarmUpCard(
+                            log: warmUpLog,
+                            onToggle: { itemId in
+                                WarmUpStore.toggle(workout: workout, itemId: itemId, context: modelContext)
+                                reloadWarmUp()
+                            },
+                            onSkip: {
+                                WarmUpStore.skip(workout: workout, context: modelContext)
+                                reloadWarmUp()
+                                warmUpContinued = true
+                            }
+                        )
+                        if warmUpLog.status == .completed {
+                            GaragePrimaryButton(title: "Start workout") {
+                                warmUpContinued = true
+                            }
+                        }
+                    } else {
                     progressStrip
                     if let index = slotIndex {
                         slotHeader(draft.slots[index])
@@ -92,13 +119,16 @@ struct GuidedSessionView: View {
                             systemImage: "figure.strengthtraining.traditional"
                         )
                     }
+                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            bottomBar
+            if !showsWarmUp {
+                bottomBar
+            }
         }
         .garageScreen()
         .onAppear {
@@ -431,6 +461,19 @@ struct GuidedSessionView: View {
         )
         plateProfiles = LogDraftBuilder.plateProfiles(for: draft, workout: workout, context: modelContext)
         LogDraftBuilder.autosave(draft, workout: workout, context: modelContext)
+        reloadWarmUp()
+        if let warmUpLog, !warmUpLog.isOpen {
+            warmUpContinued = true
+        }
+    }
+
+    private func reloadWarmUp() {
+        warmUpLog = WarmUpStore.ensure(
+            workout: workout,
+            adapted: adapted,
+            gym: activeGym,
+            context: modelContext
+        )
     }
 }
 

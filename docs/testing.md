@@ -31,6 +31,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `EntitlementLogicTests` | Free vs paid, lifetime override, monthly expiry, grace, failed store read keeps the cache, successful empty read clears paid, first gym is free |
 | `StoreKitEntitlementTests` | `SweatBuddy.storekit`: products load, monthly purchase, lifetime override, expiry, grace, restore/refresh, offline cache. StoreKit Testing needs a signed Simulator build (`CODE_SIGN_IDENTITY=-`) |
 | `LimitationRulesTests` | Chip toggle, full rule table, knees / shoulders / lower-back swaps, never-drop slots, week generation, free installs ignore stored flags |
+| `WarmUpGeneratorTests` | Squat and press pattern rules, gym equipment, limitation swaps, 5–8 minute duration, check-off, skip never a missed workout, JSON round trip |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -124,7 +125,8 @@ settingsEvaluated {
 | `PersonalRecordsParityTest` | Same cases as iPhone `PersonalRecordServiceTests`, for the Kotlin record rules used by the PR board |
 | `EntitlementParityTest` | Same tables as iPhone `EntitlementLogicTests`: free vs paid, lifetime, expiry, grace, cache on a failed store read |
 | `LimitationParityTest` | Same tables as iPhone `LimitationRulesTests`: chip toggle, rule table, knees / shoulders / lower-back swaps, never-drop week generation |
-| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; v5 → v6 adds empty `user_settings.limitationFlagKeys`; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
+| `WarmUpParityTest` | Same tables as iPhone `WarmUpGeneratorTests` |
+| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; v5 → v6 adds empty `user_settings.limitationFlagKeys`; v6 → v7 adds empty warm-up columns on workouts and session results; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |
 | `ProgressRepositoryTest` (Robolectric) | Progress snapshots read set rows, legacy text, planned movement names, and results from deleted or unknown gyms out of Room |
@@ -159,7 +161,7 @@ Upgrade check for any model change, on a simulator:
 2. Install the branch build over it (`xcrun simctl install` keeps the app container).
 3. Confirm the old sessions and results still show and new features work on them.
 
-A new synced record type also needs the CloudKit schema deployed to Production before a TestFlight or App Store build. An additive field such as `UserSettings.limitationFlagKeys` also needs the updated `CD_UserSettings` schema deployed.
+A new synced record type also needs the CloudKit schema deployed to Production before a TestFlight or App Store build. An additive field such as `UserSettings.limitationFlagKeys`, `Workout.warmUpJSON`, or `SessionResult.warmUpStatus` also needs the updated CloudKit schema deployed.
 
 ## Parallel work
 

@@ -136,6 +136,26 @@ final class WatchSessionStore: NSObject, ObservableObject {
         }
     }
 
+    func toggleWarmUp(itemId: String) {
+        guard let workout = payload.workout, !workout.isCompleted else { return }
+        send(.toggleWarmUp(workoutId: workout.id, itemId: itemId)) { [weak self] ok, _ in
+            Task { @MainActor in
+                guard let self, ok else { return }
+                self.refreshFromContext()
+            }
+        }
+    }
+
+    func skipWarmUp() {
+        guard let workout = payload.workout, !workout.isCompleted else { return }
+        send(.skipWarmUp(workoutId: workout.id)) { [weak self] ok, _ in
+            Task { @MainActor in
+                guard let self, ok else { return }
+                self.refreshFromContext()
+            }
+        }
+    }
+
     /// Guided **Set done**. The phone applies it only if this set is still the next open one.
     func completeSet() {
         guard let workout = payload.workout, !workout.isCompleted,

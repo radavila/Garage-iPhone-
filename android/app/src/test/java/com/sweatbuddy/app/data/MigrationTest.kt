@@ -176,6 +176,34 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate6To7AddsWarmUpColumns() {
+        helper.createDatabase(DB_NAME_6_7, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(
+            DB_NAME_6_7,
+            6,
+            true,
+            AppDatabase.MIGRATION_1_2,
+            AppDatabase.MIGRATION_2_3,
+            AppDatabase.MIGRATION_3_4,
+            AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6,
+        ).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_6_7, 7, true, AppDatabase.MIGRATION_6_7)
+
+        db.query("SELECT warmUpJson FROM workouts WHERE id = 'w1'").use { cursor ->
+            cursor.moveToFirst()
+            assertTrue(cursor.isNull(0))
+        }
+        db.query("SELECT warmUpStatus, warmUpJson FROM session_results WHERE id = 'r1'").use { cursor ->
+            cursor.moveToFirst()
+            assertTrue(cursor.isNull(0))
+            assertTrue(cursor.isNull(1))
+        }
+        db.close()
+    }
+
+    @Test
     fun version1DatabaseOpensOnLatestThroughAllMigrations() {
         helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
 
@@ -225,6 +253,7 @@ class MigrationTest {
         const val DB_NAME_2_3 = "migration-2-3-test.db"
         const val DB_NAME_4_5 = "migration-4-5-test.db"
         const val DB_NAME_5_6 = "migration-5-6-test.db"
+        const val DB_NAME_6_7 = "migration-6-7-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }

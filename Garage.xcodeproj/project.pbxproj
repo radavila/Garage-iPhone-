@@ -200,6 +200,10 @@
 		B12900000000000000000005 /* LimitationFlagsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000005 /* LimitationFlagsEditor.swift */; };
 		B12900000000000000000006 /* LimitationFlagsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000006 /* LimitationFlagsSection.swift */; };
 		C12900000000000000000001 /* LimitationRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22900000000000000000001 /* LimitationRulesTests.swift */; };
+		B13000000000000000000001 /* WarmUpGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23000000000000000000001 /* WarmUpGenerator.swift */; };
+		B13000000000000000000002 /* WarmUpStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23000000000000000000002 /* WarmUpStore.swift */; };
+		B13000000000000000000003 /* WarmUpCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23000000000000000000003 /* WarmUpCard.swift */; };
+		C13000000000000000000001 /* WarmUpGeneratorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23000000000000000000001 /* WarmUpGeneratorTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -382,6 +386,10 @@
 		B22900000000000000000005 /* LimitationFlagsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationFlagsEditor.swift; sourceTree = "<group>"; };
 		B22900000000000000000006 /* LimitationFlagsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationFlagsSection.swift; sourceTree = "<group>"; };
 		C22900000000000000000001 /* LimitationRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationRulesTests.swift; sourceTree = "<group>"; };
+		B23000000000000000000001 /* WarmUpGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmUpGenerator.swift; sourceTree = "<group>"; };
+		B23000000000000000000002 /* WarmUpStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmUpStore.swift; sourceTree = "<group>"; };
+		B23000000000000000000003 /* WarmUpCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmUpCard.swift; sourceTree = "<group>"; };
+		C23000000000000000000001 /* WarmUpGeneratorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarmUpGeneratorTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -558,6 +566,7 @@
 				A20000000000000000000046 /* TodaySlotRow.swift */,
 				A200000000000000005A0003 /* TakenEquipmentSheet.swift */,
 				A20000000000000000000023 /* ActiveGymSwitcherSheet.swift */,
+				B23000000000000000000003 /* WarmUpCard.swift */,
 			);
 			path = Today;
 			sourceTree = "<group>";
@@ -665,6 +674,8 @@
 				B22900000000000000000002 /* LimitationRules.swift */,
 				B22900000000000000000003 /* LimitationAccess.swift */,
 				B22900000000000000000004 /* LimitationScreenshot.swift */,
+				B23000000000000000000001 /* WarmUpGenerator.swift */,
+				B23000000000000000000002 /* WarmUpStore.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -735,6 +746,7 @@
 				C22800000000000000000001 /* EntitlementLogicTests.swift */,
 				C22800000000000000000002 /* StoreKitEntitlementTests.swift */,
 				C22900000000000000000001 /* LimitationRulesTests.swift */,
+				C23000000000000000000001 /* WarmUpGeneratorTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -1180,6 +1192,9 @@
 				B12900000000000000000004 /* LimitationScreenshot.swift in Sources */,
 				B12900000000000000000005 /* LimitationFlagsEditor.swift in Sources */,
 				B12900000000000000000006 /* LimitationFlagsSection.swift in Sources */,
+				B13000000000000000000001 /* WarmUpGenerator.swift in Sources */,
+				B13000000000000000000002 /* WarmUpStore.swift in Sources */,
+				B13000000000000000000003 /* WarmUpCard.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1227,6 +1242,7 @@
 				C12800000000000000000001 /* EntitlementLogicTests.swift in Sources */,
 				C12800000000000000000002 /* StoreKitEntitlementTests.swift in Sources */,
 				C12900000000000000000001 /* LimitationRulesTests.swift in Sources */,
+				C13000000000000000000001 /* WarmUpGeneratorTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
