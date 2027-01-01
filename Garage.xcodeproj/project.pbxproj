@@ -184,6 +184,15 @@
 		F3000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */; };
 		F4000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */; };
 		F1000000000000000000F008 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F008 /* OFL.txt */; };
+		B12800000000000000000001 /* EntitlementLogic.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22800000000000000000001 /* EntitlementLogic.swift */; };
+		B12800000000000000000002 /* EntitlementManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22800000000000000000002 /* EntitlementManager.swift */; };
+		B12800000000000000000003 /* PaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22800000000000000000003 /* PaywallView.swift */; };
+		B12800000000000000000004 /* SweatBuddy.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B22800000000000000000004 /* SweatBuddy.storekit */; };
+		B12800000000000000000005 /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B22800000000000000000005 /* StoreKit.framework */; };
+		C12800000000000000000001 /* EntitlementLogicTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22800000000000000000001 /* EntitlementLogicTests.swift */; };
+		C12800000000000000000002 /* StoreKitEntitlementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22800000000000000000002 /* StoreKitEntitlementTests.swift */; };
+		C12800000000000000000003 /* StoreKitTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C22800000000000000000003 /* StoreKitTest.framework */; };
+		C12800000000000000000004 /* SweatBuddy.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B22800000000000000000004 /* SweatBuddy.storekit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -351,6 +360,14 @@
 		F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BarlowCondensed-ExtraBold.ttf; sourceTree = "<group>"; };
 		F2000000000000000000F008 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
 		F2000000000000000000F009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B22800000000000000000001 /* EntitlementLogic.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementLogic.swift; sourceTree = "<group>"; };
+		B22800000000000000000002 /* EntitlementManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementManager.swift; sourceTree = "<group>"; };
+		B22800000000000000000003 /* PaywallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallView.swift; sourceTree = "<group>"; };
+		B22800000000000000000004 /* SweatBuddy.storekit */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = SweatBuddy.storekit; sourceTree = "<group>"; };
+		B22800000000000000000005 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		C22800000000000000000001 /* EntitlementLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementLogicTests.swift; sourceTree = "<group>"; };
+		C22800000000000000000002 /* StoreKitEntitlementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitEntitlementTests.swift; sourceTree = "<group>"; };
+		C22800000000000000000003 /* StoreKitTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKitTest.framework; path = System/Library/Frameworks/StoreKitTest.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -361,6 +378,7 @@
 				A10000000000000000000026 /* HealthKit.framework in Frameworks */,
 				A1000000000000000000002B /* CloudKit.framework in Frameworks */,
 				A10000000000000000000039 /* WatchConnectivity.framework in Frameworks */,
+				B12800000000000000000005 /* StoreKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -376,6 +394,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				C12800000000000000000003 /* StoreKitTest.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -411,6 +430,7 @@
 				A20000000000000000000001 /* GarageApp.swift */,
 				A20000000000000000000002 /* ContentView.swift */,
 				A20000000000000000000027 /* Garage.entitlements */,
+				B22800000000000000000004 /* SweatBuddy.storekit */,
 				A50000000000000000000004 /* Theme */,
 				A50000000000000000000005 /* Models */,
 				A50000000000000000000006 /* Data */,
@@ -500,6 +520,7 @@
 				D50000000000000000000201 /* Guide */,
 				5B5000000000000000000001 /* Onboarding */,
 				E5F300000000000000000001 /* Progress */,
+				B52800000000000000000001 /* Paywall */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -622,6 +643,8 @@
 				E2F300000000000000000001 /* OneRepMaxEstimator.swift */,
 				E2F300000000000000000002 /* ProgressService.swift */,
 				E2F300000000000000000003 /* ProgressSnapshots.swift */,
+				B22800000000000000000001 /* EntitlementLogic.swift */,
+				B22800000000000000000002 /* EntitlementManager.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -632,6 +655,8 @@
 				A20000000000000000000026 /* HealthKit.framework */,
 				A2000000000000000000002B /* CloudKit.framework */,
 				A20000000000000000000039 /* WatchConnectivity.framework */,
+				B22800000000000000000005 /* StoreKit.framework */,
+				C22800000000000000000003 /* StoreKitTest.framework */,
 			);
 			name = Frameworks;
 			sourceTree = "<group>";
@@ -687,6 +712,8 @@
 				C25E70000000000000000001 /* PrescriptionParserTests.swift */,
 				E4F300000000000000000001 /* OneRepMaxEstimatorTests.swift */,
 				E4F300000000000000000002 /* ProgressServiceTests.swift */,
+				C22800000000000000000001 /* EntitlementLogicTests.swift */,
+				C22800000000000000000002 /* StoreKitEntitlementTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -734,6 +761,14 @@
 				F4B0000000000000000000A7 /* Info.plist */,
 			);
 			path = SweatBuddyLiveActivity;
+			sourceTree = "<group>";
+		};
+		B52800000000000000000001 /* Paywall */ = {
+			isa = PBXGroup;
+			children = (
+				B22800000000000000000003 /* PaywallView.swift */,
+			);
+			path = Paywall;
 			sourceTree = "<group>";
 		};
 		F5000000000000000000F001 /* Fonts */ = {
@@ -866,6 +901,7 @@
 			buildPhases = (
 				C70000000000000000000001 /* Sources */,
 				C40000000000000000000001 /* Frameworks */,
+				C70000000000000000000002 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -955,6 +991,15 @@
 				F1000000000000000000F006 /* BarlowCondensed-Bold.ttf in Resources */,
 				F1000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */,
 				F1000000000000000000F008 /* OFL.txt in Resources */,
+				B12800000000000000000004 /* SweatBuddy.storekit in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C70000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C12800000000000000000004 /* SweatBuddy.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1105,6 +1150,9 @@
 				E1F30000000000000000000A /* ProgressHistorySection.swift in Sources */,
 				E1F30000000000000000000B /* SessionDetailView.swift in Sources */,
 				E1F30000000000000000000C /* MovementDetailView.swift in Sources */,
+				B12800000000000000000001 /* EntitlementLogic.swift in Sources */,
+				B12800000000000000000002 /* EntitlementManager.swift in Sources */,
+				B12800000000000000000003 /* PaywallView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1149,6 +1197,8 @@
 				5B1000000000000000000006 /* OnboardingTests.swift in Sources */,
 				E3F300000000000000000001 /* OneRepMaxEstimatorTests.swift in Sources */,
 				E3F300000000000000000002 /* ProgressServiceTests.swift in Sources */,
+				C12800000000000000000001 /* EntitlementLogicTests.swift in Sources */,
+				C12800000000000000000002 /* StoreKitEntitlementTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

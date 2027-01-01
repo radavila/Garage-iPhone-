@@ -54,7 +54,11 @@ private val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 /** Four-step first-run setup: goal, experience, gym, schedule. Also reopened from More. */
 @Composable
-fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
+fun OnboardingScreen(
+    viewModel: OnboardingViewModel,
+    entitlements: com.sweatbuddy.app.billing.EntitlementManager? = null,
+    onDone: () -> Unit,
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var confirmSkip by remember { mutableStateOf(false) }
     val step = state.step
@@ -104,7 +108,7 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
             when (step) {
                 OnboardingStep.GOAL -> GoalStep(state, viewModel)
                 OnboardingStep.EXPERIENCE -> ExperienceStep(state, viewModel)
-                OnboardingStep.GYM -> GymStep(state, viewModel)
+                OnboardingStep.GYM -> GymStep(state, viewModel, entitlements)
                 OnboardingStep.SCHEDULE -> ScheduleStep(state, viewModel)
             }
         }
@@ -121,7 +125,15 @@ fun OnboardingScreen(viewModel: OnboardingViewModel, onDone: () -> Unit) {
                 else -> "Generate my first week"
             }
             PrimaryButton(title, "onboarding-continue") {
-                if (step == OnboardingStep.SCHEDULE) viewModel.finish(onDone) else viewModel.next()
+                if (step == OnboardingStep.SCHEDULE) {
+                    val addingGym = state.rerun && state.choices.existingGymId == null && state.existingGyms.isNotEmpty()
+                    if (addingGym && entitlements != null && !entitlements.requestAddGym(state.existingGyms.size)) {
+                        return@PrimaryButton
+                    }
+                    viewModel.finish(onDone)
+                } else {
+                    viewModel.next()
+                }
             }
         }
     }
@@ -170,7 +182,11 @@ private fun ExperienceStep(state: OnboardingUiState, viewModel: OnboardingViewMo
 }
 
 @Composable
-private fun GymStep(state: OnboardingUiState, viewModel: OnboardingViewModel) {
+private fun GymStep(
+    state: OnboardingUiState,
+    viewModel: OnboardingViewModel,
+    entitlements: com.sweatbuddy.app.billing.EntitlementManager?,
+) {
     val choices = state.choices
     Heading(
         "Where do you train?",
@@ -197,8 +213,18 @@ private fun GymStep(state: OnboardingUiState, viewModel: OnboardingViewModel) {
                 viewModel.selectExistingGym(gym.gym.id)
             }
         }
-        OptionCard("Add a new gym", "Name it and pick a starting template.", choices.existingGymId == null, "new-gym") {
-            viewModel.selectExistingGym(null)
+        val canAdd = entitlements?.canAddGym(state.existingGyms.size) ?: true
+        OptionCard(
+            if (canAdd) "Add a new gym" else "Add a new gym  ·  Paid",
+            if (canAdd) "Name it and pick a starting template." else "Extra gyms need Monthly or Sweat Buddy Lifetime.",
+            choices.existingGymId == null,
+            "new-gym",
+        ) {
+            if (canAdd) {
+                viewModel.selectExistingGym(null)
+            } else {
+                entitlements?.requestAddGym(state.existingGyms.size)
+            }
         }
     }
     if (choices.existingGymId != null) return

@@ -9,6 +9,7 @@ struct ProgressTabView: View {
     @Query(sort: \Movement.sortOrder) private var movements: [Movement]
     @Query private var settingsRows: [UserSettings]
 
+    @ObservedObject private var entitlements = EntitlementManager.shared
     @State private var filter = ProgressFilter()
     @State private var path: [ProgressRoute] = []
     @State private var showAllRecords = false
@@ -39,7 +40,11 @@ struct ProgressTabView: View {
 
                     GarageSectionHeader(title: "Progress", subtitle: "History, records, and trends")
 
-                    if allSessions.isEmpty {
+                    if !entitlements.canUse(.progress) {
+                        LockedFeatureCard(feature: .progress) {
+                            entitlements.request(.progress)
+                        }
+                    } else if allSessions.isEmpty {
                         GarageEmptyState(
                             title: "Nothing logged yet",
                             message: "Finish a session from Today and log your sets. Your history, personal records, estimated 1RM, and weekly charts appear here after the first log.",

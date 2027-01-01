@@ -30,7 +30,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.health.connect.client.PermissionController
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.sweatbuddy.app.billing.EntitlementManager
+import com.sweatbuddy.app.domain.PaidFeature
 import com.sweatbuddy.app.ui.gyms.CreateGymDialog
+import kotlinx.coroutines.launch
 import com.sweatbuddy.app.ui.gyms.GymEditScreen
 import com.sweatbuddy.app.ui.gyms.GymsScreen
 import com.sweatbuddy.app.ui.log.LogScreen
@@ -48,6 +53,7 @@ internal fun MainShell(
     viewModel: AppViewModel,
     state: AppUiState,
     healthPermissions: Set<String>,
+    entitlements: EntitlementManager,
     onRunSetupAgain: () -> Unit = {},
 ) {
     var tab by remember { mutableIntStateOf(0) }
@@ -55,6 +61,8 @@ internal fun MainShell(
     var showCreateGym by remember { mutableStateOf(false) }
     var showGymSwitcher by remember { mutableStateOf(false) }
     var confirmGenerate by remember { mutableStateOf(false) }
+    val entitlementState by entitlements.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
 
     val permissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract(),
@@ -104,11 +112,22 @@ internal fun MainShell(
                         viewModel.previewGenerate()
                         confirmGenerate = true
                     }, onMethodology = { id, methodology -> viewModel.setMethodologyOverride(id, methodology) })
-                    tab == 2 -> ProgressScreen()
-                    tab == 3 -> GymsScreen(state, onOpen = { gymEditorId = it }, onCreate = { showCreateGym = true })
+                    tab == 2 -> ProgressScreen(
+                        locked = !entitlementState.isPaid,
+                        onUnlock = { entitlements.request(PaidFeature.PROGRESS) },
+                    )
+                    tab == 3 -> GymsScreen(
+                        state,
+                        onOpen = { gymEditorId = it },
+                        onCreate = {
+                            if (entitlements.requestAddGym(state.gyms.size)) showCreateGym = true
+                        },
+                        addLocked = !entitlements.canAddGym(state.gyms.size),
+                    )
                     else -> MoreScreen(
                         viewModel = viewModel,
                         state = state,
+                        entitlementState = entitlementState,
                         onConnectHealth = { permissionLauncher.launch(healthPermissions) },
                         onChooseFile = { fileLauncher.launch(arrayOf("application/json", "text/plain")) },
                         onGenerate = {
@@ -116,6 +135,8 @@ internal fun MainShell(
                         },
                         onConfirmGenerate = { confirmGenerate = true },
                         onRunSetupAgain = onRunSetupAgain,
+                        onSeePlans = { entitlements.request(PaidFeature.PROGRESS) },
+                        onRestore = { scope.launch { entitlements.restore() } },
                     )
                 }
             }

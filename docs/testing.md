@@ -28,6 +28,8 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `OneRepMaxEstimatorTests` | Epley table (RIR adjustment and cap, singles, 1–10 reps only, barbell only, completed sets only, kg kept), best estimate compared in pounds |
 | `ProgressServiceTests` | Gym filter with deleted and unknown gyms, 8-week and 6-month ranges, pattern filter, PR board values and order, legacy rows marked from notes, Adapted marks, history grouped by Monday week, weekly volume buckets and the 26-week cap, this-week summary, metric per movement, last 10 entries |
 | `SetLoggingCompletionTests` | Adapted movement saved as performed with `plannedMovementKey`, set rows plus summary, draft autosave and reload, Skip clears the draft, unscored sessions set no score record, Watch payload decodes with and without `lastTime` |
+| `EntitlementLogicTests` | Free vs paid, lifetime override, monthly expiry, grace, failed store read keeps the cache, successful empty read clears paid, first gym is free |
+| `StoreKitEntitlementTests` | `SweatBuddy.storekit`: products load, monthly purchase, lifetime override, expiry, grace, restore/refresh, offline cache. StoreKit Testing needs a signed Simulator build (`CODE_SIGN_IDENTITY=-`) |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -36,6 +38,15 @@ xcodebuild test \
   -project Garage.xcodeproj -scheme Garage \
   -destination 'platform=iOS Simulator,name=iPhone 17' \
   CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=
+```
+
+StoreKit Testing (`StoreKitEntitlementTests`) needs an ad-hoc signed Simulator build, because unsigned `Product.purchase` and entitlement reads do not see the `.storekit` transactions:
+
+```bash
+xcodebuild test \
+  -project Garage.xcodeproj -scheme Garage \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
 ```
 
 Pick any installed simulator for `-destination` (`xcrun simctl list devices available`).
@@ -51,7 +62,7 @@ xcrun simctl launch booted com.garage.Garage -GarageOnboardingStep 3 -GarageOnbo
 For Progress screenshots, a Debug build accepts `-GarageProgressDemo`, which seeds eight weeks of logs into a store with no results (including an older free-text log, a log from a deleted gym, and an Adapted swap). `-GarageTab 2` opens Progress (tabs are 0 Today, 1 Week, 2 Progress, 3 Gyms, 4 More), and `-GarageProgressRoute back_squat` or `-GarageProgressRoute session:0` opens a movement or the newest session:
 
 ```bash
-xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageProgressDemo -GarageTab 2
+xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageProgressDemo -GarageUnlockPaid -GarageTab 2
 ```
 
 Unsigned builds crash at launch outside XCTest, so build screenshot runs ad-hoc signed (`CODE_SIGN_IDENTITY=-`).
@@ -110,6 +121,7 @@ settingsEvaluated {
 | `GuidedNotificationTest` (Robolectric) | Ongoing notification content, count-down chronometer, **Set done** / **Skip rest** action intents and extras, notification actions applied once to the saved draft, the rest-end alarm posting **Rest done**, completed workouts removing the notification |
 | `ProgressParityTest` | Same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests` |
 | `PersonalRecordsParityTest` | Same cases as iPhone `PersonalRecordServiceTests`, for the Kotlin record rules used by the PR board |
+| `EntitlementParityTest` | Same tables as iPhone `EntitlementLogicTests`: free vs paid, lifetime, expiry, grace, cache on a failed store read |
 | `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |

@@ -49,7 +49,12 @@ import com.sweatbuddy.app.ui.components.Wordmark
 import com.sweatbuddy.app.ui.theme.SweatColors
 
 @Composable
-internal fun GymsScreen(state: AppUiState, onOpen: (String) -> Unit, onCreate: () -> Unit) {
+internal fun GymsScreen(
+    state: AppUiState,
+    onOpen: (String) -> Unit,
+    onCreate: () -> Unit,
+    addLocked: Boolean = false,
+) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).testTag("screen-gyms"),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -67,7 +72,12 @@ internal fun GymsScreen(state: AppUiState, onOpen: (String) -> Unit, onCreate: (
                 Text("${gym.gym.template?.label ?: "Custom"} · ${gym.enabledPieceCount} pieces$active", color = SweatColors.secondaryText, fontSize = 13.sp)
             }
         }
-        Text("Create from template", color = SweatColors.steelBright, fontWeight = FontWeight.SemiBold, modifier = Modifier.clickable(onClick = onCreate).padding(vertical = 8.dp).testTag("create-gym"))
+        Text(
+            if (addLocked) "Create from template  ·  Paid" else "Create from template",
+            color = SweatColors.steelBright,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.clickable(onClick = onCreate).padding(vertical = 8.dp).testTag("create-gym"),
+        )
     }
 }
 

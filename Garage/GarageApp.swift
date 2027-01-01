@@ -19,6 +19,7 @@ struct GarageApp: App {
         #endif
         PhoneWatchBridge.shared.activate(modelContext: container.mainContext)
         GuidedSessionCenter.shared.activate(modelContext: container.mainContext)
+        EntitlementManager.shared.start()
     }
 
     var body: some Scene {
