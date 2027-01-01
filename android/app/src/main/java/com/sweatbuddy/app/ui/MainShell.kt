@@ -137,6 +137,7 @@ internal fun MainShell(
                         onRunSetupAgain = onRunSetupAgain,
                         onSeePlans = { entitlements.request(PaidFeature.PROGRESS) },
                         onRestore = { scope.launch { entitlements.restore() } },
+                        onUnlockFlags = { entitlements.request(PaidFeature.LIMITATION_FLAGS) },
                     )
                 }
             }

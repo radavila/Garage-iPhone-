@@ -7,7 +7,8 @@ enum WorkoutAdaptation {
         workout: Workout,
         gym: Gym,
         movements: [Movement],
-        substitutions: [MovementSubstitution]
+        substitutions: [MovementSubstitution],
+        limitations: Set<LimitationFlag> = []
     ) -> [AdaptedSlot] {
         let profile = gym.inventoryProfile
         let adapted = SessionOverlay.render(
@@ -15,7 +16,8 @@ enum WorkoutAdaptation {
             profile: profile,
             unavailable: workout.unavailableEquipmentKeys,
             movements: movements,
-            substitutions: substitutions
+            substitutions: substitutions,
+            limitations: limitations
         )
         return WorkoutScaler.applyRenderScale(
             slots: adapted,
@@ -32,7 +34,20 @@ enum WorkoutAdaptation {
     ) throws -> [AdaptedSlot] {
         let movements = try context.fetch(FetchDescriptor<Movement>())
         let substitutions = try context.fetch(FetchDescriptor<MovementSubstitution>())
-        return render(workout: workout, gym: gym, movements: movements, substitutions: substitutions)
+        return render(
+            workout: workout,
+            gym: gym,
+            movements: movements,
+            substitutions: substitutions,
+            limitations: appliedLimitations(context: context)
+        )
+    }
+
+    /// Paid limitation flags from settings. Free installs keep an empty set so the rest of the app is unchanged.
+    static func appliedLimitations(context: ModelContext) -> Set<LimitationFlag> {
+        guard LimitationAccess.isEnabled else { return [] }
+        let settings = try? WorkoutPlanWriter.fetchSettings(context: context)
+        return settings?.limitationFlags ?? []
     }
 
     static func renderForActiveGym(

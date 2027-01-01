@@ -57,6 +57,7 @@ internal fun MoreScreen(
     entitlementState: EntitlementUiState = EntitlementUiState(),
     onSeePlans: () -> Unit = {},
     onRestore: () -> Unit = {},
+    onUnlockFlags: () -> Unit = {},
 ) {
     val methodology = state.today?.settings?.methodology ?: TrainingMethodology.DEFAULT
     val fitness = state.today?.settings?.fitnessLevel ?: FitnessLevel.DEFAULT
@@ -103,6 +104,13 @@ internal fun MoreScreen(
                 Text(option.detail, color = SweatColors.secondaryText, fontSize = 12.sp)
             }
         }
+
+        LimitationFlagsSection(
+            stored = state.today?.settings?.limitationFlags.orEmpty(),
+            paid = entitlementState.isPaid,
+            onChange = { viewModel.setLimitationFlags(it) },
+            onLockedTap = onUnlockFlags,
+        )
 
         LearnSection(state)
 

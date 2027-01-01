@@ -109,6 +109,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setLimitationFlags(flags: Set<com.sweatbuddy.app.domain.LimitationFlag>) {
+        viewModelScope.launch {
+            repo.setLimitationFlags(flags)
+            refresh()
+        }
+    }
+
     fun setTimeBias(workoutId: String, bias: TimeBias) {
         viewModelScope.launch {
             repo.setTimeBias(workoutId, bias)

@@ -1,7 +1,7 @@
 import SwiftData
 import SwiftUI
 
-/// Four-step first-run setup: goal, experience, gym, schedule. Also reopened from More.
+/// Five-step first-run setup: goal, experience, gym, schedule, flags. Also reopened from More.
 struct OnboardingView: View {
     enum Mode {
         case firstRun
@@ -13,6 +13,7 @@ struct OnboardingView: View {
         case experience
         case gym
         case schedule
+        case flags
     }
 
     var mode: Mode = .firstRun
@@ -126,6 +127,8 @@ struct OnboardingView: View {
             )
         case .schedule:
             OnboardingScheduleStep(choices: $choices, isRerun: mode == .rerun)
+        case .flags:
+            OnboardingFlagsStep(selection: $choices.limitationFlags)
         }
     }
 
@@ -137,7 +140,7 @@ struct OnboardingView: View {
                     .foregroundStyle(GarageTheme.mutedText)
             }
             GaragePrimaryButton(title: primaryTitle) {
-                if step == .schedule {
+                if step == .flags {
                     finish()
                 } else {
                     withAnimation(.easeInOut(duration: 0.2)) { move(by: 1) }
@@ -153,7 +156,7 @@ struct OnboardingView: View {
     }
 
     private var primaryTitle: String {
-        guard step == .schedule else { return "Continue" }
+        guard step == .flags else { return "Continue" }
         if isSaving { return "Building your week…" }
         return mode == .firstRun ? "Generate my first week" : "Update my week"
     }
@@ -176,6 +179,7 @@ struct OnboardingView: View {
             choices.trainingDaysPerWeek = settings.trainingDaysPerWeek
         }
         choices.existingGymId = settings.activeGymId ?? gyms.first(where: \.isDefault)?.id
+        choices.limitationFlags = settings.limitationFlags
     }
 
     private func skip() {
@@ -211,7 +215,7 @@ extension ScreenshotLaunch {
             || UserDefaults.standard.bool(forKey: "GarageSkipOnboarding")
     }
 
-    /// `-GarageOnboardingStep 1…4` opens setup on that step for screenshots.
+    /// `-GarageOnboardingStep 1…5` opens setup on that step for screenshots.
     static var onboardingStep: OnboardingView.Step {
         let args = ProcessInfo.processInfo.arguments
         guard let idx = args.firstIndex(of: "-GarageOnboardingStep"),

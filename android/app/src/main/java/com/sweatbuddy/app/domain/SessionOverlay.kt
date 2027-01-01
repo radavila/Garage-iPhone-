@@ -41,14 +41,15 @@ object SessionOverlay {
         unavailable: List<String>,
         movements: List<MovementRef>,
         substitutions: List<SubstitutionRef>,
+        limitations: Set<LimitationFlag> = emptySet(),
     ): List<AdaptedSlot> {
         val byKey = movements.associateBy { it.key }
-        val base = droppingPlannedGearStamps(AdaptationEngine.render(slots, profile, movements, substitutions), byKey)
+        val base = droppingPlannedGearStamps(AdaptationEngine.render(slots, profile, movements, substitutions, limitations), byKey)
         val taken = unavailable.toSet() intersect profile.enabledKeys
         if (taken.isEmpty()) return base
 
         val overlaid = droppingPlannedGearStamps(
-            AdaptationEngine.render(slots, profile.excluding(taken), movements, substitutions),
+            AdaptationEngine.render(slots, profile.excluding(taken), movements, substitutions, limitations),
             byKey,
         )
         val baseByPosition = base.groupBy { it.position }.mapValues { it.value.first() }

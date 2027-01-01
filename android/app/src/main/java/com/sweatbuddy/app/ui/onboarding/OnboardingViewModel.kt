@@ -21,6 +21,7 @@ enum class OnboardingStep(val title: String) {
     EXPERIENCE("Experience"),
     GYM("Where you train"),
     SCHEDULE("Schedule"),
+    FLAGS("Train around"),
 }
 
 data class OnboardingUiState(
@@ -75,6 +76,9 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
 
     fun setTimeBias(bias: TimeBias) = updateChoices { it.copy(timeBias = bias) }
 
+    fun setLimitationFlags(flags: Set<com.sweatbuddy.app.domain.LimitationFlag>) =
+        updateChoices { it.copy(limitationFlags = flags) }
+
     fun toggleEquipmentCheck() = _state.update { it.copy(showEquipment = !it.showEquipment) }
 
     fun next() = move(1)
@@ -107,6 +111,7 @@ class OnboardingViewModel(application: Application) : AndroidViewModel(applicati
                         timeBias = current.defaultTimeBiasValue,
                         trainingDaysPerWeek = if (current.trainingDaysPerWeek > 0) current.trainingDaysPerWeek else 3,
                         existingGymId = today.activeGym?.gym?.id,
+                        limitationFlags = current.limitationFlags,
                     ),
                 )
             }

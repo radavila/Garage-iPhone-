@@ -31,7 +31,7 @@ final class MovementGuideContentTests: XCTestCase {
     func testEveryCatalogMovementHasExactlyOneGuide() {
         let catalogKeys = SeedData.movements.map(\.key)
         let guideKeys = catalog.document.movements.map(\.key)
-        XCTAssertEqual(catalogKeys.count, 41)
+        XCTAssertEqual(catalogKeys.count, 46)
         XCTAssertEqual(Set(guideKeys).count, guideKeys.count, "duplicate guide keys")
         XCTAssertEqual(Set(guideKeys), Set(catalogKeys))
         for key in catalogKeys {

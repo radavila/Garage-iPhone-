@@ -101,6 +101,9 @@ internal fun TodayScreen(
             )
             val slotCount = if (today.adaptedSlots.isEmpty()) workout.orderedSlots.size else today.adaptedSlots.size
             Text("$slotCount slots · ~${workout.workout.estimatedMinutes} min", color = SweatColors.secondaryText)
+            if (com.sweatbuddy.app.domain.LimitationAccess.isEnabled) {
+                com.sweatbuddy.app.ui.more.LimitationFlagChips(today.settings.limitationFlags)
+            }
             if (!workout.workout.isRestDay && !workout.workout.isCompleted) {
                 Text("This workout", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text(

@@ -5,9 +5,9 @@ enum AdaptationEngine {
     /// Last-resort same-pattern bodyweight / monostructural keys (ordered preference).
     /// Shown even when inventory is incomplete so the slot is never omitted.
     static let patternFallbacks: [MovementPattern: [String]] = [
-        .squat: ["air_squat", "lunges", "goblet_squat"],
-        .hinge: ["hip_hinge", "kettlebell_swing"],
-        .press: ["push_up", "dumbbell_press"],
+        .squat: ["air_squat", "lunges", "goblet_squat", "glute_bridge", "step_up"],
+        .hinge: ["hip_hinge", "kettlebell_swing", "farmer_carry"],
+        .press: ["push_up", "dumbbell_press", "floor_press", "landmine_press"],
         .pull: ["towel_pull_up", "ring_row", "band_pull_apart"],
         .monostructural: ["run", "burpee", "jump_rope"],
         .core: ["v_up", "hollow_hold", "plank", "ab_mat_sit_up"],
@@ -17,13 +17,15 @@ enum AdaptationEngine {
         slots: [WorkoutSlot],
         gym: Gym,
         movements: [Movement],
-        substitutions: [MovementSubstitution]
+        substitutions: [MovementSubstitution],
+        limitations: Set<LimitationFlag> = []
     ) -> [AdaptedSlot] {
         render(
             slots: slots,
             profile: gym.inventoryProfile,
             movements: movements,
-            substitutions: substitutions
+            substitutions: substitutions,
+            limitations: limitations
         )
     }
 
@@ -31,13 +33,15 @@ enum AdaptationEngine {
         slots: [WorkoutSlot],
         inventory: Set<String>,
         movements: [Movement],
-        substitutions: [MovementSubstitution]
+        substitutions: [MovementSubstitution],
+        limitations: Set<LimitationFlag> = []
     ) -> [AdaptedSlot] {
         render(
             slots: slots,
             profile: GymInventoryProfile(enabledKeys: inventory, valuesByKey: [:], unitByKey: [:]),
             movements: movements,
-            substitutions: substitutions
+            substitutions: substitutions,
+            limitations: limitations
         )
     }
 
@@ -45,7 +49,8 @@ enum AdaptationEngine {
         slots: [WorkoutSlot],
         profile: GymInventoryProfile,
         movements: [Movement],
-        substitutions: [MovementSubstitution]
+        substitutions: [MovementSubstitution],
+        limitations: Set<LimitationFlag> = []
     ) -> [AdaptedSlot] {
         let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
         let orderedSubs = substitutions.sorted { $0.priority < $1.priority }
@@ -55,7 +60,8 @@ enum AdaptationEngine {
                 slot: slot,
                 profile: profile,
                 movementsByKey: byKey,
-                substitutions: orderedSubs
+                substitutions: orderedSubs,
+                limitations: limitations
             )
         }
     }
@@ -66,7 +72,8 @@ enum AdaptationEngine {
         slot: WorkoutSlot,
         profile: GymInventoryProfile,
         movementsByKey: [String: Movement],
-        substitutions: [MovementSubstitution]
+        substitutions: [MovementSubstitution],
+        limitations: Set<LimitationFlag>
     ) -> AdaptedSlot {
         let inventory = profile.enabledKeys
         let original = movementsByKey[slot.movementKey]
@@ -75,18 +82,85 @@ enum AdaptationEngine {
             ?? MovementPattern(rawValue: slot.pattern)
             ?? .core
 
+        let equipped: AdaptedSlot
         // 1. Keep prescribed movement when fully equipped.
         if let original, original.isEquipped(in: inventory) {
-            return makeSlot(
+            equipped = makeSlot(
                 slot: slot,
                 originalKey: original.key,
                 originalName: original.name,
                 rendered: original,
                 profile: profile
             )
+        } else if let substituted = firstEquippedSubstitution(
+            slot: slot,
+            originalName: originalName,
+            inventory: inventory,
+            movementsByKey: movementsByKey,
+            substitutions: substitutions,
+            profile: profile
+        ) {
+            equipped = substituted
+        } else if let equippedFallback = firstEquippedFallback(
+            pattern: pattern,
+            excluding: slot.movementKey,
+            inventory: inventory,
+            movementsByKey: movementsByKey
+        ) {
+            equipped = makeSlot(
+                slot: slot,
+                originalKey: slot.movementKey,
+                originalName: originalName,
+                rendered: equippedFallback,
+                profile: profile
+            )
+        } else if let lastResort = firstFallbackMovement(
+            pattern: pattern,
+            excluding: slot.movementKey,
+            movementsByKey: movementsByKey
+        ) {
+            equipped = makeSlot(
+                slot: slot,
+                originalKey: slot.movementKey,
+                originalName: originalName,
+                rendered: lastResort,
+                profile: profile
+            )
+        } else {
+            equipped = AdaptedSlot(
+                position: slot.position,
+                prescription: PrescriptionTuning.apply(
+                    base: slot.prescription,
+                    requiredEquipmentKeys: original?.requiredEquipmentKeys ?? [],
+                    profile: profile
+                ),
+                originalMovementKey: slot.movementKey,
+                originalMovementName: originalName,
+                renderedMovementKey: slot.movementKey,
+                renderedMovementName: originalName,
+                pattern: pattern.rawValue
+            )
         }
 
-        // 2. Priority-ordered substitution table — first equipped candidate wins.
+        return applyLimitations(
+            equipped,
+            slot: slot,
+            originalName: originalName,
+            pattern: pattern,
+            profile: profile,
+            movementsByKey: movementsByKey,
+            limitations: limitations
+        )
+    }
+
+    private static func firstEquippedSubstitution(
+        slot: WorkoutSlot,
+        originalName: String,
+        inventory: Set<String>,
+        movementsByKey: [String: Movement],
+        substitutions: [MovementSubstitution],
+        profile: GymInventoryProfile
+    ) -> AdaptedSlot? {
         let candidates = substitutions.filter { $0.fromMovementKey == slot.movementKey }
         for candidate in candidates {
             guard let toMovement = movementsByKey[candidate.toMovementKey] else { continue }
@@ -100,52 +174,39 @@ enum AdaptationEngine {
                 )
             }
         }
+        return nil
+    }
 
-        // 3. Same-pattern fallbacks that the gym can support.
-        if let equippedFallback = firstEquippedFallback(
+    /// After gym equipment adaptation, swap blocked movements. Never drops the slot.
+    private static func applyLimitations(
+        _ adapted: AdaptedSlot,
+        slot: WorkoutSlot,
+        originalName: String,
+        pattern: MovementPattern,
+        profile: GymInventoryProfile,
+        movementsByKey: [String: Movement],
+        limitations: Set<LimitationFlag>
+    ) -> AdaptedSlot {
+        guard !limitations.isEmpty else { return adapted }
+        let nextKey = LimitationRules.replacement(
+            currentKey: adapted.renderedMovementKey,
             pattern: pattern,
-            excluding: slot.movementKey,
-            inventory: inventory,
+            flags: limitations,
+            inventory: profile.enabledKeys,
             movementsByKey: movementsByKey
-        ) {
-            return makeSlot(
-                slot: slot,
-                originalKey: slot.movementKey,
-                originalName: originalName,
-                rendered: equippedFallback,
-                profile: profile
-            )
-        }
-
-        // 4. Absolute last resort — still show a same-pattern movement (never drop).
-        if let lastResort = firstFallbackMovement(
-            pattern: pattern,
-            excluding: slot.movementKey,
-            movementsByKey: movementsByKey
-        ) {
-            return makeSlot(
-                slot: slot,
-                originalKey: slot.movementKey,
-                originalName: originalName,
-                rendered: lastResort,
-                profile: profile
-            )
-        }
-
-        // 5. Catalog exhausted — keep original identity so UI still has a slot.
-        return AdaptedSlot(
-            position: slot.position,
-            prescription: PrescriptionTuning.apply(
-                base: slot.prescription,
-                requiredEquipmentKeys: original?.requiredEquipmentKeys ?? [],
-                profile: profile
-            ),
-            originalMovementKey: slot.movementKey,
-            originalMovementName: originalName,
-            renderedMovementKey: slot.movementKey,
-            renderedMovementName: originalName,
-            pattern: pattern.rawValue
         )
+        guard nextKey != adapted.renderedMovementKey, let rendered = movementsByKey[nextKey] else {
+            return adapted
+        }
+        var swapped = makeSlot(
+            slot: slot,
+            originalKey: slot.movementKey,
+            originalName: originalName,
+            rendered: rendered,
+            profile: profile
+        )
+        swapped.limitationSwap = true
+        return swapped
     }
 
     private static func firstEquippedFallback(

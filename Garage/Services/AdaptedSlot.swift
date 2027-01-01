@@ -6,6 +6,8 @@ enum AdaptationReason: String, Equatable {
     case gymLacksEquipment
     /// The gym has it, but it is marked taken for this session only.
     case takenThisSession
+    /// A paid limitation flag swapped the movement. Slots are never dropped.
+    case limitationFlags
 }
 
 /// One workout slot after gym adaptation. Slots are never omitted.
@@ -24,6 +26,8 @@ struct AdaptedSlot: Identifiable, Equatable {
 
     /// Gym equipment marked taken this session that forced this slot's swap. Empty when not swapped by the overlay.
     var takenEquipmentKeys: [String] = []
+    /// True when a limitation flag swapped this slot after gym adaptation.
+    var limitationSwap: Bool = false
 
     var wasAdapted: Bool {
         originalMovementKey != renderedMovementKey
@@ -31,6 +35,7 @@ struct AdaptedSlot: Identifiable, Equatable {
 
     var reason: AdaptationReason? {
         if !takenEquipmentKeys.isEmpty { return .takenThisSession }
+        if limitationSwap { return .limitationFlags }
         return wasAdapted ? .gymLacksEquipment : nil
     }
 
@@ -39,7 +44,7 @@ struct AdaptedSlot: Identifiable, Equatable {
         switch reason {
         case .takenThisSession:
             return "Swapped · \(SessionOverlay.takenPhrase(takenEquipmentKeys)) taken"
-        case .gymLacksEquipment:
+        case .gymLacksEquipment, .limitationFlags:
             return "Adapted · was \(originalMovementName)"
         case nil:
             return nil

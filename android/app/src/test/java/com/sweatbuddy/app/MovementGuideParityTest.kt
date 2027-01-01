@@ -45,7 +45,7 @@ class MovementGuideParityTest {
     @Test
     fun everyCatalogMovementHasExactlyOneGuide() {
         val guideKeys = catalog.document.movements.map { it.key }
-        assertEquals(41, SeedCatalog.movements.size)
+        assertEquals(46, SeedCatalog.movements.size)
         assertEquals("duplicate guide keys", guideKeys.size, guideKeys.toSet().size)
         assertEquals(SeedCatalog.movements.map { it.key }.toSet(), guideKeys.toSet())
         SeedCatalog.movements.forEach { assertNotNull("missing guide for ${it.key}", catalog.guide(it.key)) }

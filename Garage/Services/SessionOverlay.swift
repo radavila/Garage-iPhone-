@@ -62,7 +62,8 @@ enum SessionOverlay {
         profile: GymInventoryProfile,
         unavailable: [String],
         movements: [Movement],
-        substitutions: [MovementSubstitution]
+        substitutions: [MovementSubstitution],
+        limitations: Set<LimitationFlag> = []
     ) -> [AdaptedSlot] {
         let byKey = Dictionary(uniqueKeysWithValues: movements.map { ($0.key, $0) })
         let base = droppingPlannedGearStamps(
@@ -70,7 +71,8 @@ enum SessionOverlay {
                 slots: slots,
                 profile: profile,
                 movements: movements,
-                substitutions: substitutions
+                substitutions: substitutions,
+                limitations: limitations
             ),
             movementsByKey: byKey
         )
@@ -82,7 +84,8 @@ enum SessionOverlay {
                 slots: slots,
                 profile: profile.excluding(taken),
                 movements: movements,
-                substitutions: substitutions
+                substitutions: substitutions,
+                limitations: limitations
             ),
             movementsByKey: byKey
         )

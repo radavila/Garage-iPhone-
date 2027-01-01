@@ -5,6 +5,7 @@ import com.android.billingclient.api.BillingClient
 import com.sweatbuddy.app.data.EntitlementStore
 import com.sweatbuddy.app.domain.EntitlementLogic
 import com.sweatbuddy.app.domain.EntitlementSnapshot
+import com.sweatbuddy.app.domain.LimitationAccess
 import com.sweatbuddy.app.domain.PaidFeature
 import com.sweatbuddy.app.domain.SweatBuddyProducts
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -31,6 +32,10 @@ class EntitlementManager(
         EntitlementUiState(snapshot = store.load() ?: EntitlementSnapshot.FREE),
     )
     val state: StateFlow<EntitlementUiState> = _state
+
+    init {
+        LimitationAccess.paid = _state.value.isPaid
+    }
 
     fun canUse(feature: PaidFeature): Boolean =
         EntitlementLogic.canUse(feature, _state.value.snapshot)
@@ -66,6 +71,7 @@ class EntitlementManager(
                 lifetimePrice = read.lifetimePrice ?: it.lifetimePrice,
             )
         }
+        LimitationAccess.paid = _state.value.isPaid
     }
 
     suspend fun purchase(activity: Activity, productId: String) {

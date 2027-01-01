@@ -22,6 +22,8 @@ final class UserSettings {
     var defaultTimeBiasKey: String = TimeBias.planned.rawValue
     /// `rir` / `rpe` / `off` — how Log shows effort. Stored effort is always RPE.
     var effortScaleKey: String = EffortScale.default.rawValue
+    /// Comma-separated `LimitationFlag` keys. Empty means none. CloudKit-safe default.
+    var limitationFlagKeys: String = ""
     var updatedAt: Date
 
     init(
@@ -70,6 +72,14 @@ final class UserSettings {
         get { EffortScale(rawValue: effortScaleKey) ?? .default }
         set {
             effortScaleKey = newValue.rawValue
+            updatedAt = .now
+        }
+    }
+
+    var limitationFlags: Set<LimitationFlag> {
+        get { LimitationFlag.parse(limitationFlagKeys) }
+        set {
+            limitationFlagKeys = LimitationFlag.store(newValue)
             updatedAt = .now
         }
     }

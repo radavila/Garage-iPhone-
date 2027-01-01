@@ -22,8 +22,8 @@ final class AdaptationEngineTests: XCTestCase {
 
     func testSeedCatalogMatchesAndroidCounts() throws {
         XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<EquipmentCatalogItem>()).count, 24)
-        XCTAssertEqual(movements.count, 41)
-        XCTAssertEqual(substitutions.count, 40)
+        XCTAssertEqual(movements.count, 46)
+        XCTAssertEqual(substitutions.count, 45)
         XCTAssertEqual(MovementPattern.allCases.count, 6)
     }
 

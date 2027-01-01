@@ -19,7 +19,7 @@ struct SetupAgainSection: View {
             Text("Setup")
                 .font(.headline)
                 .foregroundStyle(GarageTheme.primaryText)
-            Text("Answer the four setup questions again to change your goal, level, gym, and training days. Gyms, results, and completed days stay.")
+            Text("Answer the setup questions again to change your goal, level, gym, training days, and what to train around. Gyms, results, and completed days stay.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
             if !scheduleLine.isEmpty {

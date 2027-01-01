@@ -64,12 +64,16 @@ data class UserSettingsEntity(
     val defaultTimeBias: String = TimeBias.PLANNED.key,
     /** `rir` / `rpe` / `off` — how Log shows effort. Stored effort is always RPE. */
     val effortScaleKey: String = EffortScale.DEFAULT.key,
+    /** Comma-separated limitation flag keys. Empty means none. */
+    val limitationFlagKeys: String = "",
 ) {
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
     val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)
     val defaultTimeBiasValue: TimeBias get() = TimeBias.from(defaultTimeBias)
     val hasCompletedOnboarding: Boolean get() = onboardingCompletedAt != null
     val effortScale: EffortScale get() = EffortScale.from(effortScaleKey)
+    val limitationFlags: Set<com.sweatbuddy.app.domain.LimitationFlag>
+        get() = com.sweatbuddy.app.domain.LimitationFlag.parse(limitationFlagKeys)
 }
 
 @Entity(tableName = "workouts")

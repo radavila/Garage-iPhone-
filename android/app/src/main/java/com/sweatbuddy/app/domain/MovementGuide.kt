@@ -123,6 +123,9 @@ object AdaptationExplanation {
         if (slot.reason == AdaptationReason.TAKEN_THIS_SESSION) {
             return "${slot.renderedMovementName} keeps the ${slot.pattern} pattern. Taken this session: ${SessionOverlay.takenPhrase(slot.takenEquipmentKeys)}."
         }
+        if (slot.reason == AdaptationReason.LIMITATION_FLAGS) {
+            return "${slot.renderedMovementName} keeps the ${slot.pattern} pattern. Your flags asked to train around this movement. Slots are never dropped."
+        }
         val notes = SeedCatalog.substitutions
             .filter { it.from == slot.originalMovementKey && it.to == slot.renderedMovementKey }
             .minByOrNull { it.priority }
