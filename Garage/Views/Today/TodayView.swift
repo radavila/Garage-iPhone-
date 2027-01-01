@@ -77,6 +77,9 @@ struct TodayView: View {
             try? WorkoutRebuildService.ensureTodayFitsSettings(context: modelContext)
             refreshAdaptation()
         }
+        .onChange(of: settings.first?.limitationFlagKeys) { _, _ in
+            refreshAdaptation()
+        }
         .onChange(of: todayWorkout?.timeBias) { _, _ in
             refreshAdaptation()
         }
@@ -217,6 +220,10 @@ struct TodayView: View {
             Text("\(slotCount) slots · ~\(workout.estimatedMinutes) min")
                 .font(.subheadline)
                 .foregroundStyle(GarageTheme.secondaryText)
+
+            if LimitationAccess.isEnabled {
+                LimitationFlagChips(flags: settings.first?.limitationFlags ?? [])
+            }
         }
 
         if !workout.isRestDay, !workout.isCompleted {
@@ -498,7 +505,8 @@ struct TodayView: View {
             workout: workout,
             gym: gym,
             movements: Array(movements),
-            substitutions: Array(substitutions)
+            substitutions: Array(substitutions),
+            limitations: WorkoutAdaptation.appliedLimitations(context: modelContext)
         )
         PhoneWatchBridge.shared.publishTodayIfPossible()
     }

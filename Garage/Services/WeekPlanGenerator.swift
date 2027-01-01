@@ -133,6 +133,10 @@ enum WeekPlanGenerator {
         if !ctx.recentMovementKeys.isEmpty {
             notes.append("Variety bias avoids \(min(ctx.recentMovementKeys.count, 8)) recently logged movements when alternatives exist.")
         }
+        if !ctx.limitations.isEmpty {
+            let labels = LimitationFlag.bodyAreas.filter { ctx.limitations.contains($0) }.map(\.label)
+            notes.append("Limitation flags train around \(labels.joined(separator: ", ")). Slots are never dropped.")
+        }
         if let gym = ctx.gym {
             notes.append("Prefers movements equipped in \(gym.name) when choosing among pattern options.")
             let detailed = ctx.inventoryProfile.valuesByKey.keys.sorted()
@@ -242,6 +246,7 @@ enum WeekPlanGenerator {
         var weekStart: Date
         var calendar: Calendar
         var workoutsByDay: [Date: Workout]
+        var limitations: Set<LimitationFlag>
     }
 
     private static func loadContext(context: ModelContext) throws -> GeneratorContext {
@@ -305,7 +310,8 @@ enum WeekPlanGenerator {
             recentMovementKeys: recentKeys,
             weekStart: weekStart,
             calendar: calendar,
-            workoutsByDay: byDay
+            workoutsByDay: byDay,
+            limitations: LimitationAccess.isEnabled ? settings.limitationFlags : []
         )
     }
 
@@ -420,8 +426,15 @@ enum WeekPlanGenerator {
                 usedThisDay: used,
                 movements: ctx.movements
             ) else { return nil }
-            used.insert(key)
-            let movement = ctx.movementsByKey[key]
+            let constrained = LimitationRules.preferredWeekKey(
+                picked: key,
+                pattern: slot.pattern,
+                flags: ctx.limitations,
+                inventory: ctx.inventory,
+                movements: ctx.movements
+            )
+            used.insert(constrained)
+            let movement = ctx.movementsByKey[constrained]
             let fitnessText = WorkoutScaler.applyFitness(slot.prescription, fitness: fitness)
             let stamped = PrescriptionTuning.apply(
                 base: fitnessText,
@@ -431,7 +444,7 @@ enum WeekPlanGenerator {
             )
             let timed = WorkoutScaler.applyTimeBias(stamped, bias: timeBias)
             return SlotSpec(
-                movementKey: key,
+                movementKey: constrained,
                 prescription: timed,
                 blueprintPrescription: slot.prescription,
                 basePrescription: stamped

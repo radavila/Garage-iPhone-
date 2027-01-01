@@ -157,10 +157,11 @@ object WeekPlanBlueprints {
         movements: List<MovementRef>,
         fitness: FitnessLevel = FitnessLevel.TRAINING,
         timeBias: TimeBias = TimeBias.PLANNED,
+        limitations: Set<LimitationFlag> = emptySet(),
     ): List<DayPlan> {
         val byKey = movements.associateBy { it.key }
         return blueprints(methodology).map { day ->
-            dayPlan(day, methodology, inventory, profile, recentKeys, movements, byKey, fitness, timeBias)
+            dayPlan(day, methodology, inventory, profile, recentKeys, movements, byKey, fitness, timeBias, limitations)
         }
     }
 
@@ -174,9 +175,10 @@ object WeekPlanBlueprints {
         fitness: FitnessLevel,
         timeBias: TimeBias,
         trainingDaysPerWeek: Int = 0,
+        limitations: Set<LimitationFlag> = emptySet(),
     ): DayPlan {
         val day = scheduledBlueprint(offset.coerceIn(0, 6), methodology, trainingDaysPerWeek)
-        return dayPlan(day, methodology, inventory, profile, recentKeys, movements, movements.associateBy { it.key }, fitness, timeBias)
+        return dayPlan(day, methodology, inventory, profile, recentKeys, movements, movements.associateBy { it.key }, fitness, timeBias, limitations)
     }
 
     /** Pure week shape for tests and parity: titles per weekday after the days-per-week rule. */
@@ -200,6 +202,7 @@ object WeekPlanBlueprints {
         byKey: Map<String, MovementRef>,
         fitness: FitnessLevel,
         timeBias: TimeBias,
+        limitations: Set<LimitationFlag> = emptySet(),
     ): DayPlan {
         if (day.slots.isEmpty()) return DayPlan(day.title, 0, emptyList())
         val used = mutableSetOf<String>()
@@ -213,15 +216,16 @@ object WeekPlanBlueprints {
                 usedThisDay = used,
                 movements = movements,
             ) ?: return@mapNotNull null
-            used += key
+            val constrained = LimitationRules.preferredWeekKey(key, slot.pattern, limitations, inventory, movements)
+            used += constrained
             val fitnessText = WorkoutScaler.applyFitness(slot.prescription, fitness)
             val stamped = PrescriptionTuning.apply(
                 base = fitnessText,
-                requiredEquipmentKeys = byKey[key]?.requiredEquipmentKeys.orEmpty(),
+                requiredEquipmentKeys = byKey[constrained]?.requiredEquipmentKeys.orEmpty(),
                 profile = profile,
                 fitness = fitness,
             )
-            SlotSpec(key, WorkoutScaler.applyTimeBias(stamped, timeBias), stamped)
+            SlotSpec(constrained, WorkoutScaler.applyTimeBias(stamped, timeBias), stamped)
         }
         val baseMinutes = WorkoutScaler.scaleMinutes(day.estimatedMinutes, fitness)
         return DayPlan(day.title, WorkoutScaler.applyTimeBias(baseMinutes, timeBias), slots, day.estimatedMinutes)

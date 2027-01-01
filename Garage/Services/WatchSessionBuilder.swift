@@ -40,7 +40,8 @@ enum WatchSessionBuilder {
                     workout: workout,
                     gym: gym,
                     movements: movements,
-                    substitutions: substitutions
+                    substitutions: substitutions,
+                    limitations: WorkoutAdaptation.appliedLimitations(context: context)
                 )
                 let hints = LastTimeService.hints(
                     for: adapted.map { (position: $0.position, movementKey: $0.renderedMovementKey) },

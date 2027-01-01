@@ -18,8 +18,8 @@ final class OnboardingTests: XCTestCase {
         container = try GarageModelContainer.make(inMemory: true, skipOnboarding: false)
 
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<EquipmentCatalogItem>()), 24)
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Movement>()), 41)
-        XCTAssertEqual(try context.fetchCount(FetchDescriptor<MovementSubstitution>()), 40)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<Movement>()), 46)
+        XCTAssertEqual(try context.fetchCount(FetchDescriptor<MovementSubstitution>()), 45)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Gym>()), 0)
         XCTAssertEqual(try context.fetchCount(FetchDescriptor<Workout>()), 0)
         XCTAssertFalse(try OnboardingService.hasCompletedOnboarding(context: context))

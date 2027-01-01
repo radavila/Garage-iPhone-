@@ -13,6 +13,7 @@ struct OnboardingChoices: Equatable {
     var existingGymId: String? = nil
     var trainingDaysPerWeek: Int = 3
     var timeBias: TimeBias = .planned
+    var limitationFlags: Set<LimitationFlag> = []
 
     mutating func selectTemplate(_ template: GymTemplateKey) {
         self.template = template
@@ -63,6 +64,9 @@ enum OnboardingService {
         settings.fitnessLevel = choices.fitnessLevel
         settings.trainingDaysPerWeek = TrainingDaySchedule.clamp(choices.trainingDaysPerWeek)
         settings.defaultTimeBias = choices.timeBias
+        if LimitationAccess.isEnabled {
+            settings.limitationFlags = choices.limitationFlags
+        }
 
         let gyms = try context.fetch(FetchDescriptor<Gym>())
         let gym: Gym

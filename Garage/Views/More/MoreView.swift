@@ -31,6 +31,8 @@ struct MoreView: View {
 
                 fitnessSection
 
+                LimitationFlagsSection()
+
                 LoggingSettingsView()
 
                 MovementGuideMoreSection()

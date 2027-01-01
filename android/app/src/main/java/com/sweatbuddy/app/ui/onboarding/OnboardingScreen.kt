@@ -43,9 +43,13 @@ import com.sweatbuddy.app.domain.goalSummary
 import com.sweatbuddy.app.domain.sessionLengthDetail
 import com.sweatbuddy.app.domain.sessionLengthLabel
 import com.sweatbuddy.app.domain.setupHint
+import com.sweatbuddy.app.domain.LimitationAccess
+import com.sweatbuddy.app.domain.LimitationFlag
+import com.sweatbuddy.app.domain.PaidFeature
 import com.sweatbuddy.app.ui.components.Field
 import com.sweatbuddy.app.ui.components.PrimaryButton
 import com.sweatbuddy.app.ui.components.Wordmark
+import com.sweatbuddy.app.ui.more.LimitationFlagsEditor
 import com.sweatbuddy.app.ui.guide.GlossaryTermDialog
 import com.sweatbuddy.app.ui.guide.rememberMovementGuideCatalog
 import com.sweatbuddy.app.ui.theme.SweatColors
@@ -110,6 +114,7 @@ fun OnboardingScreen(
                 OnboardingStep.EXPERIENCE -> ExperienceStep(state, viewModel)
                 OnboardingStep.GYM -> GymStep(state, viewModel, entitlements)
                 OnboardingStep.SCHEDULE -> ScheduleStep(state, viewModel)
+                OnboardingStep.FLAGS -> FlagsStep(state, viewModel, entitlements)
             }
         }
 
@@ -119,13 +124,13 @@ fun OnboardingScreen(
         ) {
             state.error?.let { Text(it, color = SweatColors.mutedText, fontSize = 12.sp) }
             val title = when {
-                step != OnboardingStep.SCHEDULE -> "Continue"
+                step != OnboardingStep.FLAGS -> "Continue"
                 state.saving -> "Building your week…"
                 state.rerun -> "Update my week"
                 else -> "Generate my first week"
             }
             PrimaryButton(title, "onboarding-continue") {
-                if (step == OnboardingStep.SCHEDULE) {
+                if (step == OnboardingStep.FLAGS) {
                     val addingGym = state.rerun && state.choices.existingGymId == null && state.existingGyms.isNotEmpty()
                     if (addingGym && entitlements != null && !entitlements.requestAddGym(state.existingGyms.size)) {
                         return@PrimaryButton
@@ -158,7 +163,7 @@ fun OnboardingScreen(
 private fun GoalStep(state: OnboardingUiState, viewModel: OnboardingViewModel) {
     if (!state.rerun) {
         Wordmark(40)
-        Text("Four quick questions, then your first week is ready.", color = SweatColors.secondaryText, fontSize = 14.sp)
+        Text("A few quick questions, then your first week is ready.", color = SweatColors.secondaryText, fontSize = 14.sp)
     }
     Heading("What’s your main goal?", "This sets your training methodology: how each week is shaped. You can change it any time in More.")
     TrainingMethodology.entries.forEach { option ->
@@ -324,6 +329,28 @@ private fun ScheduleStep(state: OnboardingUiState, viewModel: OnboardingViewMode
         },
         color = SweatColors.mutedText,
         fontSize = 12.sp,
+    )
+}
+
+@Composable
+private fun FlagsStep(
+    state: OnboardingUiState,
+    viewModel: OnboardingViewModel,
+    entitlements: com.sweatbuddy.app.billing.EntitlementManager?,
+) {
+    val paid = entitlements?.canUse(PaidFeature.LIMITATION_FLAGS) ?: LimitationAccess.isEnabled
+    if (!paid) {
+        Text(
+            "Limitation flags are part of Monthly and Sweat Buddy Lifetime. You can skip this step; the rest of setup stays free.",
+            color = SweatColors.secondaryText,
+            fontSize = 13.sp,
+        )
+    }
+    LimitationFlagsEditor(
+        selection = state.choices.limitationFlags,
+        locked = !paid,
+        onToggle = { flag -> viewModel.setLimitationFlags(LimitationFlag.toggling(flag, state.choices.limitationFlags)) },
+        onLockedTap = { entitlements?.request(PaidFeature.LIMITATION_FLAGS) },
     )
 }
 

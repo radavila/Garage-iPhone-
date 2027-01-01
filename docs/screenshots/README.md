@@ -24,6 +24,7 @@ Live iPhone Simulator captures after the coal / orange restyle (Sweat Buddy word
 | `onboarding-experience.png` | Step 2 **Experience**, with Building chosen |
 | `onboarding-gym.png` | Step 3 **Where you train**: gym name, starting template, and the ⓘ **Adapted** term |
 | `onboarding-schedule.png` | Step 4 **Schedule**: 3 days a week (Mon · Wed · Fri) and usual session length |
+| `limitation-flags.png` | Train around chips: Knees, Shoulders, Lower back, Hips, Wrists/elbows, Ankles, Neck, None |
 | `log-sets.png` | Shipped set-level Log results |
 | `today-start-session.png` | Today with **Start session** and **Log without guide** (Full Body Mix at Home Garage) |
 | `guided-session.png` | Guided session: Goblet squat set checklist |

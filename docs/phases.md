@@ -16,7 +16,7 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **6. Android phone** | Sweat Buddy Compose app; Room store; Today / Week / Log / Gyms / Settings; coach import; Health Connect workout write | Shipped |
 | **7. Workout scaling** | Fitness level, per-workout methodology, time/load scale, gym-constrained prescriptions, post-workout scaling check on iPhone, Watch, and Android | Shipped |
 | **Test harness** | iPhone `GarageTests` target, Room schema export + Robolectric migration tests, Android screens split into per-screen files | Shipped (#20) |
-| **8. Movement guide** | On-device guide for all 41 movements from one shared JSON file: cues, faults, gym-aware easier and harder options, pattern art, Terms glossary, Adapted explanations, first cue on Watch | Shipped (#21) |
+| **8. Movement guide** | On-device guide for every catalog movement from one shared JSON file: cues, faults, gym-aware easier and harder options, pattern art, Terms glossary, Adapted explanations, first cue on Watch | Shipped (#21); catalog now includes the limitation-flag swap movements |
 | **9. Busy gym swap** | Session-only Equipment taken and Busy gym overlay; never drops a slot | Shipped (#22) |
 | **10. First-run onboarding** | Goal, experience, gym, days per week → first week | Shipped (#23) |
 | **11. Set-level logging** | Sets, effort, last time, drafts, optional score; Watch **Last:** line | Shipped (#24) |
@@ -24,7 +24,8 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **13. Progress** | Fifth tab: history and session detail, PR board with estimated 1RM, per-movement charts, weekly volume by pattern, gym / range / pattern filters, older free-text logs read as **from notes**; iPhone and Android | Shipped (#26) |
 | **14. Guided session outside the app** | iPhone Live Activity (Lock Screen, Dynamic Island) with **Set done**, Android ongoing rest notification with **Set done** / **Skip rest**, Watch guided card with **Set done**; barbell prescriptions without plate-size stamps | Shipped (#27) |
 | **15. Design restyle** | Coal / orange tokens, Barlow Condensed and Barlow, shared buttons and cards on iPhone, Watch, Live Activity, and Android | Shipped on `cursor/design-restyle-1d69` |
-| **16. Membership** | Monthly $28 and Sweat Buddy Lifetime $300; paywall; EntitlementManager; gates for extra gyms and Progress; StoreKit 2 and Play Billing | This change |
+| **16. Membership** | Monthly $28 and Sweat Buddy Lifetime $300; paywall; EntitlementManager; gates for extra gyms and Progress; StoreKit 2 and Play Billing | Shipped on `cursor/monetization-paywall-668c` |
+| **17. Limitation flags** | Paid chips for what to train around; AdaptationEngine and WeekPlanGenerator constraints; Today chips; iCloud profile field; Android parity | This change |
 | **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant

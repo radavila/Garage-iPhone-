@@ -12,13 +12,13 @@ GarageApp (iPhone)
        ├─ PhoneWatchBridge (WCSession) ←→ GarageWatch
        └─ RootView
             ├─ GarageLoadingView (brief brand-forward startup)
-            ├─ OnboardingView (first run only: goal → experience → gym → schedule)
+            ├─ OnboardingView (first run only: goal → experience → gym → schedule → train around)
             └─ ContentView (TabView)
                  ├─ TodayView      → AdaptationEngine + scale controls + LogResultsView + Session complete / New best / Scaling + Watch publish
                  ├─ WeekView       → week plan query + Generate week
                  ├─ ProgressTabView → ProgressSnapshots → ProgressService (summary, PR board, weekly volume, history) → Session / Movement detail
                  ├─ GymsView       → create / edit / default / delete
-                 └─ MoreView       → methodology + fitness level + Learn (Movement guide, Terms) + Run setup again + Generate week + iCloud Sync + Coach import + Apple Health + catalog
+                 └─ MoreView       → methodology + fitness level + Train around + Learn (Movement guide, Terms) + Run setup again + Generate week + iCloud Sync + Coach import + Apple Health + catalog
 
 GarageWatchApp (watchOS)
   └─ WatchSessionStore (WCSession applicationContext + messages)
@@ -31,7 +31,7 @@ GarageWatchApp (watchOS)
 |---|---|
 | `EquipmentCatalogItem` | Stable equipment keys + `attributeKind` (`none` / `weightSet` / `heightSet`) |
 | `Movement` | Name, pattern (`squat` \| `hinge` \| `press` \| `pull` \| `monostructural` \| `core`), `requiredEquipmentKeys` |
-| `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled`, `onboardingCompletedAt` (nil until setup finishes or is skipped), `trainingDaysPerWeek` (0 = built-in week), `defaultTimeBiasKey` (default `planned`), `effortScaleKey` (`rir` default / `rpe` / `off`) |
+| `UserSettings` | `methodologyKey`, `fitnessLevelKey` (default `training`), `activeGymId`, `appleHealthSyncEnabled`, `onboardingCompletedAt` (nil until setup finishes or is skipped), `trainingDaysPerWeek` (0 = built-in week), `defaultTimeBiasKey` (default `planned`), `effortScaleKey` (`rir` default / `rpe` / `off`), `limitationFlagKeys` (comma-separated flags, default empty; CloudKit additive field) |
 | `Workout` / `WorkoutSlot` | Planned session + ordered slots; `startedAt` set by phone **Start session**, **Log without guide**, or Watch Start; optional methodology override, `timeBias`, `loadBias`, `baseEstimatedMinutes`, `fitnessLevelKey`; `unavailableEquipmentKeys` (session-only taken gear, default empty); slots keep `basePrescription` for later time nudges; `logDraftJSON` holds the autosaved Log draft (`LogDraft`, including guided session progress) until Save or Skip |
 | `SessionResult` / `SlotResult` | Logged score (0 = not scored) + per-slot summary `loadText`/notes. `SlotResult.movementKey` / `movementName` / `pattern` are the **performed** (adapted) movement; `plannedMovementKey` and `plannedPrescription` keep the plan (nil on logs saved before set logging); **`gymId`** + optional **`healthKitWorkoutUUID`**; **Completed** writes `startedAt`, `endedAt`, `durationSeconds`, and `timeDomain` (`short` / `medium` / `long`); scaling check writes `plannedMinutes`, biases, `timeFit`, and `loadFit` |
 | `SetResult` | One set under a `SlotResult` (cascade delete, optional inverse): `index`, `kind` (`reps` / `time` / `distance`), `reps`, `loadValue` + `loadUnit` (`lb` / `kg`), `durationSeconds`, `distanceMeters`, `rpe` (canonical effort; reps in reserve = 10 − RPE), `isCompleted`. Every attribute is optional or defaulted for CloudKit. |
@@ -161,7 +161,7 @@ Schema + sample: `docs/coach-import-schema.md`, `docs/examples/coach-import-samp
 
 1. **Default off** — local-only `ModelConfiguration` so simulators and first launches stay simple. `CloudSyncService` only constructs `CKContainer` when the CloudKit entitlement is present (avoids device `SIGTRAP` on free Personal Team builds).
 2. **Enable in More** — sets the preference and shows a **restart required** banner. On next launch, `GarageModelContainer.make` opens with `.private(iCloud.com.garage.Garage)`.
-3. **Synced entities** — gyms/inventory, settings, workouts/slots (including `logDraftJSON`), session/slot/set results (and seed catalog rows that share the store). Each new record type (for example `CD_SetResult`) must be deployed to the Production CloudKit schema in the CloudKit Console before a TestFlight or App Store build.
+3. **Synced entities** — gyms/inventory, settings (including `limitationFlagKeys`), workouts/slots (including `logDraftJSON`), session/slot/set results (and seed catalog rows that share the store). Each new record type (for example `CD_SetResult`) must be deployed to the Production CloudKit schema in the CloudKit Console before a TestFlight or App Store build. Adding `limitationFlagKeys` to `CD_UserSettings` is an additive field deploy, not a new record type.
 4. **Not synced** — HealthKit samples. `HealthKitService` talks only to the on-device Health store. Optional `healthKitWorkoutUUID` on a result is just a string marker.
 5. **Status UX** — More shows account state (`CKContainer.accountStatus`), network reachability, last remote-change time, and error copy. Offline edits continue against SwiftData.
 6. **Fallback** — if CloudKit container setup fails at launch, Sweat Buddy opens a local store and surfaces the error instead of crashing.
@@ -213,8 +213,8 @@ See [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
-- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, the Equipment taken overlay, set logging (`PrescriptionParser`, `SetSummaryFormatter`, `LegacyLoadInterpreter`, `LastTimeService`, record rules, and saving the performed movement with its plan), the guided session (`PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`), Progress (`OneRepMaxEstimatorTests`, `ProgressServiceTests`), first-run onboarding with the days-per-week schedule (`OnboardingTests`), and membership (`EntitlementLogicTests`, `StoreKitEntitlementTests` against `SweatBuddy.storekit`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
-- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, Robolectric `MigrationTest`, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`), so verification needs no emulator.
+- **iPhone:** `GarageTests` is an XCTest bundle hosted in `Garage.app` (`@testable import Garage`). It covers `SlotValueParser`, `AdaptationEngine` against seeded gyms, `WorkoutScaler`, movement guide content rules, `GuideOptionResolver`, the Equipment taken overlay, set logging (`PrescriptionParser`, `SetSummaryFormatter`, `LegacyLoadInterpreter`, `LastTimeService`, record rules, and saving the performed movement with its plan), the guided session (`PlateMathTests`, `RestDefaultsTests`, `GuidedSessionStateTests`), Progress (`OneRepMaxEstimatorTests`, `ProgressServiceTests`), first-run onboarding with the days-per-week schedule (`OnboardingTests`), membership (`EntitlementLogicTests`, `StoreKitEntitlementTests` against `SweatBuddy.storekit`), and limitation flags (`LimitationRulesTests`), using `GarageModelContainer.make(inMemory: true)`. While hosting XCTest on the simulator, `CloudSyncService` skips `CKContainer` because unsigned test builds have no CloudKit entitlement.
+- **Android:** JVM tests only (`ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, Robolectric `MigrationTest`, `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`), so verification needs no emulator.
 - Shared rules use the same input tables on both platforms. See [docs/testing.md](docs/testing.md).
 
 ## Out of scope (current tree)

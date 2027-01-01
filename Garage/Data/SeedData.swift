@@ -110,6 +110,8 @@ enum SeedData {
         ("box_squat", "Box squat", .squat, ["barbell", "plates", "rack", "box"]),
         ("lunges", "Walking lunges", .squat, ["floor_space"]),
         ("dumbbell_thruster", "Dumbbell thruster", .squat, ["dumbbells"]),
+        ("glute_bridge", "Glute bridge", .squat, ["floor_space"]),
+        ("step_up", "Step-up", .squat, ["box", "floor_space"]),
 
         // Hinge
         ("deadlift", "Deadlift", .hinge, ["barbell", "plates"]),
@@ -117,6 +119,7 @@ enum SeedData {
         ("kettlebell_swing", "Kettlebell swing", .hinge, ["kettlebells"]),
         ("good_morning", "Good morning", .hinge, ["barbell", "plates"]),
         ("hip_hinge", "Bodyweight hip hinge", .hinge, ["floor_space"]),
+        ("farmer_carry", "Farmer carry", .hinge, ["dumbbells", "floor_space"]),
 
         // Press
         ("strict_press", "Strict press", .press, ["barbell", "plates"]),
@@ -124,6 +127,8 @@ enum SeedData {
         ("bench_press", "Bench press", .press, ["barbell", "plates", "bench"]),
         ("dumbbell_press", "Dumbbell press", .press, ["dumbbells"]),
         ("push_up", "Push-up", .press, ["floor_space"]),
+        ("landmine_press", "Landmine press", .press, ["barbell", "plates", "floor_space"]),
+        ("floor_press", "Floor press", .press, ["dumbbells", "floor_space"]),
         ("handstand_push_up", "Handstand push-up", .press, ["floor_space"]),
         ("ring_dip", "Ring dip", .press, ["rings"]),
 

@@ -11,7 +11,7 @@ struct OnboardingGoalStep: View {
         VStack(alignment: .leading, spacing: 16) {
             if showWelcome {
                 GarageWordmark(size: 40)
-                Text("Four quick questions, then your first week is ready.")
+                Text("A few quick questions, then your first week is ready.")
                     .font(.subheadline)
                     .foregroundStyle(GarageTheme.secondaryText)
             }
@@ -314,6 +314,28 @@ struct OnboardingScheduleStep: View {
             trainingDaysPerWeek: choices.trainingDaysPerWeek
         ).filter { $0 != "Rest" }
         return "\(choices.methodology.label) week: \(titles.joined(separator: ", "))."
+    }
+}
+
+// MARK: - Step 5: Limitation flags
+
+struct OnboardingFlagsStep: View {
+    @Binding var selection: Set<LimitationFlag>
+    @ObservedObject private var entitlements = EntitlementManager.shared
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            if !LimitationAccess.isEnabled {
+                Text("Limitation flags are part of Monthly and Sweat Buddy Lifetime. You can skip this step; the rest of setup stays free.")
+                    .font(.footnote)
+                    .foregroundStyle(GarageTheme.secondaryText)
+            }
+            LimitationFlagsEditor(
+                selection: $selection,
+                locked: !LimitationAccess.isEnabled,
+                onLockedTap: { _ = entitlements.request(.limitationFlags) }
+            )
+        }
     }
 }
 

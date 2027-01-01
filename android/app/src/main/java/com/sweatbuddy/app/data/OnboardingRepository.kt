@@ -27,6 +27,11 @@ class OnboardingRepository(
                 fitnessLevelKey = choices.fitnessLevel.key,
                 trainingDaysPerWeek = TrainingDaySchedule.clamp(choices.trainingDaysPerWeek),
                 defaultTimeBias = choices.timeBias.key,
+                limitationFlagKeys = if (com.sweatbuddy.app.domain.LimitationAccess.isEnabled) {
+                    com.sweatbuddy.app.domain.LimitationFlag.store(choices.limitationFlags)
+                } else {
+                    settings.limitationFlagKeys
+                },
                 activeGymId = gym.id,
                 onboardingCompletedAt = now,
                 updatedAt = now,

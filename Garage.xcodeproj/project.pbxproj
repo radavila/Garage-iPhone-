@@ -193,6 +193,13 @@
 		C12800000000000000000002 /* StoreKitEntitlementTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22800000000000000000002 /* StoreKitEntitlementTests.swift */; };
 		C12800000000000000000003 /* StoreKitTest.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C22800000000000000000003 /* StoreKitTest.framework */; };
 		C12800000000000000000004 /* SweatBuddy.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B22800000000000000000004 /* SweatBuddy.storekit */; };
+		B12900000000000000000001 /* LimitationFlag.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000001 /* LimitationFlag.swift */; };
+		B12900000000000000000002 /* LimitationRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000002 /* LimitationRules.swift */; };
+		B12900000000000000000003 /* LimitationAccess.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000003 /* LimitationAccess.swift */; };
+		B12900000000000000000004 /* LimitationScreenshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000004 /* LimitationScreenshot.swift */; };
+		B12900000000000000000005 /* LimitationFlagsEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000005 /* LimitationFlagsEditor.swift */; };
+		B12900000000000000000006 /* LimitationFlagsSection.swift in Sources */ = {isa = PBXBuildFile; fileRef = B22900000000000000000006 /* LimitationFlagsSection.swift */; };
+		C12900000000000000000001 /* LimitationRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C22900000000000000000001 /* LimitationRulesTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -368,6 +375,13 @@
 		C22800000000000000000001 /* EntitlementLogicTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementLogicTests.swift; sourceTree = "<group>"; };
 		C22800000000000000000002 /* StoreKitEntitlementTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreKitEntitlementTests.swift; sourceTree = "<group>"; };
 		C22800000000000000000003 /* StoreKitTest.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKitTest.framework; path = System/Library/Frameworks/StoreKitTest.framework; sourceTree = SDKROOT; };
+		B22900000000000000000001 /* LimitationFlag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationFlag.swift; sourceTree = "<group>"; };
+		B22900000000000000000002 /* LimitationRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationRules.swift; sourceTree = "<group>"; };
+		B22900000000000000000003 /* LimitationAccess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationAccess.swift; sourceTree = "<group>"; };
+		B22900000000000000000004 /* LimitationScreenshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationScreenshot.swift; sourceTree = "<group>"; };
+		B22900000000000000000005 /* LimitationFlagsEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationFlagsEditor.swift; sourceTree = "<group>"; };
+		B22900000000000000000006 /* LimitationFlagsSection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationFlagsSection.swift; sourceTree = "<group>"; };
+		C22900000000000000000001 /* LimitationRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LimitationRulesTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -479,6 +493,7 @@
 				A20000000000000000000033 /* EquipmentAttributeKind.swift */,
 				A2000000000000000000001B /* MovementSubstitution.swift */,
 				A2000000000000000000003F /* WorkoutScale.swift */,
+				B22900000000000000000001 /* LimitationFlag.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
@@ -531,6 +546,7 @@
 				A2000000000000000000000B /* GarageWordmark.swift */,
 				A20000000000000000000031 /* GarageLoadingView.swift */,
 				A20000000000000000000030 /* GenerateWeekSection.swift */,
+				B22900000000000000000005 /* LimitationFlagsEditor.swift */,
 			);
 			path = Components;
 			sourceTree = "<group>";
@@ -573,6 +589,7 @@
 				A20000000000000000000025 /* AppleHealthView.swift */,
 				A2000000000000000000002A /* CloudSyncView.swift */,
 				A2000000000000000000002E /* CoachImportView.swift */,
+				B22900000000000000000006 /* LimitationFlagsSection.swift */,
 			);
 			path = More;
 			sourceTree = "<group>";
@@ -645,6 +662,9 @@
 				E2F300000000000000000003 /* ProgressSnapshots.swift */,
 				B22800000000000000000001 /* EntitlementLogic.swift */,
 				B22800000000000000000002 /* EntitlementManager.swift */,
+				B22900000000000000000002 /* LimitationRules.swift */,
+				B22900000000000000000003 /* LimitationAccess.swift */,
+				B22900000000000000000004 /* LimitationScreenshot.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -714,6 +734,7 @@
 				E4F300000000000000000002 /* ProgressServiceTests.swift */,
 				C22800000000000000000001 /* EntitlementLogicTests.swift */,
 				C22800000000000000000002 /* StoreKitEntitlementTests.swift */,
+				C22900000000000000000001 /* LimitationRulesTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -1153,6 +1174,12 @@
 				B12800000000000000000001 /* EntitlementLogic.swift in Sources */,
 				B12800000000000000000002 /* EntitlementManager.swift in Sources */,
 				B12800000000000000000003 /* PaywallView.swift in Sources */,
+				B12900000000000000000001 /* LimitationFlag.swift in Sources */,
+				B12900000000000000000002 /* LimitationRules.swift in Sources */,
+				B12900000000000000000003 /* LimitationAccess.swift in Sources */,
+				B12900000000000000000004 /* LimitationScreenshot.swift in Sources */,
+				B12900000000000000000005 /* LimitationFlagsEditor.swift in Sources */,
+				B12900000000000000000006 /* LimitationFlagsSection.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1199,6 +1226,7 @@
 				E3F300000000000000000002 /* ProgressServiceTests.swift in Sources */,
 				C12800000000000000000001 /* EntitlementLogicTests.swift in Sources */,
 				C12800000000000000000002 /* StoreKitEntitlementTests.swift in Sources */,
+				C12900000000000000000001 /* LimitationRulesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

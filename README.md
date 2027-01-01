@@ -42,15 +42,15 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp` 
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers first-run setup, Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken, and an ongoing rest notification with **Set done** and **Skip rest**), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, the optional Health Connect workout write, and Google Play Billing for Monthly and Sweat Buddy Lifetime. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers first-run setup (including limitation flags), Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken, and an ongoing rest notification with **Set done** and **Skip rest**), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, the optional Health Connect workout write, and Google Play Billing for Monthly and Sweat Buddy Lifetime. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary), entitlement logic (free vs paid, lifetime, expiry, grace, offline cache) and StoreKit Testing against `SweatBuddy.storekit` |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary), entitlement logic (free vs paid, lifetime, expiry, grace, offline cache) and StoreKit Testing against `SweatBuddy.storekit`, limitation flags (rule table, chip toggle, never-drop swaps, week generation) |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build (the Garage scheme also builds and embeds the `SweatBuddyLiveActivity` extension) |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -58,7 +58,7 @@ On first launch the app seeds equipment, movements, and substitution rules, show
 
 ## First run
 
-New installs answer four quick questions on iPhone and Android, then land on Today with a real first week for their own gym.
+New installs answer a few quick questions on iPhone and Android, then land on Today with a real first week for their own gym.
 
 | Step | Question | Stored as |
 |---|---|---|
@@ -66,10 +66,11 @@ New installs answer four quick questions on iPhone and Android, then land on Tod
 | 2. **Experience** | **Starting**, **Building**, **Training**, **Advanced**. A self-chosen preference: no test, no diagnosis | Fitness level |
 | 3. **Where you train** | Gym name and one of the five templates, with an optional equipment check that toggles every catalog item | A new gym, made default and active |
 | 4. **Schedule** | Training days per week (2–6) and usual session length (shorter / as planned / longer) | `trainingDaysPerWeek` and the default time bias for generated days |
+| 5. **Train around** | **Anything we should train around?** Chips: Knees, Shoulders, Lower back, Hips, Wrists/elbows, Ankles, Neck, None. Paid. Copy stays non-medical. | `limitationFlagKeys` on the user profile |
 
 - **Generate my first week** runs the week generator for the new gym and lands on Today.
 - **Skip** keeps the earlier behavior: three sample gyms (Home Garage, Hotel Downtown, Travel Box) and the General conditioning week.
-- **More → Run setup again** reopens the four steps. It can reuse an existing gym or add a new one, refreshes this week’s incomplete days, and never deletes gyms, results, or completed days.
+- **More → Run setup again** reopens the setup steps. It can reuse an existing gym or add a new one, refreshes this week’s incomplete days, and never deletes gyms, results, or completed days.
 - Existing users never see setup. On upgrade, any install that already has gyms, workouts, or results is marked complete (Android also marks existing rows in the Room v5 migration). With iCloud Sync on, a device that receives a completed settings row skips setup; a fresh device that has not synced yet may show it, and **Skip** is always there.
 - Gym equipment stays a hard constraint: the generator prefers what the new gym has, and Today still adapts anything it lacks without dropping a slot. Step 3 explains **Adapted** with the same ⓘ glossary term the movement guide uses.
 
@@ -83,11 +84,11 @@ Five tabs on iPhone and Android: Today, Week, Progress, Gyms, More.
 
 | Tab | What it does |
 |---|---|
-| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Start session** (or **Resume session**) opens the [guided session](#guided-session); **Log without guide** opens Log results directly. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
+| **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Paid limitation flags show as small chips so Today remembers what to train around. Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Start session** (or **Resume session**) opens the [guided session](#guided-session); **Log without guide** opens Log results directly. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
 | **Progress** | Paid. Read-only history and trends: this week’s sessions and sets, a **PR board** (best load, estimated 1RM, reps at best load, fastest time), per-movement charts, weekly volume by pattern, and history grouped by week. Filter by gym, range, and pattern. Free installs see the tab with a lock and a paywall sheet. See [Progress](#progress) and [Membership](#membership). |
 | **Gyms** | Gym profiles: list, create from template, edit inventory item-by-item (including the barbell row's **Bar weights**), set default, delete. Free keeps the gyms already on the device. Adding another gym is paid. |
-| **More** | **Settings** — **Membership**, methodology, **Fitness level**, **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
+| **More** | **Settings** — **Membership**, methodology, **Fitness level**, **Train around** (limitation flags, paid), **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology
 
@@ -103,6 +104,12 @@ Settings / More stays the default. Descriptive labels only — no brand names. D
 | `hiit_fat_loss` | HIIT · fat loss |
 
 Changing Settings methodology does not rewrite past results. Incomplete days that still follow the Settings default pick up the new default on the next seed or **Generate week**. A day with a per-workout override keeps that override until it is cleared.
+
+## Limitation flags
+
+**Anything we should train around?** is a paid step in setup and a matching **More → Train around** section. Chips: Knees, Shoulders, Lower back, Hips, Wrists/elbows, Ankles, Neck, None. Selected chips are solid `#e83e08`. Copy stays non-medical: no diagnosis and no medical claims.
+
+Flags live on the user profile (`UserSettings.limitationFlagKeys`, Android `user_settings.limitationFlagKeys`) and sync with iCloud on iPhone. `AdaptationEngine` and `WeekPlanGenerator` treat them as constraints, reuse **Adapted · was …**, and never drop a slot. Today shows active flags as small chips. Free installs keep the generated week, guided session, and logging; tapping a locked flag opens the paywall sheet.
 
 ## Fitness level
 
@@ -121,6 +128,7 @@ Beyond the static seed templates, **Generate week** (Week tab or More) builds a 
 3. Active **gym equipment** (prefer movements the inventory can support)
 4. Recent **SessionResults** (variety bias away from recently logged movements)
 5. **Training days per week** from setup. `0` (Skip and existing users) keeps the methodology’s built-in week. 2–6 keeps that many of the highest-priority blueprint days, spread across the week (for example 3 days: Mon · Wed · Fri), and makes the rest Rest days. The usual session length from setup sets the default time bias for generated days.
+6. Paid **limitation flags**. Generate week prefers movements that stay inside those flags and never drops a slot.
 
 | Topic | Behavior |
 |---|---|
@@ -136,7 +144,7 @@ Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of 
 
 | Topic | Behavior |
 |---|---|
-| **Synced** | Gyms + inventory, methodology / active-gym / effort-scale settings, planned workouts/sessions (including the Log draft), session, slot, and set results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. |
+| **Synced** | Gyms + inventory, methodology / active-gym / effort-scale / limitation-flag settings, planned workouts/sessions (including the Log draft), session, slot, and set results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. `UserSettings.limitationFlagKeys` is an additive CloudKit field (default empty). Deploy the updated `CD_UserSettings` schema to Production before a TestFlight or App Store build. No new record type. |
 | **Not synced** | **Apple Health / HealthKit** samples stay on-device. Sweat Buddy never pushes Health data through CloudKit. |
 | **Offline** | Train and log as usual. Edits stay local until the network and iCloud account are available again. |
 | **UX** | More shows sync on/off, account/network status, last sync time, conflict/error copy, and a restart banner when the store configuration must change. |
@@ -196,7 +204,8 @@ Members keep multiple gyms (e.g. Home Garage, Hotel Downtown, Travel Box). Creat
 3. Else apply the first valid **substitution** (priority table), e.g. Row → Run, Rope climb → Towel pull-up, GHD sit-up → V-up, Wall ball → Dumbbell thruster.
 4. Else same-pattern bodyweight / monostructural fallback.
 5. **Never drop a slot.** Substituted slots show **Adapted · was …** on Today.
-6. Logged results stamp `SessionResult.gymId` for the gym that was active.
+6. Paid **limitation flags** then swap remaining blocked movements with the same never-drop rule. Examples: Knees prefers box squat, step-up, and glute bridge; Shoulders prefers landmine and floor press; Lower back keeps the hinge light with hip hinge, carries, and bridges.
+7. Logged results stamp `SessionResult.gymId` for the gym that was active.
 
 ### Equipment taken / Busy gym
 
@@ -217,7 +226,7 @@ When something in the gym is in use, swap it for today's session without editing
 
 ## Movement guide
 
-On-device how-to for all 41 catalog movements, on iPhone and Android, with no network and no account. One shared file, [`content/movement-guides.json`](./content/movement-guides.json), feeds both apps.
+On-device how-to for all 46 catalog movements, on iPhone and Android, with no network and no account. One shared file, [`content/movement-guides.json`](./content/movement-guides.json), feeds both apps.
 
 - **Guide** in each Today slot’s **⋯** menu opens the rendered movement: a pattern illustration, a short summary, three cues, one or two common faults with a fix, then **Easier** and **Harder** options.
 - Each option is checked against the **active gym**: **Available here** when the gym has its equipment, or **Needs: Gymnastic rings** (for example) when it does not. Options are information only and never swap the slot.
@@ -305,7 +314,7 @@ The extension target `SweatBuddyLiveActivity` builds, tests, and runs on the Sim
 
 ## Membership
 
-Free includes one gym profile, the generated week, the guided session, and logging. Paid unlocks extra gyms and the Progress / PR board. Monday review, limitation flags, and conditioning timers are named as paid and share the same `EntitlementManager.canUse(_:)` check for later work; those features are not in this cut. **Sweat Buddy Lifetime** is paid forever.
+Free includes one gym profile, the generated week, the guided session, and logging. Paid unlocks extra gyms, the Progress / PR board, and limitation flags. Monday review and conditioning timers share the same `EntitlementManager.canUse(_:)` check and are not in this cut. **Sweat Buddy Lifetime** is paid forever. Free users keep the rest of the app.
 
 | Plan | Price | Kind |
 |---|---|---|
@@ -421,10 +430,11 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 13. Progress tab (history, PR board, estimated 1RM, charts, per-gym filter) | Shipped |
 | 14. Guided session outside the app (Live Activity, Android ongoing notification, Watch **Set done**) | Shipped |
 | 15. Design restyle (coal / orange tokens, Barlow type) | Shipped |
-| 16. Membership (Monthly $28, Sweat Buddy Lifetime $300) | This change |
+| 16. Membership (Monthly $28, Sweat Buddy Lifetime $300) | Shipped on `cursor/monetization-paywall-668c` |
+| 17. Limitation flags (train around knees, shoulders, back, and more) | This change |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds the paywall, StoreKit 2, Play Billing, and free vs paid gates for extra gyms and Progress. Free still includes one gym, the generated week, the guided session, and logging. No SwiftData or Room schema change.
+This change adds paid limitation flags on iPhone and Android. Free keeps the rest of the app. Adaptation and week generation never drop a slot. SwiftData adds `UserSettings.limitationFlagKeys`; Room schema 6 adds the same column.
 
 ## Design system
 

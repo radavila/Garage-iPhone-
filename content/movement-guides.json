@@ -841,6 +841,81 @@
         { "text": "Hollow rock", "needs": ["floor_space"] },
         { "movementKey": "v_up" }
       ]
+    },
+    {
+      "key": "glute_bridge",
+      "patternArt": "squat",
+      "summary": "A floor squat-pattern move that lifts the hips by squeezing the glutes. It trains the hips and trunk without a deep knee bend.",
+      "cues": [
+        "Lie on your back with knees bent and feet flat.",
+        "Brace, then drive the hips up until the body is a straight line from knees to shoulders.",
+        "Squeeze the glutes at the top, then lower with control."
+      ],
+      "faults": [
+        { "fault": "The lower back arches to fake height.", "fix": "Stop when the ribs stay down and the hips finish the lift." }
+      ],
+      "easier": [{ "text": "Shorter range: lift only a few inches", "needs": ["floor_space"] }],
+      "harder": [{ "text": "Single-leg glute bridge", "needs": ["floor_space"] }, { "movementKey": "hip_hinge" }]
+    },
+    {
+      "key": "step_up",
+      "patternArt": "squat",
+      "summary": "A squat-pattern step onto a box, one leg at a time. It trains the legs with a shorter knee bend than a full squat.",
+      "cues": [
+        "Place the whole foot on the box.",
+        "Drive through the front heel to stand tall on the box.",
+        "Step down with control and switch sides."
+      ],
+      "faults": [
+        { "fault": "Pushing off the back foot to hop up.", "fix": "Slow down and let the front leg do the work." }
+      ],
+      "easier": [{ "movementKey": "glute_bridge" }, { "text": "Lower box or a sturdy step", "needs": ["box", "floor_space"] }],
+      "harder": [{ "movementKey": "box_squat" }, { "text": "Hold dumbbells at the sides", "needs": ["dumbbells", "box"] }]
+    },
+    {
+      "key": "farmer_carry",
+      "patternArt": "hinge",
+      "summary": "A loaded walk holding dumbbells at the sides. It trains the hinge pattern, grip, and trunk while you stay tall.",
+      "cues": [
+        "Pick the bells up with a hip hinge, not a rounded back.",
+        "Stand tall, ribs down, and walk with short even steps.",
+        "Set the bells down with the same hinge."
+      ],
+      "faults": [
+        { "fault": "Leaning or shrugging as you walk.", "fix": "Lighten the load and keep the bells quiet at the sides." }
+      ],
+      "easier": [{ "movementKey": "hip_hinge" }],
+      "harder": [{ "text": "Longer carry or a heavier pair", "needs": ["dumbbells", "floor_space"] }]
+    },
+    {
+      "key": "landmine_press",
+      "patternArt": "press",
+      "summary": "A press with one end of the barbell anchored so the hands travel on an arc. It trains the press pattern without a straight overhead path.",
+      "cues": [
+        "Hold the free end of the bar at the shoulder.",
+        "Brace, then press the bar up and slightly forward.",
+        "Lower to the shoulder with control."
+      ],
+      "faults": [
+        { "fault": "Flaring the ribs to finish the press.", "fix": "Keep the trunk stacked and use a lighter load." }
+      ],
+      "easier": [{ "movementKey": "floor_press" }, { "movementKey": "push_up" }],
+      "harder": [{ "text": "Kneeling landmine press", "needs": ["barbell", "plates", "floor_space"] }]
+    },
+    {
+      "key": "floor_press",
+      "patternArt": "press",
+      "summary": "A press lying on the floor with dumbbells. The floor stops the upper arms, so the press stays in a short, stable range.",
+      "cues": [
+        "Lie on the floor with knees bent and dumbbells over the chest.",
+        "Lower until the upper arms rest on the floor.",
+        "Press up without bouncing the arms."
+      ],
+      "faults": [
+        { "fault": "Bouncing the elbows off the floor.", "fix": "Pause on the floor, then press." }
+      ],
+      "easier": [{ "movementKey": "push_up" }],
+      "harder": [{ "movementKey": "bench_press" }, { "movementKey": "landmine_press" }]
     }
   ],
   "glossary": [

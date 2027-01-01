@@ -53,6 +53,7 @@ data class OnboardingChoices(
     val existingGymId: String? = null,
     val trainingDaysPerWeek: Int = 3,
     val timeBias: TimeBias = TimeBias.PLANNED,
+    val limitationFlags: Set<LimitationFlag> = emptySet(),
 ) {
     fun withTemplate(template: GymTemplateKey): OnboardingChoices =
         copy(template = template, equipmentKeys = template.equipmentKeys.toSet())

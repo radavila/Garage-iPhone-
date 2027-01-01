@@ -102,6 +102,11 @@ enum GymSeedData {
         ("jump_rope", "burpee", 10, "No rope → burpee"),
         ("dumbbell_thruster", "air_squat", 20, "No DBs → air squat"),
         ("kettlebell_swing", "hip_hinge", 10, "No KB → hip hinge"),
+        ("step_up", "glute_bridge", 10, "No box → glute bridge"),
+        ("landmine_press", "floor_press", 10, "No barbell → floor press"),
+        ("landmine_press", "push_up", 20, "Press fallback"),
+        ("floor_press", "push_up", 10, "No dumbbells → push-up"),
+        ("farmer_carry", "hip_hinge", 10, "No dumbbells → hip hinge"),
     ]
 
     static func seedSubstitutions(context: ModelContext) throws {

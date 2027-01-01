@@ -149,6 +149,33 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate5To6AddsEmptyLimitationFlagsAndKeepsSettings() {
+        helper.createDatabase(DB_NAME_5_6, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(
+            DB_NAME_5_6,
+            5,
+            true,
+            AppDatabase.MIGRATION_1_2,
+            AppDatabase.MIGRATION_2_3,
+            AppDatabase.MIGRATION_3_4,
+            AppDatabase.MIGRATION_4_5,
+        ).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_5_6, 6, true, AppDatabase.MIGRATION_5_6)
+
+        db.query("SELECT limitationFlagKeys, methodologyKey FROM user_settings WHERE id = 'default'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("", cursor.getString(0))
+            assertEquals("strength", cursor.getString(1))
+        }
+        db.query("SELECT loadText FROM slot_results WHERE id = 'sr1'").use { cursor ->
+            cursor.moveToFirst()
+            assertEquals("3×5 @ 185 lb", cursor.getString(0))
+        }
+        db.close()
+    }
+
+    @Test
     fun version1DatabaseOpensOnLatestThroughAllMigrations() {
         helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
 
@@ -173,6 +200,7 @@ class MigrationTest {
                 assertEquals("Home Garage", dao.gyms().single().name)
                 assertTrue("Existing users skip onboarding", dao.settings()!!.hasCompletedOnboarding)
                 assertEquals("rir", dao.settings()?.effortScaleKey)
+                assertEquals("", dao.settings()?.limitationFlagKeys)
                 assertNull(dao.slotResultsFor("r1").single().plannedMovementKey)
                 assertEquals(emptyList<SetResultEntity>(), database.setLogDao().setsFor("sr1"))
                 assertNull(database.setLogDao().draft("w1"))
@@ -196,6 +224,7 @@ class MigrationTest {
         const val DB_NAME = "migration-test.db"
         const val DB_NAME_2_3 = "migration-2-3-test.db"
         const val DB_NAME_4_5 = "migration-4-5-test.db"
+        const val DB_NAME_5_6 = "migration-5-6-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }

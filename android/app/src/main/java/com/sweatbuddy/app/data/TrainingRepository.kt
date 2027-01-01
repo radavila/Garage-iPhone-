@@ -294,6 +294,7 @@ class TrainingRepository(
                     substitutions = dao.substitutions().map {
                         SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority)
                     },
+                    limitations = appliedLimitations(settings),
                 ),
                 loadBias = workout.workout.loadBiasValue,
                 profile = active.profile().excluding(taken),
@@ -330,6 +331,20 @@ class TrainingRepository(
         dao.upsertSettings(settings.copy(fitnessLevelKey = level.key, updatedAt = now()))
         ensureCurrentWeek()
     }
+
+    suspend fun setLimitationFlags(flags: Set<com.sweatbuddy.app.domain.LimitationFlag>) {
+        if (!com.sweatbuddy.app.domain.LimitationAccess.isEnabled) return
+        val settings = requireSettings()
+        dao.upsertSettings(
+            settings.copy(
+                limitationFlagKeys = com.sweatbuddy.app.domain.LimitationFlag.store(flags),
+                updatedAt = now(),
+            ),
+        )
+    }
+
+    private fun appliedLimitations(settings: UserSettingsEntity): Set<com.sweatbuddy.app.domain.LimitationFlag> =
+        if (com.sweatbuddy.app.domain.LimitationAccess.isEnabled) settings.limitationFlags else emptySet()
 
     suspend fun markStarted(workoutId: String) {
         val workout = dao.workout(workoutId) ?: return
@@ -396,6 +411,7 @@ class TrainingRepository(
                 fitness = settings.fitnessLevel,
                 timeBias = timeBias,
                 trainingDaysPerWeek = ctx.trainingDaysPerWeek,
+                limitations = ctx.limitations,
             )
             insertPlan(plan, day, resolved.key, settings.fitnessLevel, movements, source, timeBias)
         }
@@ -594,6 +610,7 @@ class TrainingRepository(
                     taken,
                     movements,
                     dao.substitutions().map { SubstitutionRef(it.fromMovementKey, it.toMovementKey, it.priority) },
+                    appliedLimitations(requireSettings()),
                 ),
                 workout.workout.loadBiasValue,
                 gym.profile().excluding(taken),
@@ -663,6 +680,7 @@ class TrainingRepository(
                 fitness = ctx.fitness,
                 timeBias = ctx.defaultTimeBias,
                 trainingDaysPerWeek = ctx.trainingDaysPerWeek,
+                limitations = ctx.limitations,
             )
             when {
                 existing?.workout?.isCompleted == true -> {
@@ -725,6 +743,7 @@ class TrainingRepository(
                 fitness = ctx.fitness,
                 timeBias = ctx.defaultTimeBias,
                 trainingDaysPerWeek = ctx.trainingDaysPerWeek,
+                limitations = ctx.limitations,
             )
             if (existing != null) {
                 deleteWorkout(existing.workout.id)
@@ -753,6 +772,7 @@ class TrainingRepository(
                 fitness = ctx.fitness,
                 timeBias = ctx.defaultTimeBias,
                 trainingDaysPerWeek = ctx.trainingDaysPerWeek,
+                limitations = ctx.limitations,
             )
             insertPlan(plan, day, ctx.methodology.key, ctx.fitness, movements, timeBias = ctx.defaultTimeBias)
         }
@@ -1007,6 +1027,7 @@ class TrainingRepository(
                 fitness = settings.fitnessLevel,
                 timeBias = timeBias,
                 trainingDaysPerWeek = ctx.trainingDaysPerWeek,
+                limitations = ctx.limitations,
             )
             insertPlan(plan, Dates.today(), methodology.key, settings.fitnessLevel, movements, source, timeBias, loadBias)
         }
@@ -1082,6 +1103,7 @@ class TrainingRepository(
             movements = movements,
             recentKeys = recentKeys,
             weekStart = Dates.mondayStart(today),
+            limitations = appliedLimitations(settings),
         )
     }
 
@@ -1096,6 +1118,7 @@ class TrainingRepository(
         val movements: List<MovementRef>,
         val recentKeys: Set<String>,
         val weekStart: LocalDate,
+        val limitations: Set<com.sweatbuddy.app.domain.LimitationFlag>,
     )
 
     private fun findWorkoutConflict(

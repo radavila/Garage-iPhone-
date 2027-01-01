@@ -40,8 +40,8 @@ class ParityTest {
     @Test
     fun catalogMatchesIphoneSeedCounts() {
         assertEquals(24, SeedCatalog.equipment.size)
-        assertEquals(41, SeedCatalog.movements.size)
-        assertEquals(40, SeedCatalog.substitutions.size)
+        assertEquals(46, SeedCatalog.movements.size)
+        assertEquals(45, SeedCatalog.substitutions.size)
         assertEquals(6, MovementPattern.entries.size)
     }
 

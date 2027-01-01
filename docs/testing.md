@@ -30,6 +30,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `SetLoggingCompletionTests` | Adapted movement saved as performed with `plannedMovementKey`, set rows plus summary, draft autosave and reload, Skip clears the draft, unscored sessions set no score record, Watch payload decodes with and without `lastTime` |
 | `EntitlementLogicTests` | Free vs paid, lifetime override, monthly expiry, grace, failed store read keeps the cache, successful empty read clears paid, first gym is free |
 | `StoreKitEntitlementTests` | `SweatBuddy.storekit`: products load, monthly purchase, lifetime override, expiry, grace, restore/refresh, offline cache. StoreKit Testing needs a signed Simulator build (`CODE_SIGN_IDENTITY=-`) |
+| `LimitationRulesTests` | Chip toggle, full rule table, knees / shoulders / lower-back swaps, never-drop slots, week generation, free installs ignore stored flags |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -53,7 +54,7 @@ Pick any installed simulator for `-destination` (`xcrun simctl list devices avai
 
 The **Garage** scheme also builds and embeds the `SweatBuddyLiveActivity` widget extension; the unsigned flags above cover it. For Simulator screenshots of the Live Activity, build ad-hoc signed instead (`CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=`), start a guided session, then press Home (Dynamic Island) or lock the Simulator (Lock Screen). Device installs need the extension's App ID; see the README's Live Activity signing step.
 
-A fresh simulator install opens first-run setup. Pass `-GarageSkipOnboarding` to land on Today with the sample gyms (for screenshots of the tabs), or `-GarageOnboardingStep 1…4` to open setup on one step (add `-GarageOnboardingEquipment` on step 3 to expand the equipment check):
+A fresh simulator install opens first-run setup. Pass `-GarageSkipOnboarding` to land on Today with the sample gyms (for screenshots of the tabs), or `-GarageOnboardingStep 1…5` to open setup on one step (add `-GarageOnboardingEquipment` on step 3 to expand the equipment check):
 
 ```bash
 xcrun simctl launch booted com.garage.Garage -GarageOnboardingStep 3 -GarageOnboardingEquipment
@@ -122,7 +123,8 @@ settingsEvaluated {
 | `ProgressParityTest` | Same tables as iPhone `OneRepMaxEstimatorTests` and `ProgressServiceTests` |
 | `PersonalRecordsParityTest` | Same cases as iPhone `PersonalRecordServiceTests`, for the Kotlin record rules used by the PR board |
 | `EntitlementParityTest` | Same tables as iPhone `EntitlementLogicTests`: free vs paid, lifetime, expiry, grace, cache on a failed store read |
-| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
+| `LimitationParityTest` | Same tables as iPhone `LimitationRulesTests`: chip toggle, rule table, knees / shoulders / lower-back swaps, never-drop week generation |
+| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; v5 → v6 adds empty `user_settings.limitationFlagKeys`; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |
 | `ProgressRepositoryTest` (Robolectric) | Progress snapshots read set rows, legacy text, planned movement names, and results from deleted or unknown gyms out of Room |
@@ -157,7 +159,7 @@ Upgrade check for any model change, on a simulator:
 2. Install the branch build over it (`xcrun simctl install` keeps the app container).
 3. Confirm the old sessions and results still show and new features work on them.
 
-A new synced record type also needs the CloudKit schema deployed to Production before a TestFlight or App Store build.
+A new synced record type also needs the CloudKit schema deployed to Production before a TestFlight or App Store build. An additive field such as `UserSettings.limitationFlagKeys` also needs the updated `CD_UserSettings` schema deployed.
 
 ## Parallel work
 
