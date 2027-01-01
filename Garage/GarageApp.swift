@@ -21,6 +21,7 @@ struct GarageApp: App {
         GuidedSessionCenter.shared.activate(modelContext: container.mainContext)
         EntitlementManager.shared.start()
         LimitationScreenshot.applyIfNeeded(context: container.mainContext)
+        Task { await MondayReviewScheduler.rescheduleIfEnabled() }
     }
 
     var body: some Scene {

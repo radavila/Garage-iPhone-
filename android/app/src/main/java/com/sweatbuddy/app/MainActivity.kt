@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.sweatbuddy.app.ui.AppViewModel
 import com.sweatbuddy.app.ui.SweatBuddyRoot
 import com.sweatbuddy.app.ui.onboarding.OnboardingViewModel
+import com.sweatbuddy.app.ui.progress.MondayReviewNotifier
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -32,5 +33,6 @@ class MainActivity : ComponentActivity() {
         viewModel.refresh()
         val app = application as SweatBuddyApp
         lifecycleScope.launch { app.entitlements.refresh() }
+        MondayReviewNotifier.rescheduleIfEnabled(this)
     }
 }

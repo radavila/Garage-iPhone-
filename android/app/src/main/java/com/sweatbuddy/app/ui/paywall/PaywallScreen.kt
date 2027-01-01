@@ -220,7 +220,7 @@ internal fun MembershipSection(state: EntitlementUiState, onSeePlans: () -> Unit
         Text(
             when {
                 state.snapshot.hasLifetime -> "Sweat Buddy Lifetime is active. Paid features stay unlocked forever."
-                state.isPaid -> "Monthly is active. Extra gyms and Progress stay unlocked, including offline from the last saved entitlement."
+                state.isPaid -> "Monthly is active. Extra gyms, Progress, limitation flags, and Monday review stay unlocked, including offline from the last saved entitlement."
                 else -> "Free includes one gym, the generated week, the guided session, and logging. Progress and extra gyms need Monthly or Sweat Buddy Lifetime."
             },
             color = SweatColors.secondaryText,

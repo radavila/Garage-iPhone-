@@ -51,6 +51,7 @@ struct ProgressTabView: View {
                             systemImage: "chart.line.uptrend.xyaxis"
                         )
                         .accessibilityIdentifier("progress-empty")
+                        mondayReviewEntry
                     } else {
                         ProgressSummaryCard(
                             summary: ProgressService.weekSummary(
@@ -60,6 +61,8 @@ struct ProgressTabView: View {
                                 calendar: calendar
                             )
                         )
+
+                        mondayReviewEntry
 
                         ProgressFilterBar(
                             filter: $filter,
@@ -117,6 +120,10 @@ struct ProgressTabView: View {
                             filterLabel: filterLabel(gymNames: gymNames)
                         )
                     }
+                case .mondayReview:
+                    MondayReviewView(showsClose: false) {
+                        if !path.isEmpty { path.removeLast() }
+                    }
                 }
             }
         }
@@ -141,8 +148,36 @@ struct ProgressTabView: View {
         if key.hasPrefix("session:") {
             let index = Int(key.dropFirst("session:".count)) ?? 0
             if results.indices.contains(index) { path = [.session(results[index].id)] }
+        } else if key == "monday-review" {
+            path = [.mondayReview]
         } else {
             path = [.movement(key)]
+        }
+    }
+
+    private var mondayReviewEntry: some View {
+        Group {
+            if entitlements.canUse(.mondayReview) {
+                Button {
+                    path.append(.mondayReview)
+                } label: {
+                    ProgressCard {
+                        GarageEyebrow(text: "MONDAY REVIEW")
+                        Text("Last week's digest and one adjustment for this week")
+                            .font(GarageTheme.body(15, weight: .semibold))
+                            .foregroundStyle(GarageTheme.primaryText)
+                        Text("Open any day. On Monday this is last week's coaching review.")
+                            .font(GarageTheme.body(13))
+                            .foregroundStyle(GarageTheme.secondaryText)
+                    }
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("progress-monday-review")
+            } else {
+                LockedFeatureCard(feature: .mondayReview) {
+                    entitlements.request(.mondayReview)
+                }
+            }
         }
     }
 }

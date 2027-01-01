@@ -42,7 +42,11 @@ import com.sweatbuddy.app.ui.log.LogScreen
 import com.sweatbuddy.app.ui.log.LoggedCard
 import com.sweatbuddy.app.ui.log.ScalingResultCard
 import com.sweatbuddy.app.ui.more.MoreScreen
+import com.sweatbuddy.app.data.MondayReviewStore
+import com.sweatbuddy.app.domain.MondayReviewService
+import com.sweatbuddy.app.ui.progress.MondayReviewScreen
 import com.sweatbuddy.app.ui.progress.ProgressScreen
+import java.time.ZoneId
 import com.sweatbuddy.app.ui.theme.SweatColors
 import com.sweatbuddy.app.ui.today.GymSwitcherDialog
 import com.sweatbuddy.app.ui.today.TodayScreen
@@ -61,8 +65,19 @@ internal fun MainShell(
     var showCreateGym by remember { mutableStateOf(false) }
     var showGymSwitcher by remember { mutableStateOf(false) }
     var confirmGenerate by remember { mutableStateOf(false) }
+    var showMondayReview by remember { mutableStateOf(false) }
+    val context = androidx.compose.ui.platform.LocalContext.current
     val entitlementState by entitlements.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    androidx.compose.runtime.LaunchedEffect(entitlementState.isPaid, state.ready) {
+        if (!entitlementState.isPaid) return@LaunchedEffect
+        val zone = ZoneId.systemDefault()
+        val now = System.currentTimeMillis()
+        if (!MondayReviewService.isMonday(now, zone)) return@LaunchedEffect
+        val store = MondayReviewStore(context)
+        val week = MondayReviewService.reviewWeekStart(now, zone)
+        if (store.decision(week) == null) showMondayReview = true
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         PermissionController.createRequestPermissionResultContract(),
@@ -116,6 +131,8 @@ internal fun MainShell(
                     tab == 2 -> ProgressScreen(
                         locked = !entitlementState.isPaid,
                         onUnlock = { entitlements.request(PaidFeature.PROGRESS) },
+                        mondayPaid = entitlements.canUse(PaidFeature.MONDAY_REVIEW),
+                        onUnlockMonday = { entitlements.request(PaidFeature.MONDAY_REVIEW) },
                     )
                     tab == 3 -> GymsScreen(
                         state,
@@ -185,6 +202,13 @@ internal fun MainShell(
         }
         if (state.showScalingResult) {
             ScalingResultCard(state.scalingLine ?: "", onFinished = { viewModel.dismissScalingResult() })
+        }
+        if (showMondayReview) {
+            MondayReviewScreen(
+                paid = entitlements.canUse(PaidFeature.MONDAY_REVIEW),
+                onUnlock = { entitlements.request(PaidFeature.MONDAY_REVIEW) },
+                onBack = { showMondayReview = false },
+            )
         }
     }
 }

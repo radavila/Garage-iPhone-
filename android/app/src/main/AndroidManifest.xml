@@ -34,6 +34,10 @@
             android:name=".ui.session.GuidedActionReceiver"
             android:exported="false" />
 
+        <receiver
+            android:name=".ui.progress.MondayReviewReceiver"
+            android:exported="false" />
+
         <activity
             android:name=".health.PermissionsRationaleActivity"
             android:exported="true">

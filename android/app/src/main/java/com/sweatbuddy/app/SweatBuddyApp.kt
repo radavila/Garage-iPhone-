@@ -7,6 +7,7 @@ import com.sweatbuddy.app.data.AppDatabase
 import com.sweatbuddy.app.data.EntitlementStore
 import com.sweatbuddy.app.data.BusyGymRepository
 import com.sweatbuddy.app.data.OnboardingRepository
+import com.sweatbuddy.app.data.MondayReviewApplier
 import com.sweatbuddy.app.data.ProgressRepository
 import com.sweatbuddy.app.data.SetLogRepository
 import com.sweatbuddy.app.data.TrainingRepository
@@ -30,12 +31,17 @@ class SweatBuddyApp : Application() {
         private set
     lateinit var entitlements: EntitlementManager
         private set
+    lateinit var mondayReview: MondayReviewApplier
+        private set
+    lateinit var database: AppDatabase
+        private set
 
     override fun onCreate() {
         super.onCreate()
         health = HealthConnectService(this)
-        val database = AppDatabase.create(this)
+        database = AppDatabase.create(this)
         repository = TrainingRepository(database, health)
+        mondayReview = MondayReviewApplier(database, repository)
         busyGym = BusyGymRepository(database)
         onboarding = OnboardingRepository(database, repository)
         setLog = SetLogRepository(database, repository)

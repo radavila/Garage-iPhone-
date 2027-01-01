@@ -3,6 +3,7 @@ import SwiftUI
 enum ProgressRoute: Hashable {
     case session(String)
     case movement(String)
+    case mondayReview
 }
 
 /// Text formatting shared by the Progress screens.

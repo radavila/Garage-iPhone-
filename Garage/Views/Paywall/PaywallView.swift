@@ -244,10 +244,10 @@ struct MembershipSection: View {
 
     private var statusLine: String {
         if entitlements.snapshot.hasLifetime {
-            return "Lifetime = paid forever. Extra gyms and Progress stay unlocked."
+            return "Lifetime = paid forever. Extra gyms, Progress, limitation flags, and Monday review stay unlocked."
         }
         if entitlements.isPaid {
-            return "Monthly is paid. Extra gyms and Progress stay unlocked, including offline from the last saved entitlement."
+            return "Monthly is paid. Extra gyms, Progress, limitation flags, and Monday review stay unlocked, including offline from the last saved entitlement."
         }
         return "Free includes one gym, the generated week, the guided session, and logging. Progress and extra gyms need Monthly or Sweat Buddy Lifetime."
     }
