@@ -93,6 +93,7 @@ internal fun SessionDetailScreen(
             Text(session.title, color = SweatColors.primaryText, fontSize = 30.sp, fontWeight = FontWeight.Bold)
             Text(meta.joinToString(" · "), color = SweatColors.secondaryText, fontSize = 14.sp)
             if (session.score > 0) Text("Score ${session.score}", color = SweatColors.steelBright, fontWeight = FontWeight.SemiBold)
+            session.conditioningLine?.let { Text(it, color = SweatColors.steelBright, fontWeight = FontWeight.SemiBold) }
             session.scalingLine?.let { Text(it, color = SweatColors.secondaryText, fontSize = 13.sp) }
             session.warmUpLine?.let { Text(it, color = SweatColors.secondaryText, fontSize = 13.sp) }
         }

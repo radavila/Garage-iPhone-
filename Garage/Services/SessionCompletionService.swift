@@ -70,6 +70,7 @@ enum SessionCompletionService {
         slotDrafts: [SlotDraft] = [],
         context: ModelContext
     ) -> SessionResult {
+        let savedDraft = LogDraft.decode(workout.logDraftJSON)
         workout.isCompleted = true
         workout.completedAt = .now
         workout.logDraftJSON = nil
@@ -109,6 +110,7 @@ enum SessionCompletionService {
         }
 
         WarmUpStore.stamp(result: result, workout: workout)
+        ConditioningTimer.stamp(result: result, draft: savedDraft)
         context.insert(result)
         try? context.save()
 

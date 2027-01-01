@@ -36,6 +36,12 @@ final class SessionResult {
     var warmUpStatus: String? = nil
     /// Copy of the day's `WarmUpLog` JSON at save.
     var warmUpJSON: String? = nil
+    /// `intervals` / `asManyRounds` / `forTime` when a conditioning timer finished this session.
+    var conditioningMode: String? = nil
+    /// Timer score such as `8/8 rounds`, `7 + 12`, or `12:34 · 5 rounds`.
+    var conditioningScore: String? = nil
+    /// Copy of the finished `ConditioningRun` JSON at save.
+    var conditioningJSON: String? = nil
 
     @Relationship(deleteRule: .cascade, inverse: \SlotResult.sessionResult)
     var slotResults: [SlotResult]
@@ -61,6 +67,9 @@ final class SessionResult {
         loadFit: String? = nil,
         warmUpStatus: String? = nil,
         warmUpJSON: String? = nil,
+        conditioningMode: String? = nil,
+        conditioningScore: String? = nil,
+        conditioningJSON: String? = nil,
         slotResults: [SlotResult] = []
     ) {
         self.id = id
@@ -83,6 +92,9 @@ final class SessionResult {
         self.loadFit = loadFit
         self.warmUpStatus = warmUpStatus
         self.warmUpJSON = warmUpJSON
+        self.conditioningMode = conditioningMode
+        self.conditioningScore = conditioningScore
+        self.conditioningJSON = conditioningJSON
         self.slotResults = slotResults
     }
 
@@ -96,6 +108,13 @@ final class SessionResult {
 
     var scalingLine: String {
         "Time: \(timeFitValue.label) · Load: \(loadFitValue.label)"
+    }
+
+    /// `Intervals · 8/8 rounds` when a timer score was saved.
+    var conditioningLine: String? {
+        guard let mode = conditioningMode.flatMap(ConditioningMode.init(rawValue:)),
+              let score = conditioningScore, !score.isEmpty else { return nil }
+        return "\(mode.label) · \(score)"
     }
 
     var orderedSlotResults: [SlotResult] {

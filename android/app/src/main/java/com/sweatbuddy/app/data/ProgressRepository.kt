@@ -44,6 +44,8 @@ class ProgressRepository(db: AppDatabase) {
                 scalingLine = if (result.timeFit != null || result.loadFit != null) result.scalingLine else null,
                 warmUpStatus = result.warmUpStatus,
                 warmUpJson = result.warmUpJson,
+                conditioningMode = result.conditioningMode,
+                conditioningScore = result.conditioningScore,
                 slots = slots[result.id].orEmpty().sortedBy { it.position }.map { slot ->
                     ProgressSlot(
                         id = slot.id,

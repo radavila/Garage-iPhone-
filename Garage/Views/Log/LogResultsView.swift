@@ -32,6 +32,13 @@ struct LogResultsView: View {
                     header
 
                     scoreBlock
+                    if let line = draft.conditioning?.historyLine {
+                        Text(line)
+                            .font(GarageTheme.body(14, weight: .semibold))
+                            .foregroundStyle(GarageTheme.primaryText)
+                            .frame(maxWidth: .infinity)
+                            .accessibilityIdentifier("log-conditioning-score")
+                    }
 
                     VStack(spacing: 14) {
                         ForEach($draft.slots) { $slot in

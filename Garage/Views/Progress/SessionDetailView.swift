@@ -30,6 +30,11 @@ struct SessionDetailView: View {
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(GarageTheme.steelBright)
                     }
+                    if let conditioning = session.conditioningLine {
+                        Text(conditioning)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(GarageTheme.steelBright)
+                    }
                     if let scaling = session.scalingLine {
                         Text(scaling)
                             .font(.footnote)

@@ -14,7 +14,7 @@ enum GuidedActivityContent {
         let restStartedAt = restEndsAt.map { $0.addingTimeInterval(-Double(progress.restTotalSeconds ?? 0)) }
         let next = GuidedSessionState.nextSlot(draft)
 
-        return SessionActivityAttributes.ContentState(
+        var state = SessionActivityAttributes.ContentState(
             movementName: slot.movementName,
             slotPosition: slot.position,
             slotCount: draft.slots.count,
@@ -27,6 +27,18 @@ enum GuidedActivityContent {
             setDetail: set.flatMap(detail),
             nextLine: next.map { "Up next: \($0.position). \($0.movementName)" }
         )
+        if let run = draft.conditioning, run.isActive || run.phase == .scoring {
+            state.conditioningLabel = run.mode.label
+            state.conditioningClockStartedAt = (run.phaseStartedAt ?? run.startedAt).map(Date.init(timeIntervalSince1970:))
+            state.conditioningClockEndsAt = run.phaseEndsAt.map(Date.init(timeIntervalSince1970:))
+            state.conditioningCountsDown = run.mode != .forTime
+            state.conditioningCompletedRounds = run.completedRounds
+            state.conditioningCanRoundDone = run.showsRoundDone
+            if run.showsRoundDone {
+                state.setId = nil
+            }
+        }
+        return state
     }
 
     /// `185 lb × 5`, `0:45`, `500 m`.
@@ -67,8 +79,9 @@ final class GuidedLiveActivityController {
             end(workoutId: workoutId)
             return
         }
-        // Stale at rest end, so the Lock Screen switches to "Rest done" even if the app is not running.
-        let content = ActivityContent(state: state, staleDate: state.restEndsAt)
+        // Stale at rest or conditioning phase end, so the Lock Screen updates even if the app is not running.
+        let stale = state.conditioningClockEndsAt ?? state.restEndsAt
+        let content = ActivityContent(state: state, staleDate: stale)
         if let activity = activity(for: workoutId) {
             Task { await activity.update(content) }
             return

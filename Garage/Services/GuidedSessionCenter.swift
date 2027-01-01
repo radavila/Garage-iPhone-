@@ -19,6 +19,9 @@ final class GuidedSessionCenter: ObservableObject {
         GuidedIntentHandler.onCompleteSet = { [weak self] workoutId, setId in
             self?.completeSetExternally(workoutId: workoutId, setId: setId)
         }
+        GuidedIntentHandler.onRoundDone = { [weak self] workoutId, completedRounds in
+            self?.roundDoneExternally(workoutId: workoutId, expectedCompleted: completedRounds)
+        }
         endStaleActivities()
     }
 
@@ -44,6 +47,23 @@ final class GuidedSessionCenter: ObservableObject {
         return true
     }
 
+    /// **Round done** from the Live Activity or the Watch. Ignored when the completed-round count no longer matches.
+    @discardableResult
+    func roundDoneExternally(workoutId: String, expectedCompleted: Int, now: Date = .now) -> Bool {
+        guard let context = modelContext,
+              let workout = Self.workout(id: workoutId, context: context),
+              !workout.isCompleted,
+              var draft = LogDraft.decode(workout.logDraftJSON),
+              let run = draft.conditioning else { return false }
+        let (next, applied) = ConditioningTimer.roundDone(run, expectedRound: expectedCompleted, now: now)
+        guard applied else { return false }
+        draft.conditioning = next
+        LogDraftBuilder.autosave(draft, workout: workout, context: context)
+        didChange(workout: workout, draft: draft)
+        externalRevision += 1
+        return true
+    }
+
     /// Call after any guided draft change.
     func didChange(workout: Workout, draft: LogDraft) {
         GuidedLiveActivityController.shared.update(
@@ -60,6 +80,7 @@ final class GuidedSessionCenter: ObservableObject {
         } else {
             RestAlertScheduler.cancel()
         }
+        ConditioningAlertScheduler.schedule(run: draft.conditioning)
         PhoneWatchBridge.shared.publishTodayIfPossible()
     }
 
@@ -67,6 +88,7 @@ final class GuidedSessionCenter: ObservableObject {
     func end(workoutId: String) {
         GuidedLiveActivityController.shared.end(workoutId: workoutId)
         RestAlertScheduler.cancel()
+        ConditioningAlertScheduler.cancel()
     }
 
     /// Live Activities left from a session that was completed or whose draft was cleared.

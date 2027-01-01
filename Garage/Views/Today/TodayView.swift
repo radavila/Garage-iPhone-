@@ -104,6 +104,7 @@ struct TodayView: View {
         }
         .onAppear {
             refreshAdaptation()
+            openScreenshotTimerIfNeeded()
         }
         .confirmationDialog(
             "Replace today’s slots?",
@@ -322,6 +323,17 @@ struct TodayView: View {
                 }
             }
         }
+    }
+
+    private func openScreenshotTimerIfNeeded() {
+        #if DEBUG
+        guard ProcessInfo.processInfo.arguments.contains("-GarageConditioningTimer"),
+              let workout = todayWorkout,
+              !workout.isCompleted,
+              guidedWorkout == nil else { return }
+        SessionCompletionService.markStarted(workout: workout, context: modelContext)
+        guidedWorkout = workout
+        #endif
     }
 
     private func completedBanner(_ workout: Workout) -> some View {

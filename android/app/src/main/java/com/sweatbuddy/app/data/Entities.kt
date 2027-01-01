@@ -172,6 +172,10 @@ data class SessionResultEntity(
     /** `none` / `partial` / `completed` / `skipped`. Missing warm-up is never a missed workout. */
     val warmUpStatus: String? = null,
     val warmUpJson: String? = null,
+    /** `intervals` / `asManyRounds` / `forTime` when a conditioning timer finished. */
+    val conditioningMode: String? = null,
+    val conditioningScore: String? = null,
+    val conditioningJson: String? = null,
 ) {
     val scalingLine: String
         get() = "Time: ${TimeFit.from(timeFit).label} · Load: ${LoadFit.from(loadFit).label}"

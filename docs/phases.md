@@ -27,7 +27,8 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **16. Membership** | Monthly $28 and Sweat Buddy Lifetime $300; paywall; EntitlementManager; gates for extra gyms and Progress; StoreKit 2 and Play Billing | Shipped on `cursor/monetization-paywall-668c` |
 | **17. Limitation flags** | Paid chips for what to train around; AdaptationEngine and WeekPlanGenerator constraints; Today chips; iCloud profile field; Android parity | Shipped on `cursor/limitation-flags-bc7d` |
 | **18. Warm-up** | 5–8 minute pattern-based warm-up with check-off on Today and the guided session; skip never misses the workout; persisted with the session log; Watch and Android | Shipped on `cursor/warmup-checkoff-1ebb` |
-| **19. Monday review** | Paid weekly digest from Progress this-week aggregates; one adjustment with Accept / Keep as-is; optional Monday notification; iPhone and Android | This change |
+| **19. Monday review** | Paid weekly digest from Progress this-week aggregates; one adjustment with Accept / Keep as-is; optional Monday notification; iPhone and Android | Shipped on `cursor/monday-review-a9c6` |
+| **20. Conditioning timers** | Paid interval, as-many-rounds, and for-time clocks on the guided session; scores on the session log; Live Activity, Watch Round done, Android ongoing notification | This change |
 | **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant

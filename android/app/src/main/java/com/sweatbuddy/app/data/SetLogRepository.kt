@@ -46,6 +46,8 @@ data class LogDraft(
     val slots: List<SlotLogDraft> = emptyList(),
     /** Guided session position; null until **Start session**. Older drafts decode without it. */
     val guided: GuidedProgress? = null,
+    /** Conditioning timer. Older drafts decode without it. */
+    val conditioning: com.sweatbuddy.app.domain.ConditioningRun? = null,
 ) {
     fun encode(): String = json.encodeToString(serializer(), this)
 

@@ -156,6 +156,19 @@ final class WatchSessionStore: NSObject, ObservableObject {
         }
     }
 
+    /// Conditioning **Round done**. The phone applies it only if the completed-round count still matches.
+    func roundDone() {
+        guard let workout = payload.workout, !workout.isCompleted,
+              let timer = workout.conditioning, timer.canRoundDone else { return }
+        send(.roundDone(workoutId: workout.id, completedRounds: timer.completedRounds)) { [weak self] ok, _ in
+            Task { @MainActor in
+                guard let self, ok else { return }
+                WKInterfaceDevice.current().play(.click)
+                self.refreshFromContext()
+            }
+        }
+    }
+
     /// Guided **Set done**. The phone applies it only if this set is still the next open one.
     func completeSet() {
         guard let workout = payload.workout, !workout.isCompleted,

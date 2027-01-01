@@ -525,8 +525,10 @@ class TrainingRepository(
         val workout = dao.workout(workoutId) ?: error("Workout missing")
         val completedAt = now()
         val startedAt = workout.startedAt
+        val savedDraft = LogDraft.decode(workout.logDraftJson)
         dao.updateWorkout(workout.copy(isCompleted = true, completedAt = completedAt, logDraftJson = null))
         val warmUp = com.sweatbuddy.app.domain.WarmUpLog.decode(workout.warmUpJson)
+        val conditioning = savedDraft?.conditioning
         val gymId = activeGym(requireSettings(), gymSnapshots())?.gym?.id
         val durationSeconds = startedAt?.let { maxOf(0, ((completedAt - it) / 1000).toInt()) }
         val timeDomain = durationSeconds?.let { seconds ->
@@ -553,6 +555,17 @@ class TrainingRepository(
             methodologyKey = workout.methodologyKey,
             warmUpStatus = warmUp?.status ?: com.sweatbuddy.app.domain.WarmUpStatus.NONE.key,
             warmUpJson = workout.warmUpJson,
+            conditioningMode = conditioning?.takeIf { it.scoreLine != null }?.mode?.let {
+                when (it) {
+                    com.sweatbuddy.app.domain.ConditioningMode.INTERVALS -> "intervals"
+                    com.sweatbuddy.app.domain.ConditioningMode.AS_MANY_ROUNDS -> "asManyRounds"
+                    com.sweatbuddy.app.domain.ConditioningMode.FOR_TIME -> "forTime"
+                }
+            },
+            conditioningScore = conditioning?.scoreLine,
+            conditioningJson = conditioning?.takeIf { it.scoreLine != null }?.let {
+                kotlinx.serialization.json.Json.encodeToString(com.sweatbuddy.app.domain.ConditioningRun.serializer(), it)
+            },
         )
         dao.upsertResult(result)
         if (!skipDetails) {

@@ -68,6 +68,9 @@ import com.sweatbuddy.app.ui.guide.GuideContext
 import com.sweatbuddy.app.ui.guide.MovementGuideDialog
 import com.sweatbuddy.app.ui.log.SetRow
 import com.sweatbuddy.app.ui.theme.SweatColors
+import com.sweatbuddy.app.SweatBuddyApp
+import com.sweatbuddy.app.domain.ConditioningRun
+import com.sweatbuddy.app.domain.PaidFeature
 import com.sweatbuddy.app.ui.today.TakenEquipmentDialog
 import com.sweatbuddy.app.ui.today.TakenEquipmentTarget
 
@@ -92,6 +95,8 @@ internal fun GuidedSessionScreen(
     val now by viewModel.now.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(viewModel) { viewModel.events.collect { RestAlert.play(context) } }
+    LaunchedEffect(viewModel) { viewModel.conditioningEvents.collect { RestAlert.play(context) } }
+    val app = context.applicationContext as SweatBuddyApp
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) viewModel.republish()
     }
@@ -195,6 +200,18 @@ internal fun GuidedSessionScreen(
                     } else {
                         null
                     },
+                )
+                ConditioningTimerPanel(
+                    run = draft.conditioning ?: ConditioningRun(),
+                    now = now,
+                    paid = app.entitlements.canUse(PaidFeature.CONDITIONING_TIMERS),
+                    onUnlock = { app.entitlements.request(PaidFeature.CONDITIONING_TIMERS) },
+                    onChange = { viewModel.setConditioning(it) },
+                    onStart = { viewModel.startConditioning() },
+                    onRoundDone = { viewModel.roundDone() },
+                    onFinish = { viewModel.finishConditioning() },
+                    onPartialReps = { viewModel.savePartialReps(it) },
+                    onStop = { viewModel.stopConditioning() },
                 )
                 TimerPanel(
                     progress = progress,

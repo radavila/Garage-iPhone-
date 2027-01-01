@@ -210,6 +210,10 @@
 		B13100000000000000000004 /* MondayReviewScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23100000000000000000004 /* MondayReviewScheduler.swift */; };
 		B13100000000000000000005 /* MondayReviewView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23100000000000000000005 /* MondayReviewView.swift */; };
 		C13100000000000000000001 /* MondayReviewTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23100000000000000000001 /* MondayReviewTests.swift */; };
+		B13200000000000000000001 /* ConditioningTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23200000000000000000001 /* ConditioningTimer.swift */; };
+		B13200000000000000000002 /* ConditioningAlertScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23200000000000000000002 /* ConditioningAlertScheduler.swift */; };
+		B13200000000000000000003 /* ConditioningTimerPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23200000000000000000003 /* ConditioningTimerPanel.swift */; };
+		C13200000000000000000001 /* ConditioningTimerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23200000000000000000001 /* ConditioningTimerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -402,6 +406,10 @@
 		B23100000000000000000004 /* MondayReviewScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewScheduler.swift; sourceTree = "<group>"; };
 		B23100000000000000000005 /* MondayReviewView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewView.swift; sourceTree = "<group>"; };
 		C23100000000000000000001 /* MondayReviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MondayReviewTests.swift; sourceTree = "<group>"; };
+		B23200000000000000000001 /* ConditioningTimer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditioningTimer.swift; sourceTree = "<group>"; };
+		B23200000000000000000002 /* ConditioningAlertScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditioningAlertScheduler.swift; sourceTree = "<group>"; };
+		B23200000000000000000003 /* ConditioningTimerPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditioningTimerPanel.swift; sourceTree = "<group>"; };
+		C23200000000000000000001 /* ConditioningTimerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConditioningTimerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -536,6 +544,7 @@
 			children = (
 				A2000000000000000004A005 /* GuidedSessionView.swift */,
 				A2000000000000000004A006 /* GuidedTimerPanel.swift */,
+				B23200000000000000000003 /* ConditioningTimerPanel.swift */,
 				A2000000000000000004A007 /* PlateMathHintView.swift */,
 			);
 			path = Session;
@@ -692,6 +701,8 @@
 				B23100000000000000000002 /* MondayReviewStore.swift */,
 				B23100000000000000000003 /* MondayReviewApplier.swift */,
 				B23100000000000000000004 /* MondayReviewScheduler.swift */,
+				B23200000000000000000001 /* ConditioningTimer.swift */,
+				B23200000000000000000002 /* ConditioningAlertScheduler.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -764,6 +775,7 @@
 				C22900000000000000000001 /* LimitationRulesTests.swift */,
 				C23000000000000000000001 /* WarmUpGeneratorTests.swift */,
 				C23100000000000000000001 /* MondayReviewTests.swift */,
+				C23200000000000000000001 /* ConditioningTimerTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -1218,6 +1230,9 @@
 				B13100000000000000000003 /* MondayReviewApplier.swift in Sources */,
 				B13100000000000000000004 /* MondayReviewScheduler.swift in Sources */,
 				B13100000000000000000005 /* MondayReviewView.swift in Sources */,
+				B13200000000000000000001 /* ConditioningTimer.swift in Sources */,
+				B13200000000000000000002 /* ConditioningAlertScheduler.swift in Sources */,
+				B13200000000000000000003 /* ConditioningTimerPanel.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1267,6 +1282,7 @@
 				C12900000000000000000001 /* LimitationRulesTests.swift in Sources */,
 				C13000000000000000000001 /* WarmUpGeneratorTests.swift in Sources */,
 				C13100000000000000000001 /* MondayReviewTests.swift in Sources */,
+				C13200000000000000000001 /* ConditioningTimerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -18,7 +18,12 @@ class GuidedActionReceiver : BroadcastReceiver() {
         val pending = goAsync()
         scope.launch {
             try {
-                controller.handle(action, workoutId, intent.getStringExtra(GuidedNotifier.EXTRA_SET_ID))
+                controller.handle(
+                    action,
+                    workoutId,
+                    intent.getStringExtra(GuidedNotifier.EXTRA_SET_ID),
+                    intent.getIntExtra(GuidedNotifier.EXTRA_COMPLETED_ROUNDS, -1).takeIf { it >= 0 },
+                )
             } finally {
                 pending.finish()
             }

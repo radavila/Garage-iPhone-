@@ -35,7 +35,9 @@ enum ProgressSnapshots {
                     )
                 },
                 warmUpStatus: result.warmUpStatus,
-                warmUpJSON: result.warmUpJSON
+                warmUpJSON: result.warmUpJSON,
+                conditioningMode: result.conditioningMode,
+                conditioningScore: result.conditioningScore
             )
         }
     }

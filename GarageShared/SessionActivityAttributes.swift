@@ -21,9 +21,17 @@ struct SessionActivityAttributes: ActivityAttributes {
         var setDetail: String?
         /// `Next: 2. Deadlift` after the last set of a slot, else nil.
         var nextLine: String?
+        /// Conditioning clock, when a timer is running. Optional so older activities still decode.
+        var conditioningLabel: String? = nil
+        var conditioningClockStartedAt: Date? = nil
+        var conditioningClockEndsAt: Date? = nil
+        var conditioningCountsDown: Bool? = nil
+        var conditioningCompletedRounds: Int? = nil
+        var conditioningCanRoundDone: Bool? = nil
 
         var isResting: Bool { phase == "rest" && restEndsAt != nil }
         var isFinished: Bool { phase == "finished" }
+        var isConditioning: Bool { conditioningLabel != nil }
     }
 
     var workoutId: String
