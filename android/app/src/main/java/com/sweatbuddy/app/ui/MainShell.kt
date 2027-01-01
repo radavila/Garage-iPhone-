@@ -69,13 +69,13 @@ internal fun MainShell(
             containerColor = Color.Transparent,
             bottomBar = {
                 if (state.logWorkout == null && gymEditorId == null) {
-                    NavigationBar(containerColor = SweatColors.charcoal.copy(alpha = 0.96f)) {
+                    NavigationBar(containerColor = SweatColors.background) {
                         val colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = SweatColors.steelBright,
-                            selectedTextColor = SweatColors.steelBright,
-                            unselectedIconColor = SweatColors.mutedText,
-                            unselectedTextColor = SweatColors.mutedText,
-                            indicatorColor = SweatColors.charcoalMid,
+                            selectedIconColor = SweatColors.accentBright,
+                            selectedTextColor = SweatColors.accentBright,
+                            unselectedIconColor = SweatColors.primaryText.copy(alpha = 0.55f),
+                            unselectedTextColor = SweatColors.primaryText.copy(alpha = 0.55f),
+                            indicatorColor = SweatColors.tabWash,
                         )
                         NavigationBarItem(tab == 0, { tab = 0 }, { Icon(Icons.Outlined.Place, "Today") }, label = { Text("Today") }, colors = colors, modifier = Modifier.testTag("tab-today"))
                         NavigationBarItem(tab == 1, { tab = 1 }, { Icon(Icons.Outlined.CalendarMonth, "Week") }, label = { Text("Week") }, colors = colors, modifier = Modifier.testTag("tab-week"))

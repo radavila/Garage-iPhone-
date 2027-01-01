@@ -1,11 +1,13 @@
-# Phase 0 mockups
+# Design mockups and screenshots
 
-Approved charcoal/steel reference screens for Sweat Buddy. Files live in [`screenshots/`](./screenshots/). Phase 0 PNGs were captured under the former Garage wordmark; live UI uses **Sweat Buddy**.
+Phase 0 approved charcoal/steel reference screens for Sweat Buddy. Files live in [`screenshots/`](./screenshots/). Phase 0 PNGs were captured under the former Garage wordmark.
+
+Live UI is now the Ferguson mockup restyle: coal `#141414`, molten orange accent, Barlow Condensed display type, **Sweat Buddy** wordmark. Tokens: `Garage/Theme/GarageTheme.swift` and Android `ui/theme/Theme.kt`.
 
 ## Core flow
 
 ### Today
-Hero session (e.g. Lower Power), Sweat Buddy wordmark, ordered pattern-tagged slots, Complete CTA, gym control. The Phase 0 PNG still shows the former Garage wordmark.
+Hero session, Sweat Buddy wordmark, ordered pattern-tagged slots, Start session, gym control.
 
 ![Today](./screenshots/today.png)
 
@@ -15,7 +17,7 @@ Calm day list for the week (not a dense dashboard), with today highlighted.
 ![Week](./screenshots/week.png)
 
 ### Log results
-After-session logging: large session score plus per-slot loads and notes; Save result. A successful Save or Skip shows **Session complete** until **Completed**. Log **Close** returns with no celebration.
+After-session logging: optional session score plus per-slot set rows; Save result. A successful Save or Skip shows **Session complete** until **Completed**. Log **Close** returns with no celebration.
 
 ![Log results](./screenshots/log-results.png)
 

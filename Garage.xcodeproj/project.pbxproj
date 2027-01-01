@@ -162,6 +162,28 @@
 		F4B0000000000000000000D1 /* BarbellStampTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A8 /* BarbellStampTests.swift */; };
 		F4B0000000000000000000D2 /* GuidedExternalActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000A9 /* GuidedExternalActionTests.swift */; };
 		F4B0000000000000000000E1 /* SweatBuddyLiveActivity.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F4B0000000000000000000AA /* SweatBuddyLiveActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		F1000000000000000000F001 /* Barlow-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F001 /* Barlow-Regular.ttf */; };
+		F3000000000000000000F001 /* Barlow-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F001 /* Barlow-Regular.ttf */; };
+		F4000000000000000000F001 /* Barlow-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F001 /* Barlow-Regular.ttf */; };
+		F1000000000000000000F002 /* Barlow-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F002 /* Barlow-Medium.ttf */; };
+		F3000000000000000000F002 /* Barlow-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F002 /* Barlow-Medium.ttf */; };
+		F4000000000000000000F002 /* Barlow-Medium.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F002 /* Barlow-Medium.ttf */; };
+		F1000000000000000000F003 /* Barlow-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F003 /* Barlow-SemiBold.ttf */; };
+		F3000000000000000000F003 /* Barlow-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F003 /* Barlow-SemiBold.ttf */; };
+		F4000000000000000000F003 /* Barlow-SemiBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F003 /* Barlow-SemiBold.ttf */; };
+		F1000000000000000000F004 /* Barlow-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F004 /* Barlow-Bold.ttf */; };
+		F3000000000000000000F004 /* Barlow-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F004 /* Barlow-Bold.ttf */; };
+		F4000000000000000000F004 /* Barlow-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F004 /* Barlow-Bold.ttf */; };
+		F1000000000000000000F005 /* Barlow-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F005 /* Barlow-ExtraBold.ttf */; };
+		F3000000000000000000F005 /* Barlow-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F005 /* Barlow-ExtraBold.ttf */; };
+		F4000000000000000000F005 /* Barlow-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F005 /* Barlow-ExtraBold.ttf */; };
+		F1000000000000000000F006 /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F006 /* BarlowCondensed-Bold.ttf */; };
+		F3000000000000000000F006 /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F006 /* BarlowCondensed-Bold.ttf */; };
+		F4000000000000000000F006 /* BarlowCondensed-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F006 /* BarlowCondensed-Bold.ttf */; };
+		F1000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */; };
+		F3000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */; };
+		F4000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */; };
+		F1000000000000000000F008 /* OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = F2000000000000000000F008 /* OFL.txt */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -320,6 +342,15 @@
 		F4B0000000000000000000A8 /* BarbellStampTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BarbellStampTests.swift; sourceTree = "<group>"; };
 		F4B0000000000000000000A9 /* GuidedExternalActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GuidedExternalActionTests.swift; sourceTree = "<group>"; };
 		F4B0000000000000000000AA /* SweatBuddyLiveActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = SweatBuddyLiveActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F2000000000000000000F001 /* Barlow-Regular.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Barlow-Regular.ttf; sourceTree = "<group>"; };
+		F2000000000000000000F002 /* Barlow-Medium.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Barlow-Medium.ttf; sourceTree = "<group>"; };
+		F2000000000000000000F003 /* Barlow-SemiBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Barlow-SemiBold.ttf; sourceTree = "<group>"; };
+		F2000000000000000000F004 /* Barlow-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Barlow-Bold.ttf; sourceTree = "<group>"; };
+		F2000000000000000000F005 /* Barlow-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = Barlow-ExtraBold.ttf; sourceTree = "<group>"; };
+		F2000000000000000000F006 /* BarlowCondensed-Bold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BarlowCondensed-Bold.ttf; sourceTree = "<group>"; };
+		F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = BarlowCondensed-ExtraBold.ttf; sourceTree = "<group>"; };
+		F2000000000000000000F008 /* OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = OFL.txt; sourceTree = "<group>"; };
+		F2000000000000000000F009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -375,6 +406,8 @@
 		A50000000000000000000002 /* Garage */ = {
 			isa = PBXGroup;
 			children = (
+				F2000000000000000000F009 /* Info.plist */,
+				F5000000000000000000F001 /* Fonts */,
 				A20000000000000000000001 /* GarageApp.swift */,
 				A20000000000000000000002 /* ContentView.swift */,
 				A20000000000000000000027 /* Garage.entitlements */,
@@ -703,6 +736,21 @@
 			path = SweatBuddyLiveActivity;
 			sourceTree = "<group>";
 		};
+		F5000000000000000000F001 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				F2000000000000000000F001 /* Barlow-Regular.ttf */,
+				F2000000000000000000F002 /* Barlow-Medium.ttf */,
+				F2000000000000000000F003 /* Barlow-SemiBold.ttf */,
+				F2000000000000000000F004 /* Barlow-Bold.ttf */,
+				F2000000000000000000F005 /* Barlow-ExtraBold.ttf */,
+				F2000000000000000000F006 /* BarlowCondensed-Bold.ttf */,
+				F2000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf */,
+				F2000000000000000000F008 /* OFL.txt */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 
@@ -835,6 +883,7 @@
 			buildPhases = (
 				F4B000000000000000000E01 /* Sources */,
 				F4B000000000000000000F01 /* Frameworks */,
+				F4B000000000000000000R01 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -898,6 +947,14 @@
 			files = (
 				A10000000000000000000010 /* Assets.xcassets in Resources */,
 				D10000000000000000000208 /* movement-guides.json in Resources */,
+				F1000000000000000000F001 /* Barlow-Regular.ttf in Resources */,
+				F1000000000000000000F002 /* Barlow-Medium.ttf in Resources */,
+				F1000000000000000000F003 /* Barlow-SemiBold.ttf in Resources */,
+				F1000000000000000000F004 /* Barlow-Bold.ttf in Resources */,
+				F1000000000000000000F005 /* Barlow-ExtraBold.ttf in Resources */,
+				F1000000000000000000F006 /* BarlowCondensed-Bold.ttf in Resources */,
+				F1000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */,
+				F1000000000000000000F008 /* OFL.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -906,6 +963,27 @@
 			buildActionMask = 2147483647;
 			files = (
 				B10000000000000000000008 /* Assets.xcassets in Resources */,
+				F3000000000000000000F001 /* Barlow-Regular.ttf in Resources */,
+				F3000000000000000000F002 /* Barlow-Medium.ttf in Resources */,
+				F3000000000000000000F003 /* Barlow-SemiBold.ttf in Resources */,
+				F3000000000000000000F004 /* Barlow-Bold.ttf in Resources */,
+				F3000000000000000000F005 /* Barlow-ExtraBold.ttf in Resources */,
+				F3000000000000000000F006 /* BarlowCondensed-Bold.ttf in Resources */,
+				F3000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F4B000000000000000000R01 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F4000000000000000000F001 /* Barlow-Regular.ttf in Resources */,
+				F4000000000000000000F002 /* Barlow-Medium.ttf in Resources */,
+				F4000000000000000000F003 /* Barlow-SemiBold.ttf in Resources */,
+				F4000000000000000000F004 /* Barlow-Bold.ttf in Resources */,
+				F4000000000000000000F005 /* Barlow-ExtraBold.ttf in Resources */,
+				F4000000000000000000F006 /* BarlowCondensed-Bold.ttf in Resources */,
+				F4000000000000000000F007 /* BarlowCondensed-ExtraBold.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1220,6 +1298,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Garage/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
@@ -1256,6 +1335,7 @@
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Garage/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Sweat Buddy";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.healthcare-fitness";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;

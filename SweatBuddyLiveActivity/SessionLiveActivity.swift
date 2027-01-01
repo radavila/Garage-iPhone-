@@ -9,14 +9,14 @@ struct SessionLiveActivity: Widget {
         ActivityConfiguration(for: SessionActivityAttributes.self) { context in
             SessionLockScreenView(context: context)
                 .activityBackgroundTint(LiveActivityTheme.charcoal)
-                .activitySystemActionForegroundColor(.white)
+                .activitySystemActionForegroundColor(LiveActivityTheme.primaryText)
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(context.state.movementName)
-                            .font(.headline)
-                            .foregroundStyle(.white)
+                        Text(context.state.movementName.uppercased())
+                            .font(.custom("BarlowCondensed-Bold", size: 16))
+                            .foregroundStyle(LiveActivityTheme.primaryText)
                             .lineLimit(1)
                         Text(setLine(context.state))
                             .font(.caption.monospacedDigit())
@@ -51,18 +51,18 @@ struct SessionLiveActivity: Widget {
                     Text(timerInterval: range, countsDown: true)
                         .monospacedDigit()
                         .frame(maxWidth: 44)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(LiveActivityTheme.primaryText)
                 } else {
                     Text("\(context.state.setNumber)/\(context.state.setCount)")
                         .monospacedDigit()
-                        .foregroundStyle(.white)
+                        .foregroundStyle(LiveActivityTheme.primaryText)
                 }
             } minimal: {
                 if context.state.isResting, !context.isStale, let range = restRange(context.state) {
                     Text(timerInterval: range, countsDown: true)
                         .monospacedDigit()
                         .font(.caption2)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(LiveActivityTheme.primaryText)
                 } else {
                     Image(systemName: "figure.strengthtraining.traditional")
                         .foregroundStyle(LiveActivityTheme.steel)
@@ -91,9 +91,9 @@ private struct SessionLockScreenView: View {
             }
             HStack(alignment: .center, spacing: 12) {
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(state.movementName)
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(.white)
+                    Text(state.movementName.uppercased())
+                        .font(.custom("BarlowCondensed-Bold", size: 20))
+                        .foregroundStyle(LiveActivityTheme.primaryText)
                         .lineLimit(1)
                     Text(setLine(state))
                         .font(.subheadline.monospacedDigit())
@@ -115,7 +115,7 @@ private struct SessionLockScreenView: View {
                 } currentValueLabel: {
                     EmptyView()
                 }
-                .tint(LiveActivityTheme.steel)
+                .tint(LiveActivityTheme.accentBright)
             }
             HStack {
                 Spacer()
@@ -136,7 +136,7 @@ private struct RestCountdown: View {
         if state.isFinished {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: size * 0.8))
-                .foregroundStyle(LiveActivityTheme.steel)
+                .foregroundStyle(LiveActivityTheme.success)
         } else if state.isResting, !isStale, let range = restRange(state) {
             VStack(alignment: .trailing, spacing: 0) {
                 if showsLabel {
@@ -145,15 +145,15 @@ private struct RestCountdown: View {
                         .foregroundStyle(LiveActivityTheme.steel)
                 }
                 Text(timerInterval: range, countsDown: true)
-                    .font(.system(size: size, weight: .bold, design: .rounded).monospacedDigit())
-                    .foregroundStyle(.white)
+                    .font(.custom("BarlowCondensed-Bold", size: size).monospacedDigit())
+                    .foregroundStyle(LiveActivityTheme.accentBright)
                     .multilineTextAlignment(.trailing)
                     .frame(maxWidth: size * 3, alignment: .trailing)
             }
         } else {
             Text(state.isResting ? "Rest done" : "Go")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(LiveActivityTheme.primaryText)
         }
     }
 }
@@ -166,7 +166,7 @@ private struct SetDoneButton: View {
         if let setId = state.setId {
             Button(intent: GuidedSetDoneIntent(workoutId: attributes.workoutId, setId: setId)) {
                 Label("Set done", systemImage: "checkmark")
-                    .font(.subheadline.weight(.semibold))
+                    .font(.custom("Barlow-ExtraBold", size: 14))
                     .foregroundStyle(.white)
             }
             .buttonStyle(.borderedProminent)
@@ -192,8 +192,12 @@ private func restRange(_ state: SessionActivityAttributes.ContentState) -> Close
 }
 
 private enum LiveActivityTheme {
-    static let charcoal = Color(red: 0x17 / 255, green: 0x18 / 255, blue: 0x1A / 255)
-    static let steel = Color(red: 0xB3 / 255, green: 0xBF / 255, blue: 0xD1 / 255)
-    static let accent = Color(red: 0x73 / 255, green: 0x8C / 255, blue: 0xA6 / 255)
-    static let muted = Color.white.opacity(0.5)
+    static let charcoal = Color(red: 0x14 / 255, green: 0x14 / 255, blue: 0x14 / 255)
+    static let steel = Color(red: 0xf5 / 255, green: 0xf2 / 255, blue: 0xee / 255).opacity(0.60)
+    static let accent = Color(red: 0xe8 / 255, green: 0x3e / 255, blue: 0x08 / 255)
+    static let accentBright = Color(red: 0xff / 255, green: 0x6a / 255, blue: 0x33 / 255)
+    static let primaryText = Color(red: 0xf5 / 255, green: 0xf2 / 255, blue: 0xee / 255)
+    static let success = Color(red: 0x9e / 255, green: 0xd6 / 255, blue: 0x9e / 255)
+    static let muted = Color(red: 0xf5 / 255, green: 0xf2 / 255, blue: 0xee / 255).opacity(0.50)
+    static let progressTrack = Color(red: 0x33 / 255, green: 0x33 / 255, blue: 0x33 / 255)
 }

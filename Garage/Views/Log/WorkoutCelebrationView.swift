@@ -21,15 +21,15 @@ struct WorkoutCelebrationView: View {
 
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 72, weight: .semibold))
-                        .foregroundStyle(GarageTheme.steelBright)
+                        .foregroundStyle(GarageTheme.success)
                         .scaleEffect(appeared || reduceMotion ? 1 : 0.45)
                         .opacity(appeared || reduceMotion ? 1 : 0)
                         .accessibilityHidden(true)
 
                     VStack(spacing: 8) {
-                        Text("Session complete")
-                            .font(.title.weight(.bold))
-                            .foregroundStyle(.white)
+                        Text("SESSION COMPLETE")
+                            .font(GarageTheme.display(30, weight: .heavy))
+                            .foregroundStyle(GarageTheme.primaryText)
                             .accessibilityFocused($headlineFocused)
                             .accessibilityAddTraits(.isHeader)
 
@@ -42,13 +42,13 @@ struct WorkoutCelebrationView: View {
                     VStack(spacing: 6) {
                         Text("\(snapshot.title) · \(snapshot.weekday)")
                             .font(.headline)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                             .multilineTextAlignment(.center)
 
                         if snapshot.score > 0 {
                             Text("\(snapshot.score)")
                                 .font(.system(size: 56, weight: .bold, design: .rounded))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(GarageTheme.primaryText)
                                 .opacity(appeared || reduceMotion ? 1 : 0)
                             HStack(spacing: 6) {
                                 Text("Session score")
@@ -112,7 +112,7 @@ struct WorkoutCelebrationView: View {
                     HStack(alignment: .firstTextBaseline) {
                         Text("\(slot.position). \(slot.movementName)")
                             .font(.body.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                         Spacer()
                         Text(slot.pattern.uppercased())
                             .font(.caption2.weight(.semibold))

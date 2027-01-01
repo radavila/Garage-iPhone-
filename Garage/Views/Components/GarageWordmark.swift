@@ -4,13 +4,12 @@ struct GarageWordmark: View {
     var size: CGFloat = 44
 
     var body: some View {
-        Text("Sweat Buddy")
-            .font(.system(size: size, weight: .black, design: .rounded))
-            .foregroundStyle(.white)
-            .tracking(-1.0)
+        Text("SWEAT BUDDY")
+            .font(GarageTheme.display(size, weight: .heavy))
+            .foregroundStyle(GarageTheme.primaryText)
+            .tracking(size * 0.04)
             .minimumScaleFactor(0.55)
             .lineLimit(1)
-            .shadow(color: .black.opacity(0.45), radius: 2, y: 1)
             .accessibilityLabel("Sweat Buddy")
             .accessibilityAddTraits(.isHeader)
     }
@@ -22,12 +21,13 @@ struct GarageSectionHeader: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title)
-                .font(.system(size: 34, weight: .bold, design: .default))
-                .foregroundStyle(.white)
+            Text(title.uppercased())
+                .font(GarageTheme.display(30, weight: .heavy))
+                .foregroundStyle(GarageTheme.primaryText)
+                .tracking(0.4)
             if let subtitle {
                 Text(subtitle)
-                    .font(.subheadline)
+                    .font(GarageTheme.body(14))
                     .foregroundStyle(GarageTheme.secondaryText)
             }
         }
@@ -44,26 +44,19 @@ struct GarageEmptyState: View {
         VStack(spacing: 14) {
             Image(systemName: systemImage)
                 .font(.system(size: 36, weight: .light))
-                .foregroundStyle(GarageTheme.steel)
-            Text(title)
-                .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.accentBright)
+            Text(title.uppercased())
+                .font(GarageTheme.display(22, weight: .bold))
+                .foregroundStyle(GarageTheme.primaryText)
             Text(message)
-                .font(.subheadline)
+                .font(GarageTheme.body(14))
                 .foregroundStyle(GarageTheme.secondaryText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(28)
         .frame(maxWidth: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .stroke(GarageTheme.divider, lineWidth: 1)
-                .background(
-                    RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(GarageTheme.charcoalMid.opacity(0.55))
-                )
-        )
+        .garageCard()
     }
 }
 
@@ -74,13 +67,35 @@ struct GaragePrimaryButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.headline.weight(.semibold))
+                .font(GarageTheme.body(16, weight: .heavy))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 16)
+                .frame(minHeight: 44)
+                .padding(.vertical, 12)
                 .background(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .fill(GarageTheme.steelAccent)
+                    RoundedRectangle(cornerRadius: GarageTheme.buttonRadius, style: .continuous)
+                        .fill(GarageTheme.accent)
+                )
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+struct GarageGhostButton: View {
+    let title: String
+    var action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Text(title)
+                .font(GarageTheme.body(16, weight: .heavy))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
+                .padding(.vertical, 12)
+                .background(
+                    RoundedRectangle(cornerRadius: GarageTheme.buttonRadius, style: .continuous)
+                        .stroke(GarageTheme.controlBorder, lineWidth: 1)
                 )
         }
         .buttonStyle(.plain)

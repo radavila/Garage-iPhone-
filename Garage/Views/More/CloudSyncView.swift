@@ -14,7 +14,7 @@ struct CloudSyncView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("iCloud Sync")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("Keeps gyms, methodology settings, planned sessions, and logged results in sync across your devices signed into the same iCloud account. Apple Health data stays on this device.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -26,7 +26,7 @@ struct CloudSyncView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Sync with iCloud")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text("Uses your private CloudKit database. Offline edits stay on device until the next sync.")
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)
@@ -67,7 +67,7 @@ struct CloudSyncView: View {
             } label: {
                 Text("Refresh status")
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(
@@ -156,7 +156,7 @@ struct CloudSyncView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Text(detail)
                     .font(.caption)
                     .foregroundStyle(GarageTheme.secondaryText)

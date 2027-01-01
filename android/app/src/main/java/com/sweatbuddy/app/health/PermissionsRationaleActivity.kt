@@ -1,5 +1,6 @@
 package com.sweatbuddy.app.health
 
+import com.sweatbuddy.app.ui.theme.SweatColors
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -23,10 +24,10 @@ class PermissionsRationaleActivity : ComponentActivity() {
                         .fillMaxSize()
                         .padding(24.dp),
                 ) {
-                    Text("Health Connect", color = Color.White, fontSize = 28.sp)
+                    Text("Health Connect", color = SweatColors.primaryText, fontSize = 28.sp)
                     Text(
                         text = "Sweat Buddy saves completed training sessions as workouts in Health Connect, and reads recent workouts and activity only to show them in Settings. Sweat Buddy never needs Health Connect to train or log. Health samples stay on this device. They are not part of coach import or a later sync.",
-                        color = Color.White.copy(alpha = 0.7f),
+                        color = SweatColors.primaryText.copy(alpha = 0.7f),
                         modifier = Modifier.padding(top = 16.dp),
                     )
                 }

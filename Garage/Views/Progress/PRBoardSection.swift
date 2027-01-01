@@ -60,7 +60,7 @@ struct PRBoardRowView: View {
             HStack(alignment: .firstTextBaseline) {
                 Text(row.movementName)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Spacer()
                 Text(row.pattern.uppercased())
                     .font(.caption2.weight(.semibold))
@@ -96,12 +96,10 @@ struct PRBoardRowView: View {
 
     private func recordCell(label: String, value: ProgressRecordValue) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(label.uppercased())
-                .font(.caption2.weight(.semibold))
-                .foregroundStyle(GarageTheme.mutedText)
+            GarageEyebrow(text: label, size: 10)
             Text(value.text)
-                .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.white)
+                .font(GarageTheme.stat(22))
+                .foregroundStyle(GarageTheme.primaryText)
             if value.isEstimated {
                 FromNotesBadge()
             }

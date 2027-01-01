@@ -75,7 +75,7 @@ internal fun LogScreen(viewModel: AppViewModel, state: AppUiState, logViewModel:
             modifier = Modifier.testTag("log-close"),
         ) { Text("Close", color = SweatColors.steelBright) }
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Wordmark() }
-        Text("Log results", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+        Text("Log results", color = SweatColors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         Text("${workout.workout.title} · ${Dates.weekdayShort(workout.workout.scheduledDate)}", color = SweatColors.secondaryText)
 
         if (current == null) {
@@ -87,7 +87,7 @@ internal fun LogScreen(viewModel: AppViewModel, state: AppUiState, logViewModel:
         androidx.compose.foundation.text.BasicTextField(
             value = draft.scoreText,
             onValueChange = { logViewModel.setScore(it) },
-            textStyle = androidx.compose.ui.text.TextStyle(color = Color.White, fontSize = 56.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
+            textStyle = androidx.compose.ui.text.TextStyle(color = SweatColors.primaryText, fontSize = 56.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth().testTag("session-score"),
             decorationBox = { inner ->
@@ -154,7 +154,7 @@ private fun SlotLogCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("${slot.position}. ${slot.movementName}", color = Color.White, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text("${slot.position}. ${slot.movementName}", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (slot.sets.any { it.kind == SetKind.REPS }) {
                 UnitMenu(slot) { logViewModel.setUnit(slot.position, it) }
                 Spacer(Modifier.width(8.dp))
@@ -251,8 +251,8 @@ internal fun LoggedCard(onFinished: () -> Unit) {
             Modifier.background(SweatColors.charcoalMid, RoundedCornerShape(22.dp)).padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = SweatColors.steelBright, modifier = Modifier.height(72.dp).width(72.dp))
-            Text("Session logged", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = SweatColors.success, modifier = Modifier.height(72.dp).width(72.dp))
+            Text("Session logged", color = SweatColors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -267,7 +267,7 @@ internal fun ScalingResultCard(line: String, onFinished: () -> Unit) {
             Modifier.background(SweatColors.charcoalMid, RoundedCornerShape(22.dp)).padding(28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("Scaling", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
+            Text("Scaling", color = SweatColors.primaryText, fontSize = 22.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(8.dp))
             Text(line, color = SweatColors.secondaryText, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))

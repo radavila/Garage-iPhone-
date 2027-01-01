@@ -24,7 +24,7 @@ struct SlotLogCard: View {
                 HStack {
                     Text("Sets")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Spacer()
                     unitMenu
                 }
@@ -57,19 +57,12 @@ struct SlotLogCard: View {
 
             TextField("Notes", text: $slot.notes)
                 .font(.subheadline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
                 .padding(10)
                 .background(LogFieldBackground())
         }
         .padding(14)
-        .background(
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(GarageTheme.charcoalMid.opacity(0.45))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 14, style: .continuous)
-                        .stroke(GarageTheme.divider, lineWidth: 1)
-                )
-        )
+        .garageCard()
     }
 
     private var header: some View {
@@ -77,7 +70,7 @@ struct SlotLogCard: View {
             HStack(alignment: .firstTextBaseline) {
                 Text("\(slot.position). \(slot.movementName)")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Spacer()
                 if slot.sets.contains(where: { $0.kind == .reps }) {
                     unitMenu
@@ -110,7 +103,7 @@ struct SlotLogCard: View {
                 .foregroundStyle(GarageTheme.steelBright)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(Capsule().stroke(GarageTheme.divider, lineWidth: 1))
+                .background(Capsule().stroke(GarageTheme.controlBorder, lineWidth: 1))
         }
         .accessibilityLabel("Load unit, \(unit.rawValue)")
     }
@@ -210,7 +203,7 @@ struct LogFieldBackground: View {
             .fill(GarageTheme.charcoalMid.opacity(0.8))
             .overlay(
                 RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(GarageTheme.divider, lineWidth: 1)
+                    .stroke(GarageTheme.controlBorder, lineWidth: 1)
             )
     }
 }

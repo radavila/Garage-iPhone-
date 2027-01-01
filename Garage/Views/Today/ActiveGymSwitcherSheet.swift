@@ -41,7 +41,7 @@ struct ActiveGymSwitcherSheet: View {
                                 VStack(alignment: .leading, spacing: 2) {
                                     Text(gym.name)
                                         .font(.body.weight(.semibold))
-                                        .foregroundStyle(.white)
+                                        .foregroundStyle(GarageTheme.primaryText)
                                     Text(gym.template?.label ?? "Custom")
                                         .font(.caption)
                                         .foregroundStyle(GarageTheme.mutedText)

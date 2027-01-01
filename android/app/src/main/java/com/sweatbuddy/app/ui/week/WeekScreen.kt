@@ -61,7 +61,7 @@ internal fun WeekScreen(
                 }
             }
         }
-        Text("Week", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.Bold)
+        Text("WEEK", color = SweatColors.primaryText, style = com.sweatbuddy.app.ui.theme.SweatType.display)
         Text("This week", color = SweatColors.secondaryText)
         PrimaryButton("Generate week", "generate-week", onGenerate)
         state.generateResult?.let {
@@ -85,12 +85,12 @@ internal fun WeekScreen(
                 if (workout == null) {
                     Text("—", color = SweatColors.mutedText)
                 } else {
-                    Text(workout.workout.title, color = Color.White, fontWeight = FontWeight.SemiBold)
+                    Text(workout.workout.title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                     if (!workout.workout.isRestDay && workout.patternSummary.isNotBlank()) {
                         Text(" · ${workout.patternSummary}", color = SweatColors.secondaryText)
                     }
                     if (workout.workout.isCompleted) {
-                        Icon(Icons.Filled.CheckCircle, contentDescription = "completed", tint = SweatColors.steelBright, modifier = Modifier.padding(start = 6.dp))
+                        Icon(Icons.Filled.CheckCircle, contentDescription = "completed", tint = SweatColors.success, modifier = Modifier.padding(start = 6.dp))
                     }
                 }
             }

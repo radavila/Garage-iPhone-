@@ -9,7 +9,7 @@ struct AppleHealthView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Apple Health")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("Save completed Sweat Buddy sessions as workouts, and pull recent activity for a light overview. Sweat Buddy never requires Health access to train or log.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -66,7 +66,7 @@ struct AppleHealthView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("Save sessions to Health")
                         .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text("Writes a workout after you log or skip a completed session.")
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)
@@ -117,7 +117,7 @@ struct AppleHealthView: View {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(workout.name)
                                 .font(.subheadline.weight(.medium))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(GarageTheme.primaryText)
                                 .lineLimit(1)
                             Text("\(workout.activityLabel) · \(workout.sourceName)")
                                 .font(.caption2)
@@ -141,7 +141,7 @@ struct AppleHealthView: View {
                 .foregroundStyle(GarageTheme.mutedText)
             Text(value)
                 .font(.subheadline.weight(.semibold).monospacedDigit())
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(10)
@@ -160,7 +160,7 @@ struct AppleHealthView: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Text(detail)
                     .font(.caption)
                     .foregroundStyle(GarageTheme.secondaryText)
@@ -179,13 +179,14 @@ struct AppleHealthView: View {
             }
         } label: {
             Text(title)
-                .font(.subheadline.weight(.semibold))
+                .font(GarageTheme.body(16, weight: .heavy))
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
+                .frame(minHeight: 44)
                 .padding(.vertical, 12)
                 .background(
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                        .fill(GarageTheme.steelAccent)
+                    RoundedRectangle(cornerRadius: GarageTheme.buttonRadius, style: .continuous)
+                        .fill(GarageTheme.accent)
                 )
         }
         .buttonStyle(.plain)

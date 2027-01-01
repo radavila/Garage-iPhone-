@@ -104,7 +104,7 @@ internal fun TakenEquipmentDialog(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text(equipmentName(key), color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(equipmentName(key), color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                         Switch(
                             checked = key in taken,
                             onCheckedChange = { isTaken -> taken = if (isTaken) taken + key else taken - key },
@@ -144,7 +144,7 @@ internal fun BusyGymButton(takenCount: Int, swappedCount: Int, onClick: () -> Un
             .padding(12.dp)
             .testTag("busy-gym"),
     ) {
-        Text("Busy gym", color = Color.White, fontWeight = FontWeight.SemiBold)
+        Text("Busy gym", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
         Text(summary, color = SweatColors.secondaryText, fontSize = 12.sp)
     }
 }

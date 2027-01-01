@@ -112,9 +112,9 @@ struct WeekView: View {
 
             if let workout {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(workout.title)
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(.white)
+                    Text(workout.title.uppercased())
+                        .font(GarageTheme.display(20, weight: .bold))
+                        .foregroundStyle(GarageTheme.primaryText)
 
                     if workout.isRestDay {
                         EmptyView()
@@ -129,7 +129,7 @@ struct WeekView: View {
                     if workout.isCompleted {
                         Image(systemName: "checkmark.circle.fill")
                             .font(.caption)
-                            .foregroundStyle(GarageTheme.steelBright)
+                            .foregroundStyle(GarageTheme.success)
                     }
                 }
             } else {

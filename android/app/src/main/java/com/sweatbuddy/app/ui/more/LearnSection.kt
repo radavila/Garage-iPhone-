@@ -32,7 +32,7 @@ internal fun LearnSection(state: AppUiState) {
     var showGuide by remember { mutableStateOf(false) }
     var showTerms by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("Learn", color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
+        Text("Learn", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("On-device how-to for every movement, and plain-language terms. Works offline.", color = SweatColors.secondaryText, fontSize = 13.sp)
         LearnRow("Movement guide", "Cues, faults, easier and harder options", "open-movement-guide") { showGuide = true }
         LearnRow("Terms", "Score, RPE, 5×5, time domain, and more", "open-terms") { showTerms = true }
@@ -56,7 +56,7 @@ private fun LearnRow(title: String, detail: String, tag: String, onClick: () -> 
             .padding(14.dp)
             .testTag(tag),
     ) {
-        Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+        Text(title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
         Text(detail, color = SweatColors.secondaryText, fontSize = 12.sp)
     }
 }

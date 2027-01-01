@@ -62,7 +62,8 @@ Manifest permissions: `WRITE_EXERCISE`, `READ_EXERCISE`, `READ_ACTIVE_CALORIES_B
 | `ui/progress/` | `ProgressScreen` (summary, filters, PR board, weekly volume, history), `ProgressDetailScreens` (session and movement detail), `ProgressCharts` (Compose `Canvas` bar and line charts, no chart library), `ProgressViewModel` |
 | `ui/week/`, `ui/log/`, `ui/gyms/`, `ui/more/` | One folder per screen. `ui/log/` holds `LogScreen`, `SetRow`, and `LogViewModel`; `ui/more/LoggingSection.kt` is More → Logging |
 | `ui/guide/` | Movement guide, guide list, Terms glossary, pattern art, and `MovementGuideStore` (reads the shared JSON from assets) |
-| `ui/components/` | `Wordmark`, `PrimaryButton`, `Field` |
+| `ui/theme/` | Coal / orange tokens, Barlow and Barlow Condensed, card modifiers |
+| `ui/components/` | `Wordmark`, `PrimaryButton`, `GhostButton`, `Field` |
 | `data/` | Room entities, DAOs (`TrainingDao`, `SetLogDao`, `ProgressDao`), migrations, `TrainingRepository`, `OnboardingRepository`, `SetLogRepository` (Log drafts, last time, effort scale, plate math inventory), `BusyGymRepository`, `ProgressRepository` (read-only snapshots for Progress), `GuidedSessionState` (guided progress inside the Log draft) |
 | `domain/` | Catalog, adaptation, scaling, week plans, onboarding schedule (`TrainingDaySchedule`), coach import, movement guide rules (`MovementGuide.kt`), set logging rules (`SetLogging.kt`), rest defaults and plate math (`GuidedSession.kt`), Progress rules (`Progress.kt`, `OneRepMax.kt`), record rules (`PersonalRecords.kt`) |
 

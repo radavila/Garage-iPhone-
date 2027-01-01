@@ -81,7 +81,7 @@ struct TakenEquipmentSheet: View {
                             Toggle(isOn: binding(for: key)) {
                                 Text(name(for: key))
                                     .font(.body.weight(.semibold))
-                                    .foregroundStyle(.white)
+                                    .foregroundStyle(GarageTheme.primaryText)
                             }
                             .tint(GarageTheme.steelAccent)
                             .padding(.vertical, 10)
@@ -210,7 +210,7 @@ struct BusyGymButton: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Busy gym")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     Text(summary)
                         .font(.caption)
                         .foregroundStyle(GarageTheme.secondaryText)

@@ -71,7 +71,7 @@ struct MoreView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Training methodology")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("Settings default for new seeds and Generate week. Today and Week can override one incomplete workout. Changing it does not rewrite past results.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -84,7 +84,7 @@ struct MoreView: View {
                         Image(systemName: activeMethodology == option ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(
                                 activeMethodology == option
-                                    ? GarageTheme.steelBright
+                                    ? GarageTheme.success
                                     : GarageTheme.mutedText
                             )
                             .font(.title3)
@@ -92,7 +92,7 @@ struct MoreView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(option.label)
                                 .font(.body.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(GarageTheme.primaryText)
                             Text(option.designIntent)
                                 .font(.caption)
                                 .foregroundStyle(GarageTheme.secondaryText)
@@ -143,7 +143,7 @@ struct MoreView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Fitness level")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("You choose this preference. Sweat Buddy does not test or infer a medical category. Changing it retunes today’s incomplete unstarted session. Other days wait for Generate week.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -156,7 +156,7 @@ struct MoreView: View {
                         Image(systemName: activeFitness == option ? "checkmark.circle.fill" : "circle")
                             .foregroundStyle(
                                 activeFitness == option
-                                    ? GarageTheme.steelBright
+                                    ? GarageTheme.success
                                     : GarageTheme.mutedText
                             )
                             .font(.title3)
@@ -164,7 +164,7 @@ struct MoreView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(option.label)
                                 .font(.body.weight(.semibold))
-                                .foregroundStyle(.white)
+                                .foregroundStyle(GarageTheme.primaryText)
                             Text(option.detail)
                                 .font(.caption)
                                 .foregroundStyle(GarageTheme.secondaryText)
@@ -215,7 +215,7 @@ struct MoreView: View {
         return VStack(alignment: .leading, spacing: 10) {
             Text("Movement catalog")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text("\(movements.count) seeded movements across patterns.")
                 .font(.footnote)
                 .foregroundStyle(GarageTheme.secondaryText)

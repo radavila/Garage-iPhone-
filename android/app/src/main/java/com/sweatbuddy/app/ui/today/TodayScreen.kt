@@ -91,14 +91,18 @@ internal fun TodayScreen(
         }
         val workout = today.workout
         if (workout == null) {
-            Text("No session yet", color = Color.White, fontWeight = FontWeight.SemiBold)
+            Text("No session yet", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
             Text("Seeding today’s workout… Active methodology: ${today.settings.methodology.label}.", color = SweatColors.secondaryText)
         } else {
-            Text(workout.workout.title, color = Color.White, fontSize = 32.sp, fontWeight = FontWeight.Bold)
+            Text(
+                workout.workout.title.uppercase(),
+                color = SweatColors.primaryText,
+                style = com.sweatbuddy.app.ui.theme.SweatType.display,
+            )
             val slotCount = if (today.adaptedSlots.isEmpty()) workout.orderedSlots.size else today.adaptedSlots.size
             Text("$slotCount slots · ~${workout.workout.estimatedMinutes} min", color = SweatColors.secondaryText)
             if (!workout.workout.isRestDay && !workout.workout.isCompleted) {
-                Text("This workout", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("This workout", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text(
                     if (workout.workout.methodologySourceValue == MethodologySource.OVERRIDE) {
                         "Methodology override for this day. Settings stays the default."
@@ -117,7 +121,7 @@ internal fun TodayScreen(
                     TrainingMethodology.entries.forEach { option ->
                         Text(
                             option.label,
-                            color = Color.White,
+                            color = SweatColors.primaryText,
                             modifier = Modifier.clickable { confirmMethodology = option }.padding(vertical = 4.dp).testTag("override-${option.key}"),
                         )
                     }
@@ -132,7 +136,7 @@ internal fun TodayScreen(
                 }
             }
             if (workout.workout.isRestDay) {
-                Text("Rest day", color = Color.White, fontWeight = FontWeight.SemiBold)
+                Text("Rest day", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                 Text("No slots planned. Recover and check the Week tab for what’s next.", color = SweatColors.secondaryText)
             } else {
                 val guideContext = remember(today) { GuideContext.from(today) }
@@ -168,7 +172,7 @@ internal fun TodayScreen(
                             result.score > 0 -> "Logged · ${result.score}"
                             else -> "Logged"
                         }
-                        Text(headline, color = Color.White, fontWeight = FontWeight.SemiBold)
+                        Text(headline, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
                         val gymName = today.gyms.firstOrNull { it.gym.id == result?.gymId }?.gym?.name
                         if (gymName != null) Text(gymName, color = SweatColors.secondaryText, fontSize = 12.sp)
                         workout.workout.completedAt?.let { Text(Dates.timeLabel(it), color = SweatColors.secondaryText, fontSize = 12.sp) }
@@ -272,7 +276,7 @@ private fun ScaleRow(
     selection: String,
     onSelect: (String) -> Unit,
 ) {
-    Text(title, color = Color.White, fontWeight = FontWeight.SemiBold)
+    Text(title, color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold)
     Text(subtitle, color = SweatColors.mutedText, fontSize = 12.sp)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { (key, label) ->
@@ -280,13 +284,14 @@ private fun ScaleRow(
             Box(
                 Modifier
                     .weight(1f)
-                    .background(if (selected) SweatColors.steelAccent else SweatColors.charcoalMid, RoundedCornerShape(10.dp))
+                    .background(if (selected) SweatColors.accent else Color.Transparent, RoundedCornerShape(10.dp))
+                    .border(1.dp, if (selected) Color.Transparent else SweatColors.controlBorder, RoundedCornerShape(10.dp))
                     .clickable { onSelect(key) }
                     .padding(vertical = 8.dp)
                     .testTag("scale-$title-$key"),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(label, color = if (selected) Color.White else SweatColors.primaryText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }

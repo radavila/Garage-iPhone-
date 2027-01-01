@@ -17,7 +17,7 @@ struct GenerateWeekSection: View {
             if !compact {
                 Text("Generate week")
                     .font(.headline)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Text("Build this week’s prescribed sessions from Settings methodology, fitness level, active gym equipment, and recent logged results. Per-day methodology overrides stay. Completed days stay put. Adaptation still happens on Today.")
                     .font(.footnote)
                     .foregroundStyle(GarageTheme.secondaryText)
@@ -27,13 +27,14 @@ struct GenerateWeekSection: View {
                 preparePreview()
             } label: {
                 Text(compact ? "Generate week" : (isBusy ? "Working…" : "Preview generation"))
-                    .font(.subheadline.weight(.semibold))
+                    .font(GarageTheme.body(16, weight: .heavy))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
+                    .frame(minHeight: 44)
                     .padding(.vertical, 12)
                     .background(
-                        RoundedRectangle(cornerRadius: 12, style: .continuous)
-                            .fill(GarageTheme.steelAccent)
+                        RoundedRectangle(cornerRadius: GarageTheme.buttonRadius, style: .continuous)
+                            .fill(GarageTheme.accent)
                     )
             }
             .buttonStyle(.plain)
@@ -105,7 +106,7 @@ struct GenerateWeekSection: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(day.title)
                             .font(.caption.weight(.semibold))
-                            .foregroundStyle(.white)
+                            .foregroundStyle(GarageTheme.primaryText)
                         Text(day.detail)
                             .font(.caption2)
                             .foregroundStyle(GarageTheme.mutedText)
@@ -124,7 +125,7 @@ struct GenerateWeekSection: View {
             } label: {
                 Text(confirmButtonTitle(for: preview))
                     .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .background(

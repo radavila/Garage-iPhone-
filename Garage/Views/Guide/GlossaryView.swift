@@ -37,7 +37,7 @@ struct GlossaryTermRow: View {
         VStack(alignment: .leading, spacing: 6) {
             Text(term.term)
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text(term.definition)
                 .font(.subheadline)
                 .foregroundStyle(GarageTheme.secondaryText)

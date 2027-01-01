@@ -60,7 +60,7 @@ struct MovementGuideDetailView: View {
                     }
                     Text(guide.summary)
                         .font(.body)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     cuesSection(guide.cues)
                     faultsSection(guide.faults)
@@ -91,7 +91,7 @@ struct MovementGuideDetailView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(movement?.name ?? guide.key)
                     .font(.title2.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(guide.artPattern.label.uppercased())
                     .font(.caption.weight(.semibold))
@@ -110,7 +110,7 @@ struct MovementGuideDetailView: View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Why it was adapted")
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text(note)
                 .font(.subheadline)
                 .foregroundStyle(GarageTheme.secondaryText)
@@ -135,7 +135,7 @@ struct MovementGuideDetailView: View {
                         .frame(width: 18, alignment: .leading)
                     Text(cue)
                         .font(.subheadline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -149,7 +149,7 @@ struct MovementGuideDetailView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(fault.fault)
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Fix: \(fault.fix)")
                         .font(.subheadline)
@@ -176,15 +176,15 @@ struct MovementGuideDetailView: View {
     private func optionRow(_ option: ResolvedGuideOption) -> some View {
         HStack(alignment: .top, spacing: 10) {
             Image(systemName: option.isAvailable ? "checkmark.circle.fill" : "minus.circle")
-                .foregroundStyle(option.isAvailable ? GarageTheme.steelBright : GarageTheme.mutedText)
+                .foregroundStyle(option.isAvailable ? GarageTheme.success : GarageTheme.mutedText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(option.title)
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(option.availabilityLabel())
                     .font(.caption)
-                    .foregroundStyle(option.isAvailable ? GarageTheme.steelBright : GarageTheme.mutedText)
+                    .foregroundStyle(option.isAvailable ? GarageTheme.success : GarageTheme.mutedText)
             }
             Spacer(minLength: 0)
         }
@@ -199,6 +199,6 @@ struct MovementGuideDetailView: View {
     private func sectionTitle(_ title: String) -> some View {
         Text(title)
             .font(.headline)
-            .foregroundStyle(.white)
+            .foregroundStyle(GarageTheme.primaryText)
     }
 }

@@ -15,22 +15,22 @@ struct WatchCelebrationView: View {
         ScrollView {
             VStack(spacing: 6) {
                 Text("SWEAT BUDDY")
-                    .font(.system(size: 12, weight: .heavy, design: .rounded))
+                    .font(WatchTheme.display(14, weight: .heavy))
                     .tracking(0.8)
-                    .foregroundStyle(WatchTheme.steelBright)
+                    .foregroundStyle(WatchTheme.primaryText)
                     .minimumScaleFactor(0.7)
                     .lineLimit(1)
 
                 Image(systemName: "checkmark.circle.fill")
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(WatchTheme.steelBright)
+                    .foregroundStyle(WatchTheme.success)
                     .scaleEffect(appeared || reduceMotion ? 1 : 0.6)
                     .opacity(appeared || reduceMotion ? 1 : 0)
                     .accessibilityHidden(true)
 
                 Text("Session complete")
                     .font(.headline.weight(.bold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(WatchTheme.primaryText)
                     .multilineTextAlignment(.center)
                     .accessibilityFocused($headlineFocused)
                     .accessibilityAddTraits(.isHeader)
@@ -42,14 +42,14 @@ struct WatchCelebrationView: View {
 
                 Text(workout.title)
                     .font(.caption.weight(.semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(WatchTheme.primaryText)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
 
                 if let score = workout.loggedScore, score > 0 {
                     Text("Score \(score)")
                         .font(.caption)
-                        .foregroundStyle(WatchTheme.steelBright)
+                        .foregroundStyle(WatchTheme.primaryText)
                 }
 
                 if let gymName, !gymName.isEmpty {

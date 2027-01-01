@@ -39,9 +39,10 @@ struct ContentView: View {
                 }
                 .tag(4)
         }
-        .tint(GarageTheme.steelBright)
-        .toolbarBackground(GarageTheme.charcoal.opacity(0.95), for: .tabBar)
+        .tint(GarageTheme.accentBright)
+        .toolbarBackground(GarageTheme.background, for: .tabBar)
         .toolbarBackground(.visible, for: .tabBar)
+        .toolbarColorScheme(.dark, for: .tabBar)
         .onAppear {
             finishCoordinator.isAppActive = scenePhase == .active
         }

@@ -187,17 +187,13 @@ struct TodayView: View {
                 Image(systemName: "chevron.down")
                     .font(.caption.weight(.semibold))
             }
-            .font(.subheadline.weight(.medium))
-            .foregroundStyle(GarageTheme.steelBright)
+            .font(GarageTheme.body(14, weight: .semibold))
+            .foregroundStyle(GarageTheme.primaryText)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .stroke(GarageTheme.divider, lineWidth: 1)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                            .fill(GarageTheme.charcoalMid.opacity(0.7))
-                    )
+                Capsule()
+                    .stroke(GarageTheme.controlBorder, lineWidth: 1)
             )
         }
         .buttonStyle(.plain)
@@ -210,10 +206,10 @@ struct TodayView: View {
     @ViewBuilder
     private func sessionContent(_ workout: Workout) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text(workout.title)
-                .font(.system(size: 32, weight: .bold, design: .default))
-                .foregroundStyle(.white)
-                .tracking(-0.5)
+            Text(workout.title.uppercased())
+                .font(GarageTheme.display(30, weight: .heavy))
+                .foregroundStyle(GarageTheme.primaryText)
+                .tracking(0.4)
                 .fixedSize(horizontal: false, vertical: true)
                 .minimumScaleFactor(0.85)
 
@@ -280,14 +276,10 @@ struct TodayView: View {
                     }
                     .accessibilityHint("Opens the guided session with a set checklist, rest timer, and plate math.")
 
-                    Button("Log without guide") {
+                    GarageGhostButton(title: "Log without guide") {
                         SessionCompletionService.markStarted(workout: workout, context: modelContext)
                         presentedSheet = .log(workout)
                     }
-                    .font(.subheadline.weight(.medium))
-                    .foregroundStyle(GarageTheme.steelBright)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
                     .accessibilityHint("Opens Log results directly.")
                 }
             }
@@ -297,12 +289,12 @@ struct TodayView: View {
     private func completedBanner(_ workout: Workout) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "checkmark.circle.fill")
-                .foregroundStyle(GarageTheme.steelBright)
+                .foregroundStyle(GarageTheme.success)
             VStack(alignment: .leading, spacing: 2) {
                 if let result = todayResult {
                     Text(result.score > 0 ? "Logged · \(result.score)" : "Logged")
                         .font(.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                     if let gymId = result.gymId,
                        let gymName = gyms.first(where: { $0.id == gymId })?.name {
                         Text(gymName)
@@ -312,7 +304,7 @@ struct TodayView: View {
                 } else {
                     Text("Completed")
                         .font(.headline)
-                        .foregroundStyle(.white)
+                        .foregroundStyle(GarageTheme.primaryText)
                 }
                 if let completedAt = workout.completedAt {
                     Text(completedAt, style: .time)
@@ -351,7 +343,7 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: 14) {
             Text("This workout")
                 .font(.headline)
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text(workout.methodologySourceValue == .override
                  ? "Methodology override for this day. Settings stays the default."
                  : "Using Settings default · \(methodology.label).")
@@ -405,7 +397,7 @@ struct TodayView: View {
         } label: {
             HStack {
                 Text(workout.methodologySourceValue == .override ? workout.methodology.label : "Use Settings default")
-                    .foregroundStyle(.white)
+                    .foregroundStyle(GarageTheme.primaryText)
                 Spacer()
                 Image(systemName: "chevron.up.chevron.down")
                     .font(.caption.weight(.semibold))
@@ -434,7 +426,7 @@ struct TodayView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(.white)
+                .foregroundStyle(GarageTheme.primaryText)
             Text(subtitle)
                 .font(.caption)
                 .foregroundStyle(GarageTheme.mutedText)
@@ -444,13 +436,17 @@ struct TodayView: View {
                         onSelect(option.0)
                     } label: {
                         Text(option.1)
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(selection == option.0 ? .white : GarageTheme.steelBright)
+                            .font(GarageTheme.body(13, weight: .heavy))
+                            .foregroundStyle(selection == option.0 ? Color.white : GarageTheme.primaryText)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 8)
                             .background(
-                                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                    .fill(selection == option.0 ? GarageTheme.steelAccent : GarageTheme.charcoalMid.opacity(0.7))
+                                RoundedRectangle(cornerRadius: GarageTheme.segmentRadius, style: .continuous)
+                                    .fill(selection == option.0 ? GarageTheme.accent : Color.clear)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: GarageTheme.segmentRadius, style: .continuous)
+                                            .stroke(selection == option.0 ? Color.clear : GarageTheme.controlBorder, lineWidth: 1)
+                                    )
                             )
                     }
                     .buttonStyle(.plain)

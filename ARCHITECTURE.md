@@ -188,7 +188,7 @@ Phone owns planning, adaptation, logging persistence, HealthKit, and CloudKit. W
 
 ## Visual language
 
-Charcoal / steel theme (`GarageTheme` on phone, `WatchTheme` on Watch). Brand-forward **Sweat Buddy** wordmark on primary phone screens; compact **SWEAT BUDDY** mark on Watch. Home Screen and Watch display names are Sweat Buddy. No branded methodology company names in UI or seeds.
+Coal / molten-orange theme from the Ferguson mockup: tokens live in `Garage/Theme/GarageTheme.swift` on iPhone, `WatchTheme` on Watch, Live Activity colors in the widget extension, and `ui/theme/Theme.kt` on Android. Dark-only coal `#141414`, cards `#22211f`, accent `#e83e08` / bright `#ff6a33`, warm off-white text. Display type is bundled **Barlow Condensed** (700–800, uppercase); body/UI is bundled **Barlow** (400–800). Both families are SIL Open Font License 1.1 (`Garage/Fonts/OFL.txt`, Android `licenses/Barlow-OFL.txt`). Brand-forward **Sweat Buddy** wordmark on primary phone screens; compact **SWEAT BUDDY** mark on Watch. Home Screen and Watch display names are Sweat Buddy. No branded methodology company names in UI or seeds.
 
 ## Android
 
