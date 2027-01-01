@@ -2,13 +2,13 @@
 
 The Android phone app lives in [`android/`](../android/). The user-visible name is **Sweat Buddy**. The application id is `com.sweatbuddy.app`. It does not reuse the iPhone bundle id `com.garage.Garage`.
 
-Android matches the iPhone training loop for first-run setup, Today, Week, Generate week, set-level Log (set rows, optional effort, last time, autosaved drafts, optional score) with Save / Skip / Close, the **Progress** tab (history, session detail, PR board with estimated 1RM, movement charts, weekly volume, and gym, range, and pattern filters), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, session-only **Equipment taken** and **Busy gym** swaps, coach import, a local Room store, and an optional Health Connect workout write. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room migrates every older schema to the current version (5, which adds the onboarding settings to `user_settings`; 3 added `workouts.unavailableEquipmentJson` for taken equipment, and 4 added set-level logging) so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
+Android matches the iPhone training loop for first-run setup, Today, Week, Generate week, set-level Log (set rows, optional effort, last time, autosaved drafts, optional score) with Save / Skip / Close, the **Progress** tab (history, session detail, PR board with estimated 1RM, movement charts, weekly volume, and gym, range, and pattern filters), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, session-only **Equipment taken** and **Busy gym** swaps, coach import, a local Room store, an optional Health Connect workout write, and Google Play Billing for Monthly (`sweatbuddy_monthly`) and Sweat Buddy Lifetime (`sweatbuddy_lifetime`). Progress and adding a second gym stay locked until Play reports an active purchase or the offline cache still says paid. The finish moment is the short **Session logged** card, then **Scaling**. iPhone and Watch use the **Session complete** celebration instead. Room migrates every older schema to the current version (5, which adds the onboarding settings to `user_settings`; 3 added `workouts.unavailableEquipmentJson` for taken equipment, and 4 added set-level logging) so gyms and logs survive the upgrade. Every schema version is exported to `android/app/schemas/` and covered by `MigrationTest`. Android records session start when **Complete** is tapped and writes duration at Save or Skip.
 
 ## Requirements
 
 - JDK 17 or newer
 - Android SDK with platform 36, build-tools 36, platform-tools, and an emulator or device at **API 26+**
-- First distribution is a debug install. There is no Play listing in this cut.
+- First distribution is a debug install. Play Billing is wired, but a real purchase needs the Play Console products in the README membership checklist.
 
 ```bash
 cd android

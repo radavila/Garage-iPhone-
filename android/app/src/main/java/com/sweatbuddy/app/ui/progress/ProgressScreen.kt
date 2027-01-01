@@ -85,7 +85,11 @@ private const val BOARD_PREVIEW_COUNT = 6
 
 /** Progress tab: this week, filters, PR board, weekly volume, and history. Read-only. */
 @Composable
-internal fun ProgressScreen(viewModel: ProgressViewModel = viewModel()) {
+internal fun ProgressScreen(
+    viewModel: ProgressViewModel = viewModel(),
+    locked: Boolean = false,
+    onUnlock: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var stack by remember { mutableStateOf(listOf<ProgressRoute>()) }
     BackHandler(enabled = stack.isNotEmpty()) { stack = stack.dropLast(1) }
@@ -105,7 +109,26 @@ internal fun ProgressScreen(viewModel: ProgressViewModel = viewModel()) {
                 onOpenSession = { open(ProgressRoute.Session(it)) },
             )
         }
-        null -> ProgressHome(state, viewModel, onOpenMovement = { open(ProgressRoute.Movement(it)) }, onOpenSession = { open(ProgressRoute.Session(it)) })
+        null -> if (locked) {
+            LockedProgressHome(onUnlock)
+        } else {
+            ProgressHome(state, viewModel, onOpenMovement = { open(ProgressRoute.Movement(it)) }, onOpenSession = { open(ProgressRoute.Session(it)) })
+        }
+    }
+}
+
+@Composable
+private fun LockedProgressHome(onUnlock: () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp).testTag("screen-progress"),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
+    ) {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Wordmark() }
+        Column {
+            Text("PROGRESS", color = SweatColors.primaryText, style = com.sweatbuddy.app.ui.theme.SweatType.display)
+            Text("History, records, and trends", color = SweatColors.secondaryText)
+        }
+        com.sweatbuddy.app.ui.paywall.LockedFeatureCard(com.sweatbuddy.app.domain.PaidFeature.PROGRESS, onUnlock)
     }
 }
 

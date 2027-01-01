@@ -37,10 +37,12 @@ import com.sweatbuddy.app.domain.TrainingMethodology
 import com.sweatbuddy.app.health.HealthAvailability
 import com.sweatbuddy.app.health.HealthWritePhase
 import com.sweatbuddy.app.ui.AppUiState
+import com.sweatbuddy.app.billing.EntitlementUiState
 import com.sweatbuddy.app.ui.AppViewModel
 import com.sweatbuddy.app.ui.components.PrimaryButton
 import com.sweatbuddy.app.ui.components.Wordmark
 import com.sweatbuddy.app.ui.onboarding.SetupAgainSection
+import com.sweatbuddy.app.ui.paywall.MembershipSection
 import com.sweatbuddy.app.ui.theme.SweatColors
 
 @Composable
@@ -52,6 +54,9 @@ internal fun MoreScreen(
     onGenerate: () -> Unit,
     onConfirmGenerate: () -> Unit,
     onRunSetupAgain: () -> Unit = {},
+    entitlementState: EntitlementUiState = EntitlementUiState(),
+    onSeePlans: () -> Unit = {},
+    onRestore: () -> Unit = {},
 ) {
     val methodology = state.today?.settings?.methodology ?: TrainingMethodology.DEFAULT
     val fitness = state.today?.settings?.fitnessLevel ?: FitnessLevel.DEFAULT
@@ -62,6 +67,7 @@ internal fun MoreScreen(
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { Wordmark() }
         Text("More", color = SweatColors.primaryText, fontSize = 34.sp, fontWeight = FontWeight.Bold)
         Text("Settings & catalog", color = SweatColors.secondaryText)
+        MembershipSection(entitlementState, onSeePlans, onRestore)
         Text("Training methodology", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("Settings default for new seeds and Generate week. Today and Week can override one incomplete workout. Changing it does not rewrite past results.", color = SweatColors.secondaryText, fontSize = 13.sp)
         TrainingMethodology.entries.forEach { option ->

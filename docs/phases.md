@@ -23,7 +23,8 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **12. Guided session (in-app)** | **Start session** on Today: one slot at a time, set checklist, rest timer by methodology, plate math from the gym's **Bar weights** and plates, Equipment taken in the session; iPhone and Android | Shipped (#25) |
 | **13. Progress** | Fifth tab: history and session detail, PR board with estimated 1RM, per-movement charts, weekly volume by pattern, gym / range / pattern filters, older free-text logs read as **from notes**; iPhone and Android | Shipped (#26) |
 | **14. Guided session outside the app** | iPhone Live Activity (Lock Screen, Dynamic Island) with **Set done**, Android ongoing rest notification with **Set done** / **Skip rest**, Watch guided card with **Set done**; barbell prescriptions without plate-size stamps | Shipped (#27) |
-| **15. Design restyle** | Coal / orange tokens, Barlow Condensed and Barlow, shared buttons and cards on iPhone, Watch, Live Activity, and Android | This change |
+| **15. Design restyle** | Coal / orange tokens, Barlow Condensed and Barlow, shared buttons and cards on iPhone, Watch, Live Activity, and Android | Shipped on `cursor/design-restyle-1d69` |
+| **16. Membership** | Monthly $28 and Sweat Buddy Lifetime $300; paywall; EntitlementManager; gates for extra gyms and Progress; StoreKit 2 and Play Billing | This change |
 | **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant

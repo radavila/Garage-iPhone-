@@ -63,6 +63,8 @@ struct OnboardingExperienceStep: View {
 struct OnboardingGymStep: View {
     @Binding var choices: OnboardingChoices
     var existingGyms: [Gym]
+    var onAddGymLocked: () -> Void = {}
+    var canAddGym: Bool = true
 
     @Query(sort: \EquipmentCatalogItem.sortOrder) private var catalog: [EquipmentCatalogItem]
     @State private var showEquipment = ScreenshotLaunch.onboardingShowsEquipment
@@ -94,11 +96,17 @@ struct OnboardingGymStep: View {
                     }
                 }
                 OnboardingOptionCard(
-                    title: "Add a new gym",
-                    detail: "Name it and pick a starting template.",
+                    title: canAddGym ? "Add a new gym" : "Add a new gym  ·  Paid",
+                    detail: canAddGym
+                        ? "Name it and pick a starting template."
+                        : "Extra gyms need Monthly or Sweat Buddy Lifetime.",
                     isSelected: creatingNewGym
                 ) {
-                    choices.existingGymId = nil
+                    if canAddGym {
+                        choices.existingGymId = nil
+                    } else {
+                        onAddGymLocked()
+                    }
                 }
             }
 

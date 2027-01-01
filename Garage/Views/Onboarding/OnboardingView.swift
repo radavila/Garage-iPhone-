@@ -116,7 +116,14 @@ struct OnboardingView: View {
         case .experience:
             OnboardingExperienceStep(selection: $choices.fitnessLevel)
         case .gym:
-            OnboardingGymStep(choices: $choices, existingGyms: mode == .rerun ? gyms : [])
+            OnboardingGymStep(
+                choices: $choices,
+                existingGyms: mode == .rerun ? gyms : [],
+                onAddGymLocked: {
+                    _ = EntitlementManager.shared.requestAddGym(existingCount: gyms.count)
+                },
+                canAddGym: EntitlementManager.shared.canAddGym(existingCount: gyms.count)
+            )
         case .schedule:
             OnboardingScheduleStep(choices: $choices, isRerun: mode == .rerun)
         }
@@ -181,6 +188,10 @@ struct OnboardingView: View {
     }
 
     private func finish() {
+        if mode == .rerun, choices.existingGymId == nil,
+           !EntitlementManager.shared.requestAddGym(existingCount: gyms.count) {
+            return
+        }
         isSaving = true
         defer { isSaving = false }
         do {

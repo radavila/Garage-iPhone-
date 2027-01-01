@@ -6,6 +6,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = ScreenshotLaunch.initialTab
     @ObservedObject private var finishCoordinator = SessionFinishCoordinator.shared
+    @ObservedObject private var entitlements = EntitlementManager.shared
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -71,6 +72,9 @@ struct ContentView: View {
                     finishCoordinator.dismissScaling()
                 }
             }
+        }
+        .sheet(isPresented: $entitlements.paywallPresented) {
+            PaywallView(entitlements: entitlements)
         }
     }
 }

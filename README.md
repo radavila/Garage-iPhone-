@@ -16,6 +16,7 @@ Internal identifiers that stay unchanged: repo `Garage-iPhone-`, schemes/targets
 - iPhone Simulator or a physical iPhone; optional **Watch** simulator / paired Apple Watch for the companion
 - **Apple Health / HealthKit:** physical device preferred. Enable the **HealthKit** capability (entitlements ship in-repo). On first connect, grant read/write in the system sheet. Some simulators report Health as unavailable — the More tab shows a clear unavailable state.
 - **iCloud Sync (CloudKit):** sign in to iCloud on the device/simulator. Enable the **iCloud → CloudKit** capability (entitlements ship in-repo; container `iCloud.com.garage.Garage`). Sync is **off by default**; turn it on in **More**. Changing the toggle requires quitting and reopening Sweat Buddy so the SwiftData store can open with or without CloudKit.
+- **In-App Purchase:** enable the **In-App Purchase** capability on the **Garage** target. Local Simulator runs use `Garage/SweatBuddy.storekit`. App Store and Play products must be created before a real purchase; see [Membership](#membership).
 
 > **Linux cloud agents cannot compile or run this iOS / watchOS app.** Build, test, and preview on a Mac (local or cloud) in Xcode / Simulator. The Android app builds and tests with the Gradle wrapper under `android/`, no emulator needed. See [Tests](#tests).
 
@@ -41,15 +42,15 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp` 
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers first-run setup, Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken, and an ongoing rest notification with **Set done** and **Skip rest**), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, and the optional Health Connect workout write. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers first-run setup, Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken, and an ongoing rest notification with **Set done** and **Skip rest**), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, the movement guide and terms, coach import, the optional Health Connect workout write, and Google Play Billing for Monthly and Sweat Buddy Lifetime. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary) |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary), entitlement logic (free vs paid, lifetime, expiry, grace, offline cache) and StoreKit Testing against `SweatBuddy.storekit` |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build (the Garage scheme also builds and embeds the `SweatBuddyLiveActivity` extension) |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -84,9 +85,9 @@ Five tabs on iPhone and Android: Today, Week, Progress, Gyms, More.
 |---|---|
 | **Today** | Active day’s session, rendered for the **active gym** through the adaptation engine. Gym switcher re-adapts slots. Incomplete unstarted sessions can set **This workout** methodology, planned **Time** (shorter / planned / longer), and **Load** (lighter / as prescribed / heavier). Each slot’s **⋯** menu opens its **Guide**; tapping **Adapted · was …** explains the swap. **Start session** (or **Resume session**) opens the [guided session](#guided-session); **Log without guide** opens Log results directly. After Save or Skip, a full-screen **Session complete** celebration stays up until **Completed**. After **Completed**, and after **New best** when that screen appears, **Scaling** shows whether time and load fit. |
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
-| **Progress** | Read-only history and trends: this week’s sessions and sets, a **PR board** (best load, estimated 1RM, reps at best load, fastest time), per-movement charts, weekly volume by pattern, and history grouped by week. Filter by gym, range, and pattern. See [Progress](#progress). |
-| **Gyms** | Multi-gym profiles: list, create from template, edit inventory item-by-item (including the barbell row's **Bar weights**), set default, delete. |
-| **More** | **Settings** — methodology, **Fitness level**, **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
+| **Progress** | Paid. Read-only history and trends: this week’s sessions and sets, a **PR board** (best load, estimated 1RM, reps at best load, fastest time), per-movement charts, weekly volume by pattern, and history grouped by week. Filter by gym, range, and pattern. Free installs see the tab with a lock and a paywall sheet. See [Progress](#progress) and [Membership](#membership). |
+| **Gyms** | Gym profiles: list, create from template, edit inventory item-by-item (including the barbell row's **Bar weights**), set default, delete. Free keeps the gyms already on the device. Adding another gym is paid. |
+| **More** | **Settings** — **Membership**, methodology, **Fitness level**, **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology
 
@@ -302,9 +303,51 @@ The extension target `SweatBuddyLiveActivity` builds, tests, and runs on the Sim
 - After **Completed**, and after **New best** when it appears, iPhone and Watch show **Scaling**: time fit within 20 percent of planned minutes, and load fit from the top completed set (or the load in older text). Missing start leaves **Not enough time data**. Skip and Watch simple Complete leave **Not enough load data**.
 - Android Log Save or Skip still shows the short **Session logged** card, then the same **Scaling** result. Android records session start when **Start session** or **Log without guide** is tapped and writes duration at Save or Skip. The iPhone celebration and New best are not on Android in this cut.
 
+## Membership
+
+Free includes one gym profile, the generated week, the guided session, and logging. Paid unlocks extra gyms and the Progress / PR board. Monday review, limitation flags, and conditioning timers are named as paid and share the same `EntitlementManager.canUse(_:)` check for later work; those features are not in this cut. **Sweat Buddy Lifetime** is paid forever.
+
+| Plan | Price | Kind |
+|---|---|---|
+| Monthly | $28/month | Auto-renewing subscription |
+| Sweat Buddy Lifetime | $300 one-time | Non-consumable |
+
+The paywall is a sheet, never a dead end. Locked Progress stays visible with a lock and **See plans**. **Create from template** stays visible and shows **Paid** when a free install already has a gym. **Restore Purchases**, Terms, and Privacy sit under the plan cards. Terms and Privacy currently open placeholder URLs (`https://example.com/sweat-buddy/terms` and `https://example.com/sweat-buddy/privacy`) that Robert can swap.
+
+`EntitlementManager` starts from the last saved entitlement so an existing install keeps working offline, then refreshes StoreKit 2 on iPhone or Play Billing on Android. A failed store read keeps the cache. A successful empty read writes free. Lifetime overrides an expired monthly plan. A billing grace period keeps monthly paid until the grace end.
+
+Local iPhone testing uses `Garage/SweatBuddy.storekit` on the **Garage** scheme. Debug builds also accept `-GarageUnlockPaid` so screenshot runs can open Progress without a purchase. `-GarageProgressDemo` still seeds history; add `-GarageUnlockPaid` to view it.
+
+### Product IDs (proposed)
+
+| Store | Product | ID |
+|---|---|---|
+| App Store | Monthly | `com.garage.Garage.monthly` |
+| App Store | Sweat Buddy Lifetime | `com.garage.Garage.lifetime` |
+| Google Play | Monthly | `sweatbuddy_monthly` |
+| Google Play | Sweat Buddy Lifetime | `sweatbuddy_lifetime` |
+
+### App Store Connect (Robert creates these)
+
+1. Accept the Paid Applications agreement and complete banking and tax.
+2. Enable **In-App Purchase** on App ID `com.garage.Garage`.
+3. Create subscription group **Sweat Buddy**.
+4. Create auto-renewable subscription **Sweat Buddy Monthly**, product ID `com.garage.Garage.monthly`, duration 1 month, price $28 (or the closest price tier), localization display name **Sweat Buddy Monthly**.
+5. Create non-consumable **Sweat Buddy Lifetime**, product ID `com.garage.Garage.lifetime`, price $300, localization display name **Sweat Buddy Lifetime**.
+6. Add a sandbox tester. Do not invent shared secrets in the repo.
+
+### Play Console (steps that cannot be done from code)
+
+1. Create or open the Play app for `com.sweatbuddy.app` and complete the payments profile.
+2. Create subscription `sweatbuddy_monthly` with a monthly base plan at $28.
+3. Create one-time product `sweatbuddy_lifetime` at $300, named **Sweat Buddy Lifetime**.
+4. Activate both products.
+5. Add license testers.
+6. Upload a signed build to an internal testing track. Debug sideloads cannot complete a real Play purchase.
+
 ## Progress
 
-The **Progress** tab (fifth tab, between Week and Gyms) reads logged results on the phone. It never edits them; past results are view-only in this cut. iPhone draws charts with Swift Charts; Android draws them on a Compose `Canvas` with no chart library.
+The **Progress** tab (fifth tab, between Week and Gyms) reads logged results on the phone. It never edits them; past results are view-only in this cut. Progress is a paid feature: free installs still open the tab and see a lock with **See plans**. iPhone draws charts with Swift Charts; Android draws them on a Compose `Canvas` with no chart library.
 
 | Part | What it shows |
 |---|---|
@@ -341,7 +384,8 @@ Garage/                 # iPhone app
   Fonts/                # Barlow and Barlow Condensed (SIL OFL 1.1)
   Models/               # SwiftData models + enums
   Data/                 # Seeds + ModelContainer (optional CloudKit)
-  Services/             # AdaptationEngine, set logging rules + LastTimeService, guided session (GuidedSessionState, RestDefaults, PlateMath), ProgressService + OneRepMaxEstimator, Watch bridge/builder, HealthKit, CloudSync, …
+  Services/             # AdaptationEngine, set logging rules + LastTimeService, guided session (GuidedSessionState, RestDefaults, PlateMath), ProgressService + OneRepMaxEstimator, EntitlementManager, Watch bridge/builder, HealthKit, CloudSync, …
+  SweatBuddy.storekit   # Local StoreKit Testing products for Monthly and Sweat Buddy Lifetime
   Views/                # Onboarding, Today (incl. TodaySlotRow), Session (guided session), Week, Gyms, More, Log (SlotLogCard, SetRowView), Progress, Guide
 GarageTests/            # XCTest unit tests hosted in Garage.app
 GarageShared/           # Codable WatchConnectivity payload (phone + Watch); Live Activity attributes and Set done intent (phone + extension)
@@ -377,9 +421,10 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 13. Progress tab (history, PR board, estimated 1RM, charts, per-gym filter) | Shipped |
 | 14. Guided session outside the app (Live Activity, Android ongoing notification, Watch **Set done**) | Shipped |
 | 15. Design restyle (coal / orange tokens, Barlow type) | Shipped |
+| 16. Membership (Monthly $28, Sweat Buddy Lifetime $300) | This change |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change restyles the visual layer only: coal background, orange accent, Barlow Condensed display type, and shared buttons, chips, and cards on iPhone, Watch, Live Activity, and Android. Behavior, data models, and navigation stay the same. No SwiftData or Room schema change.
+This change adds the paywall, StoreKit 2, Play Billing, and free vs paid gates for extra gyms and Progress. Free still includes one gym, the generated week, the guided session, and logging. No SwiftData or Room schema change.
 
 ## Design system
 
@@ -429,5 +474,5 @@ Live iPhone Simulator captures of the coal / orange restyle (also under [`docs/s
 
 - Local-first: SwiftData on the iPhone and Room on Android are each authoritative for that phone. The two stores do not sync. The Watch mirrors today’s adapted session; optional iCloud Sync uses the member’s private CloudKit database — no custom backend. Coach import is file/paste only (no live coach push in this cut). Logged results do not transfer from iPhone to Android.
 - Prefer pattern/equipment language over branded programming styles everywhere (UI, seeds, docs).
-- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), first-run onboarding (#23), set-level logging (#24), the in-app guided session (#25), the Progress tab (#26), and the Live Activity / Watch **Set done** work (#27). This change restyles iPhone, Watch, Live Activity, and Android to the coal / orange design system.
+- **On `main`:** iPhone and Watch celebration (#16), Sweat Buddy rename (#17), the Android phone app (#18), workout scaling (#19), the test harness with smaller Android screen files (#20), the movement guide (#21), the Equipment taken / Busy gym swap (#22), first-run onboarding (#23), set-level logging (#24), the in-app guided session (#25), the Progress tab (#26), and the Live Activity / Watch **Set done** work (#27). The design restyle (#33) is the base of this branch. This change adds Monthly and Sweat Buddy Lifetime.
 - User-facing name is **Sweat Buddy**. Internal Xcode / bundle / CloudKit names remain `Garage`.

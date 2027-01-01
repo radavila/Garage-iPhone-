@@ -16,9 +16,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.rememberCoroutineScope
+import com.sweatbuddy.app.billing.EntitlementManager
 import com.sweatbuddy.app.ui.components.Wordmark
 import com.sweatbuddy.app.ui.onboarding.OnboardingScreen
 import com.sweatbuddy.app.ui.onboarding.OnboardingViewModel
+import com.sweatbuddy.app.ui.paywall.PaywallScreen
 import com.sweatbuddy.app.ui.theme.SweatBackground
 import com.sweatbuddy.app.ui.theme.SweatBuddyTheme
 import com.sweatbuddy.app.ui.theme.SweatColors
@@ -29,18 +32,27 @@ fun SweatBuddyRoot(
     viewModel: AppViewModel,
     onboardingViewModel: OnboardingViewModel,
     healthPermissions: Set<String>,
+    entitlements: EntitlementManager,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val onboarding by onboardingViewModel.state.collectAsStateWithLifecycle()
+    val entitlementState by entitlements.state.collectAsStateWithLifecycle()
+    val scope = rememberCoroutineScope()
     SweatBuddyTheme {
         SweatBackground {
             when {
                 !state.ready || onboarding.needsOnboarding == null -> LoadingScreen()
-                onboarding.visible -> OnboardingScreen(onboardingViewModel, onDone = { viewModel.refresh() })
+                entitlementState.paywallVisible -> PaywallScreen(entitlements, scope)
+                onboarding.visible -> OnboardingScreen(
+                    onboardingViewModel,
+                    entitlements = entitlements,
+                    onDone = { viewModel.refresh() },
+                )
                 else -> MainShell(
                     viewModel,
                     state,
                     healthPermissions,
+                    entitlements = entitlements,
                     onRunSetupAgain = { onboardingViewModel.startRerun() },
                 )
             }

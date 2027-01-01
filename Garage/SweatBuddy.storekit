@@ -1,0 +1,77 @@
+{
+  "identifier" : "5B28A001",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "300.00",
+      "familyShareable" : false,
+      "internalID" : "5B28A003",
+      "localizations" : [
+        {
+          "description" : "Unlocks every Sweat Buddy paid feature forever.",
+          "displayName" : "Sweat Buddy Lifetime",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.garage.Garage.lifetime",
+      "referenceName" : "Sweat Buddy Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "5B28A000",
+    "_developerTeamID" : "TEAMID",
+    "_failTransactionsEnabled" : false,
+    "_locale" : "en_US",
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ]
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "5B28A010",
+      "localizations" : [
+        {
+          "description" : "Sweat Buddy paid access",
+          "displayName" : "Sweat Buddy",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "Sweat Buddy",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "28.00",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "5B28A002",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "Monthly access to extra gyms, Progress, and later paid features.",
+              "displayName" : "Sweat Buddy Monthly",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.garage.Garage.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Sweat Buddy Monthly",
+          "subscriptionGroupID" : "5B28A010",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

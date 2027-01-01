@@ -1,7 +1,10 @@
 package com.sweatbuddy.app
 
 import android.app.Application
+import com.sweatbuddy.app.billing.EntitlementManager
+import com.sweatbuddy.app.billing.PlayBillingRepository
 import com.sweatbuddy.app.data.AppDatabase
+import com.sweatbuddy.app.data.EntitlementStore
 import com.sweatbuddy.app.data.BusyGymRepository
 import com.sweatbuddy.app.data.OnboardingRepository
 import com.sweatbuddy.app.data.ProgressRepository
@@ -25,6 +28,8 @@ class SweatBuddyApp : Application() {
         private set
     lateinit var guided: GuidedSessionController
         private set
+    lateinit var entitlements: EntitlementManager
+        private set
 
     override fun onCreate() {
         super.onCreate()
@@ -36,5 +41,6 @@ class SweatBuddyApp : Application() {
         setLog = SetLogRepository(database, repository)
         progress = ProgressRepository(database)
         guided = GuidedSessionController(this, setLog, repository)
+        entitlements = EntitlementManager(EntitlementStore(this), PlayBillingRepository(this))
     }
 }

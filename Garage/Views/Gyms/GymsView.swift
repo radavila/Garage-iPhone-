@@ -6,6 +6,7 @@ struct GymsView: View {
     @Query(sort: \Gym.createdAt) private var gyms: [Gym]
     @Query private var settings: [UserSettings]
 
+    @ObservedObject private var entitlements = EntitlementManager.shared
     @State private var showCreateSheet = false
     @State private var path = NavigationPath()
 
@@ -67,14 +68,25 @@ struct GymsView: View {
                     }
 
                     Button {
-                        showCreateSheet = true
+                        if entitlements.requestAddGym(existingCount: gyms.count) {
+                            showCreateSheet = true
+                        }
                     } label: {
-                        Label("Create from template", systemImage: "plus")
-                            .font(.body.weight(.semibold))
-                            .foregroundStyle(GarageTheme.steelBright)
+                        HStack(spacing: 8) {
+                            Label("Create from template", systemImage: "plus")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(GarageTheme.steelBright)
+                            if !entitlements.canAddGym(existingCount: gyms.count) {
+                                Image(systemName: "lock.fill")
+                                    .font(.footnote.weight(.semibold))
+                                    .foregroundStyle(GarageTheme.accentBright)
+                                    .accessibilityLabel("Paid")
+                            }
+                        }
                     }
                     .buttonStyle(.plain)
                     .padding(.top, 4)
+                    .accessibilityIdentifier("create-gym")
                 }
                 .garageScrollContent()
             }

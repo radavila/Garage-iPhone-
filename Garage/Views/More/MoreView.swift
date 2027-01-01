@@ -7,6 +7,7 @@ struct MoreView: View {
     @Environment(\.modelContext) private var modelContext
     @ObservedObject private var healthKit = HealthKitService.shared
     @ObservedObject private var cloudSync = CloudSyncService.shared
+    @ObservedObject private var entitlements = EntitlementManager.shared
 
     private var activeMethodology: TrainingMethodology {
         settingsRows.first?.methodology ?? .default
@@ -23,6 +24,8 @@ struct MoreView: View {
                     .frame(maxWidth: .infinity)
 
                 GarageSectionHeader(title: "More", subtitle: "Settings & catalog")
+
+                MembershipSection(entitlements: entitlements)
 
                 methodologySection
 
