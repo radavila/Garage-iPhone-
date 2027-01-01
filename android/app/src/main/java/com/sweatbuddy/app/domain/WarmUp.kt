@@ -63,6 +63,18 @@ data class WarmUpLog(
     }
 }
 
+/** Collapsed-or-expanded defaults for the warm-up card. Persistence and skip rules stay in the store. */
+object WarmUpCardPresentation {
+    fun startsExpanded(log: WarmUpLog): Boolean = log.doneCount > 0
+
+    fun collapsedSubtitle(log: WarmUpLog): String {
+        val pieces = if (log.items.size == 1) "1 piece" else "${log.items.size} pieces"
+        return "$pieces · ~${log.estimatedMinutes} min"
+    }
+
+    fun progressLabel(log: WarmUpLog): String = "${log.doneCount}/${log.items.size}"
+}
+
 /** Same tables as iPhone `WarmUpGenerator`. */
 object WarmUpGenerator {
     const val MIN_SECONDS = 300

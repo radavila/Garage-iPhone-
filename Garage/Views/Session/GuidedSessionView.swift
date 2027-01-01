@@ -28,7 +28,6 @@ struct GuidedSessionView: View {
     @State private var pendingSwap: AdaptedSlot?
     @State private var savedResult: SessionResult?
     @State private var warmUpLog: WarmUpLog?
-    @State private var warmUpContinued = false
     @State private var lastCueSecond = -1
     @ObservedObject private var entitlements = EntitlementManager.shared
 
@@ -46,36 +45,28 @@ struct GuidedSessionView: View {
 
     private var isFinished: Bool { !draft.slots.isEmpty && GuidedSessionState.isFinished(draft) }
 
-    private var showsWarmUp: Bool {
-        guard let warmUpLog else { return false }
-        if warmUpContinued { return false }
-        return warmUpLog.isOpen || warmUpLog.status == .completed
-    }
-
     var body: some View {
         VStack(spacing: 0) {
             topBar
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    if showsWarmUp, let warmUpLog {
-                        WarmUpCard(
-                            log: warmUpLog,
-                            onToggle: { itemId in
-                                WarmUpStore.toggle(workout: workout, itemId: itemId, context: modelContext)
-                                reloadWarmUp()
-                            },
-                            onSkip: {
-                                WarmUpStore.skip(workout: workout, context: modelContext)
-                                reloadWarmUp()
-                                warmUpContinued = true
-                            }
-                        )
-                        if warmUpLog.status == .completed {
-                            GaragePrimaryButton(title: "Start workout") {
-                                warmUpContinued = true
-                            }
+                    if let warmUpLog {
+                        if warmUpLog.isOpen {
+                            WarmUpCard(
+                                log: warmUpLog,
+                                onToggle: { itemId in
+                                    WarmUpStore.toggle(workout: workout, itemId: itemId, context: modelContext)
+                                    reloadWarmUp()
+                                },
+                                onSkip: {
+                                    WarmUpStore.skip(workout: workout, context: modelContext)
+                                    reloadWarmUp()
+                                }
+                            )
+                        } else {
+                            WarmUpSummaryRow(log: warmUpLog)
                         }
-                    } else {
+                    }
                     progressStrip
                     ConditioningTimerPanel(
                         run: draft.conditioning ?? ConditioningRun(),
@@ -136,16 +127,13 @@ struct GuidedSessionView: View {
                             systemImage: "figure.strengthtraining.traditional"
                         )
                     }
-                    }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 .padding(.bottom, 24)
             }
             .scrollDismissesKeyboard(.interactively)
-            if !showsWarmUp {
-                bottomBar
-            }
+            bottomBar
         }
         .garageScreen()
         .onAppear {
@@ -494,9 +482,6 @@ struct GuidedSessionView: View {
         plateProfiles = LogDraftBuilder.plateProfiles(for: draft, workout: workout, context: modelContext)
         LogDraftBuilder.autosave(draft, workout: workout, context: modelContext)
         reloadWarmUp()
-        if let warmUpLog, !warmUpLog.isOpen {
-            warmUpContinued = true
-        }
         applyScreenshotTimerIfNeeded()
     }
 
@@ -567,7 +552,6 @@ struct GuidedSessionView: View {
     private func applyScreenshotTimerIfNeeded() {
         #if DEBUG
         guard ProcessInfo.processInfo.arguments.contains("-GarageConditioningTimer") else { return }
-        warmUpContinued = true
         if draft.conditioning?.isActive != true {
             draft.conditioning = ConditioningTimer.start(
                 ConditioningRun(mode: .intervals, workSeconds: 40, restSeconds: 20, rounds: 8),

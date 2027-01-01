@@ -1,6 +1,7 @@
 package com.sweatbuddy.app
 
 import com.sweatbuddy.app.domain.LimitationFlag
+import com.sweatbuddy.app.domain.WarmUpCardPresentation
 import com.sweatbuddy.app.domain.WarmUpGenerator
 import com.sweatbuddy.app.domain.WarmUpLog
 import com.sweatbuddy.app.domain.WarmUpStatus
@@ -110,5 +111,35 @@ class WarmUpParityTest {
         val decoded = WarmUpLog.decode(log.encode())!!
         assertEquals(log.items.map { it.key }, decoded.items.map { it.key })
         assertEquals(log.estimatedSeconds, decoded.estimatedSeconds)
+    }
+
+    @Test
+    fun warmUpCardStartsCollapsedWhenNothingChecked() {
+        val log = WarmUpGenerator.generate(WarmUpGenerator.Input(listOf("squat"), home, emptySet()))
+        assertEquals(WarmUpStatus.NONE.key, log.status)
+        assertEquals(0, log.doneCount)
+        assertFalse(WarmUpCardPresentation.startsExpanded(log))
+        assertTrue(WarmUpCardPresentation.collapsedSubtitle(log).contains("pieces"))
+        assertTrue(WarmUpCardPresentation.collapsedSubtitle(log).contains("~${log.estimatedMinutes} min"))
+    }
+
+    @Test
+    fun warmUpCardStartsExpandedWhenPartiallyChecked() {
+        var log = WarmUpGenerator.generate(WarmUpGenerator.Input(listOf("press"), home, emptySet()))
+        log = WarmUpGenerator.toggling(log, log.items[0].id)
+        assertEquals(WarmUpStatus.PARTIAL.key, log.status)
+        assertTrue(log.doneCount > 0)
+        assertTrue(WarmUpCardPresentation.startsExpanded(log))
+        assertEquals("${log.doneCount}/${log.items.size}", WarmUpCardPresentation.progressLabel(log))
+    }
+
+    @Test
+    fun skipStillNeverMarksWorkoutMissed() {
+        assertFalse(WarmUpGenerator.countsAsMissedWorkout(WarmUpStatus.SKIPPED))
+        val skipped = WarmUpGenerator.skipping(
+            WarmUpGenerator.generate(WarmUpGenerator.Input(listOf("hinge"), home, emptySet())),
+        )
+        assertEquals(WarmUpStatus.SKIPPED.key, skipped.status)
+        assertFalse(WarmUpGenerator.countsAsMissedWorkout(skipped.statusValue))
     }
 }
