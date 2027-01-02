@@ -98,6 +98,8 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
         ticker?.cancel()
         ticker = null
         published = null
+        cues?.release()
+        cues = null
         _state.value = null
     }
 
@@ -115,8 +117,11 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
         val setIndex = GuidedSessionState.currentSetIndex(draft)
         val set = if (slotIndex != null && setIndex != null) draft.slots[slotIndex].sets[setIndex] else null
         val timed = set != null && set.kind == SetKind.TIME && (set.durationSeconds ?: 0) > 0
-        if (timed && GuidedSessionState.progress(draft).workEndsAt == null) {
-            edit { GuidedSessionState.startWork(it, nowSeconds()) }
+        val progress = GuidedSessionState.progress(draft)
+        if (timed && progress.workEndsAt == null && progress.workCountdownEndsAt == null) {
+            val cueSettings = timerCues()
+            edit { GuidedSessionState.startWork(it, nowSeconds(), cueSettings.resolvedCountdownSeconds) }
+            startTimedCues(set.durationSeconds ?: 0, cueSettings)
         } else {
             edit { GuidedSessionState.completeSet(it, current.methodology, nowSeconds()) }
         }
@@ -129,7 +134,30 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     fun adjustRest(delta: Int) = edit { GuidedSessionState.adjustRest(it, delta, methodology(), nowSeconds()) }
 
-    fun stopWork() = edit { GuidedSessionState.stopWork(it) }
+    fun stopWork() {
+        cues?.stop()
+        edit { GuidedSessionState.stopWork(it) }
+    }
+
+    fun skipWorkCountdown() {
+        val cueSettings = timerCues()
+        edit { GuidedSessionState.skipWorkCountdown(it, nowSeconds()) }
+        val seconds = currentTimedSeconds()
+        if (seconds > 0) startTimedCues(seconds, cueSettings, countdownSeconds = 0)
+    }
+
+    fun skipConditioningCountdown() {
+        val current = _state.value ?: return
+        val run = current.draft.conditioning ?: return
+        if (run.phase != com.sweatbuddy.app.domain.ConditioningPhase.COUNTDOWN) return
+        val started = ConditioningTimer.skipCountdown(run, nowSeconds())
+        edit { it.copy(conditioning = started) }
+        val cueSettings = timerCues()
+        player().start(
+            com.sweatbuddy.app.domain.TimerCueScheduler.conditioningSchedule(started, cueSettings, 0),
+            cueSettings,
+        )
+    }
 
     fun goTo(index: Int) = edit { GuidedSessionState.goTo(it, index) }
 
@@ -140,7 +168,26 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
             app.entitlements.request(PaidFeature.CONDITIONING_TIMERS)
             return
         }
-        edit { it.copy(conditioning = ConditioningTimer.start(it.conditioning ?: ConditioningRun(), nowSeconds())) }
+        val current = _state.value ?: return
+        var run = current.draft.conditioning ?: ConditioningRun()
+        if (run.mode == com.sweatbuddy.app.domain.ConditioningMode.STATION_ROTATION) {
+            run = run.copy(
+                stationNames = current.draft.slots.map { it.movementName },
+                workSeconds = ConditioningTimer.STATION_WORK_SECONDS,
+                restSeconds = ConditioningTimer.STATION_REST_SECONDS,
+            )
+        }
+        val cueSettings = timerCues()
+        val started = ConditioningTimer.begin(run, nowSeconds(), cueSettings.resolvedCountdownSeconds)
+        edit { it.copy(conditioning = started) }
+        player().start(
+            com.sweatbuddy.app.domain.TimerCueScheduler.conditioningSchedule(
+                started,
+                cueSettings,
+                cueSettings.resolvedCountdownSeconds,
+            ),
+            cueSettings,
+        )
     }
 
     fun roundDone() = edit { draft ->
@@ -151,6 +198,7 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     fun finishConditioning() = edit { draft ->
         val run = draft.conditioning ?: return@edit draft
+        cues?.stop()
         draft.copy(conditioning = ConditioningTimer.finishForTime(run, nowSeconds()))
     }
 
@@ -161,6 +209,7 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     fun stopConditioning() = edit { draft ->
         val run = draft.conditioning ?: return@edit draft
+        cues?.stop()
         draft.copy(conditioning = ConditioningTimer.stop(run, nowSeconds()))
     }
 
@@ -216,6 +265,34 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
         draft = draft.copy(conditioning = conditioning.run)
         replace((_state.value ?: current).copy(draft = draft), debounce = false)
         if (conditioning.event != ConditioningEvent.NONE) _conditioningEvents.tryEmit(conditioning.event)
+    }
+
+    private var cues: TimerCuePlayer? = null
+
+    private fun player(): TimerCuePlayer = cues ?: TimerCuePlayer(getApplication()).also { cues = it }
+
+    private fun timerCues(): com.sweatbuddy.app.domain.TimerCueSettings =
+        // Settings are read from the last Today refresh stored on the app repository cache if present.
+        cueSettings
+
+    var cueSettings: com.sweatbuddy.app.domain.TimerCueSettings = com.sweatbuddy.app.domain.TimerCueSettings.DEFAULT
+
+    private fun currentTimedSeconds(): Int {
+        val draft = _state.value?.draft ?: return 0
+        val slotIndex = GuidedSessionState.currentSlotIndex(draft) ?: return 0
+        val setIndex = GuidedSessionState.currentSetIndex(draft) ?: return 0
+        return draft.slots[slotIndex].sets[setIndex].durationSeconds ?: 0
+    }
+
+    private fun startTimedCues(
+        workSeconds: Int,
+        settings: com.sweatbuddy.app.domain.TimerCueSettings,
+        countdownSeconds: Int = settings.resolvedCountdownSeconds,
+    ) {
+        player().start(
+            com.sweatbuddy.app.domain.TimerCueScheduler.timedSetSchedule(workSeconds, settings, countdownSeconds),
+            settings,
+        )
     }
 
     private fun methodology(): TrainingMethodology = _state.value?.methodology ?: TrainingMethodology.DEFAULT

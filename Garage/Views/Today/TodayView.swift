@@ -381,7 +381,9 @@ struct TodayView: View {
 
     private func openScreenshotTimerIfNeeded() {
         #if DEBUG
-        guard ProcessInfo.processInfo.arguments.contains("-GarageConditioningTimer"),
+        guard ProcessInfo.processInfo.arguments.contains("-GarageConditioningTimer")
+                || ProcessInfo.processInfo.arguments.contains("-GarageTimerCountdown")
+                || ProcessInfo.processInfo.arguments.contains("-GarageStationRotation"),
               let workout = todayWorkout,
               !workout.isCompleted,
               guidedWorkout == nil else { return }

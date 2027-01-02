@@ -30,7 +30,9 @@ Product intent lives in the Project store plan; this file maps **what shipped in
 | **19. Monday review** | Paid weekly digest from Progress this-week aggregates; one adjustment with Accept / Keep as-is; optional Monday notification; iPhone and Android | Shipped on `cursor/monday-review-a9c6` |
 | **20. Conditioning timers** | Paid interval, as-many-rounds, and for-time clocks on the guided session; scores on the session log; Live Activity, Watch Round done, Android ongoing notification | Shipped |
 | **21. Scaling presets** | One-tap Rx / Scaled / DB-only / Bodyweight on Today; render-time overlay on AdaptationEngine; remembered per gym; iPhone and Android | Shipped on `cursor/scaling-presets-d126` |
-| **22. Form check + RPE trend** | Form Check from Today and the guided session (one cue, another cue, fault and fix, gym-checked easier/harder); Progress average RPE by week and by movement; no schema change; iPhone and Android | This change |
+| **22. Form check + RPE trend** | Form Check from Today and the guided session (one cue, another cue, fault and fix, gym-checked easier/harder); Progress average RPE by week and by movement; no schema change; iPhone and Android | Shipped |
+| **23. Warm-up collapsed strip** | Collapsed dark warm-up strip that expands to the checklist | Shipped |
+| **24. Timer audio cues** | Start countdown, work/rest beeps, spoken station-rotation cues, settings; iPhone and Android | This change |
 | **5. Later** | Multiplayer / live coach push. Wear OS and Android backup stay later. | Not started |
 
 ## Stack invariant

@@ -10,6 +10,7 @@ struct GuidedTimerPanel: View {
     var onAdjust: (Int) -> Void
     var onSkipRest: () -> Void
     var onStopWork: () -> Void
+    var onSkipCountdown: () -> Void = {}
 
     private var restRemaining: Int {
         GuidedSessionState.remainingSeconds(until: progress.restEndsAt, now: now)
@@ -19,10 +20,16 @@ struct GuidedTimerPanel: View {
         GuidedSessionState.remainingSeconds(until: progress.workEndsAt, now: now)
     }
 
+    private var countdownRemaining: Int {
+        GuidedSessionState.remainingSeconds(until: progress.workCountdownEndsAt, now: now)
+    }
+
     var body: some View {
         Group {
             if isFinished {
                 finished
+            } else if progress.workCountdownEndsAt != nil {
+                countdown
             } else if progress.workEndsAt != nil {
                 work
             } else if progress.phase == .rest, progress.restEndsAt != nil {
@@ -76,12 +83,29 @@ struct GuidedTimerPanel: View {
         }
     }
 
+    private var countdown: some View {
+        VStack(spacing: 10) {
+            GarageEyebrow(text: "GET READY")
+            Button(action: onSkipCountdown) {
+                Text("\(countdownRemaining)")
+                    .font(GarageTheme.timer(96))
+                    .foregroundStyle(GarageTheme.primaryText)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Start countdown, \(countdownRemaining) seconds. Tap to skip.")
+            .accessibilityIdentifier("timed-set-countdown")
+            Text("Tap to skip")
+                .font(GarageTheme.body(13))
+                .foregroundStyle(GarageTheme.mutedText)
+        }
+    }
+
     private var work: some View {
         VStack(spacing: 10) {
             GarageEyebrow(text: "WORK")
             Text(SetNumberFormat.clock(workRemaining))
                 .font(GarageTheme.timer(74))
-                .foregroundStyle(GarageTheme.primaryText)
+                .foregroundStyle(GarageTheme.accentBright)
                 .accessibilityLabel("Work, \(workRemaining) seconds left")
             Button("Stop timer", action: onStopWork)
                 .font(.subheadline.weight(.semibold))

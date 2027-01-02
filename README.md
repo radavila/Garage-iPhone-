@@ -42,15 +42,15 @@ Bundle IDs: iPhone `com.garage.Garage` · Watch `com.garage.Garage.watchkitapp` 
 3. Install `app/build/outputs/apk/debug/app-debug.apk` on an emulator or device with `minSdk` 26.
 4. The launcher name is **Sweat Buddy**. Application id is `com.sweatbuddy.app`.
 
-Android covers first-run setup (including limitation flags), Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken, Form check, paid conditioning timers, and an ongoing rest notification with **Set done**, **Skip rest**, and **Round done**), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts including average RPE, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, Today scaling presets, Form check, the movement guide and terms, coach import, the optional Health Connect workout write, and Google Play Billing for Monthly and Sweat Buddy Lifetime. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
+Android covers first-run setup (including limitation flags), Today, Week, Generate week, the guided session (set checklist, rest timer, plate math, Equipment taken, Form check, paid conditioning timers with start countdown and audio cues, and an ongoing rest notification with **Set done**, **Skip rest**, and **Round done**), set-level Log with effort, last time, and drafts (Save / Skip / Close), the **Progress** tab (history, PR board, estimated 1RM, charts including average RPE, per-gym filter), Gyms and adaptation, Settings methodology, fitness level, per-workout methodology, time and load scaling, Today scaling presets, Form check, the movement guide and terms, coach import, the optional Health Connect workout write, and Google Play Billing for Monthly and Sweat Buddy Lifetime. Wear OS and device backup are out of this cut. Logged results do not move from iPhone; coach import moves plans and gyms. Watch and CloudKit stay iPhone-only. Details: [docs/android-setup.md](./docs/android-setup.md).
 
 ## Tests
 
 | Platform | Command | What runs |
 |---|---|---|
-| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary), entitlement logic (free vs paid, lifetime, expiry, grace, offline cache) and StoreKit Testing against `SweatBuddy.storekit`, limitation flags (rule table, chip toggle, never-drop swaps, week generation), scaling presets (Rx / Scaled / DB-only / Bodyweight), Form check cue cycling, Progress average RPE by week and movement, warm-up generation (patterns, gym equipment, flags, 5–8 minutes, skip never misses the workout, collapsed/expanded card defaults), Monday review adjustment rules, conditioning timer state machine |
+| iPhone | `xcodebuild test -project Garage.xcodeproj -scheme Garage -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO` | `GarageTests` (XCTest hosted in `Garage.app`): slot value parsing, adaptation engine, workout scaling, movement guide content and gym-aware options, Equipment taken / Busy gym overlay, first-run onboarding, set logging (prescription parser, set summary, old-text interpreter, last time, records, saving the performed movement), guided session (plate math, rest defaults, state machine, Live Activity and Watch **Set done**, Live Activity and Watch payloads), barbell prescriptions without plate-size stamps, Progress (estimated 1RM, gym and range filters, history, PR board, movement charts, weekly volume, this-week summary), entitlement logic (free vs paid, lifetime, expiry, grace, offline cache) and StoreKit Testing against `SweatBuddy.storekit`, limitation flags (rule table, chip toggle, never-drop swaps, week generation), scaling presets (Rx / Scaled / DB-only / Bodyweight), Form check cue cycling, Progress average RPE by week and movement, warm-up generation (patterns, gym equipment, flags, 5–8 minutes, skip never misses the workout, collapsed/expanded card defaults), Monday review adjustment rules, conditioning timer state machine, timer cue scheduling with an injected clock |
 | Watch | `xcodebuild build -project Garage.xcodeproj -scheme GarageWatch -destination 'generic/platform=watchOS Simulator' CODE_SIGNING_ALLOWED=NO` | Watch companion build (the Garage scheme also builds and embeds the `SweatBuddyLiveActivity` extension) |
-| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, `ScalingPresetParityTest`, `FormCheckParityTest`, `WarmUpParityTest`, `MondayReviewParityTest`, `ConditioningTimerParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
+| Android | `cd android && ./gradlew :app:testDebugUnitTest :app:assembleDebug :app:lintDebug` | JVM tests: `ParityTest`, `MovementGuideParityTest`, `BusyGymParityTest`, `OnboardingParityTest`, `SetLoggingParityTest`, `GuidedSessionParityTest`, `BarbellStampParityTest`, `ProgressParityTest`, `PersonalRecordsParityTest`, `EntitlementParityTest`, `LimitationParityTest`, `ScalingPresetParityTest`, `FormCheckParityTest`, `WarmUpParityTest`, `MondayReviewParityTest`, `ConditioningTimerParityTest`, `TimerCueParityTest`, and Robolectric `MigrationTest` for Room schema upgrades, `GuidedNotificationTest` (ongoing notification and its actions), `BusyGymRepositoryTest`, `OnboardingRepositoryTest`, `SetLogRepositoryTest`, and `ProgressRepositoryTest`; debug APK; lint |
 
 Room exports every schema version to `android/app/schemas/`, and each schema change adds a migration test. SwiftData changes stay additive. Details, upgrade checks, and parallel-work rules: [docs/testing.md](./docs/testing.md).
 
@@ -88,7 +88,7 @@ Five tabs on iPhone and Android: Today, Week, Progress, Gyms, More.
 | **Week** | Calm Mon–Sun overview of planned sessions; today highlighted; completed sessions marked. Tap an incomplete unstarted day to set **This workout**. **Generate week** rebuilds incomplete days and keeps per-day methodology overrides. |
 | **Progress** | Paid. Read-only history and trends: this week’s sessions and sets, a **PR board** (best load, estimated 1RM, reps at best load, fastest time), per-movement charts, weekly volume by pattern, average RPE by week and by movement, and history grouped by week. Filter by gym, range, and pattern. **Monday review** opens from here any day. Free installs see the tab with a lock and a paywall sheet. See [Progress](#progress), [Monday review](#monday-review), and [Membership](#membership). |
 | **Gyms** | Gym profiles: list, create from template, edit inventory item-by-item (including the barbell row's **Bar weights**), set default, delete. Free keeps the gyms already on the device. Adding another gym is paid. |
-| **More** | **Settings** — **Membership**, methodology, **Fitness level**, **Train around** (limitation flags, paid), **Logging** (effort scale), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
+| **More** | **Settings** — **Membership**, methodology, **Fitness level**, **Train around** (limitation flags, paid), **Logging** (effort scale), **Timer cues** (countdown, beeps, voice), **Learn** (**Movement guide**, **Terms**), **Run setup again**, **Generate week**, **iCloud Sync**, **Coach import**, **Apple Health**, movement catalog. |
 
 ## Training methodology
 
@@ -167,7 +167,7 @@ Opt-in from **More → iCloud Sync**. SwiftData remains the on-device source of 
 
 | Topic | Behavior |
 |---|---|
-| **Synced** | Gyms + inventory, methodology / active-gym / effort-scale / limitation-flag settings, planned workouts/sessions (including the Log draft), session, slot, and set results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. `UserSettings.limitationFlagKeys`, `UserSettings.scalingPresetByGym`, `Workout.warmUpJSON`, and `SessionResult.warmUpStatus` / `warmUpJSON` are additive CloudKit fields (default empty). Deploy the updated `CD_UserSettings`, `CD_Workout`, and `CD_SessionResult` schemas to Production before a TestFlight or App Store build. No new record type. |
+| **Synced** | Gyms + inventory, methodology / active-gym / effort-scale / limitation-flag settings, planned workouts/sessions (including the Log draft), session, slot, and set results (including `gymId`). Seed catalog rows may ride along so substitutes stay consistent. `UserSettings.limitationFlagKeys`, `UserSettings.scalingPresetByGym`, `UserSettings` timer-cue fields (`timerCountdownEnabled`, `timerCountdownSeconds`, `timerBeepsEnabled`, `timerVoiceEnabled`, `timerVoiceRate`, `timerRespectSilentSwitch`), `Workout.warmUpJSON`, and `SessionResult.warmUpStatus` / `warmUpJSON` are additive CloudKit fields. Deploy the updated `CD_UserSettings`, `CD_Workout`, and `CD_SessionResult` schemas to Production before a TestFlight or App Store build. No new record type. |
 | **Not synced** | **Apple Health / HealthKit** samples stay on-device. Sweat Buddy never pushes Health data through CloudKit. |
 | **Offline** | Train and log as usual. Edits stay local until the network and iCloud account are available again. |
 | **UX** | More shows sync on/off, account/network status, last sync time, conflict/error copy, and a restart banner when the store configuration must change. |
@@ -290,8 +290,8 @@ On-device how-to for all 46 catalog movements, on iPhone and Android, with no ne
 | **Focus** | One slot at a time: the movement you do at the active gym with its **Adapted** or **Swapped** mark, the prescription, the **Last time** line, **Guide**, **Form check**, the set checklist (load, reps, effort, done), and **Up next**. A progress strip across the top jumps to any slot; **Previous** and **Next slot** sit under the main button. |
 | **Set done** | Marks the next open set and starts rest automatically. The checklist's done check does the same; tapping a done set reopens it. After a slot's last set, the session moves to the next slot with an open set. |
 | **Rest** | A countdown ring with **−15 s**, **+15 s**, and **Skip rest**. Defaults by methodology: Strength 180 s, Power 180 s, Hypertrophy 90 s, General conditioning 60 s, Endurance 45 s, HIIT · fat loss 30 s. Conditioning (monostructural) slots inside heavier days use 60 s. ±15 s also sets that slot's rest for its later sets. |
-| **Timed work** | Timed sets (`3×45 s`) and duration blocks (`15 min easy`) show **Start 0:45**, then a work countdown that completes the set and starts rest when it ends. |
-| **Conditioning timers** | Paid. Intervals (work/rest × rounds), **As many rounds as possible** (countdown, **Round done**, leftover reps), and **For time** (count-up, round counter, **Finish**). The clock uses 74 pt condensed numerals. Round dots are 34 pt; done dots fill `#e83e08`. Haptics fire at round changes and the last 3 seconds. The timer score saves with the session log, separate from the optional 1–100 rating, and history shows mode + score. |
+| **Timed work** | Timed sets (`3×45 s`) and duration blocks (`15 min easy`) show **Start 0:45**. A start countdown (10 s by default) runs first, then the work countdown completes the set and starts rest when it ends. Tap the countdown numerals to skip. |
+| **Conditioning timers** | Paid. Intervals (work/rest × rounds), **As many rounds as possible** (countdown, **Round done**, leftover reps), **For time** (count-up, round counter, **Finish**), and **Station rotation** (one minute per station from this session’s movement names, rotate, one minute rest between rounds). The clock uses 74 pt condensed numerals. Round dots are 34 pt; done dots fill `#e83e08`. Haptics fire at round changes and the last 3 seconds. The timer score saves with the session log, separate from the optional 1–100 rating, and history shows mode + score. See [Timer cues](#timer-cues). |
 | **Plate math** | Under any barbell load: `Per side: 45 + 25 · bar 45 lb`. It uses only the active gym's **Bar weights** and plate sizes (`plates` and `bumper_plates`, unit-converted), assumes enough pairs of each listed size, and never uses a size the gym does not list or gear taken this session. If the load can't be built here: **Closest here: 180 lb 185 lb**; tap one to use it. No plates means bar-only loads. The same hint shows on Log set rows. |
 | **Bar weights** | The barbell row in gym edit lists the bars this gym has (for example 35 lb and 45 lb). Empty means one 45 lb bar, or 20 kg when the plates are in kg; **Fill typical set** writes that default. Plate counts are not tracked. |
 | **Equipment taken** | **Equipment taken** in the session reuses the session-only swap. If the slot already has logged sets, a confirm says they are cleared when it swaps; sets never move to a different movement. |
@@ -392,6 +392,23 @@ Local iPhone testing uses `Garage/SweatBuddy.storekit` on the **Garage** scheme.
 4. Activate both products.
 5. Add license testers.
 6. Upload a signed build to an internal testing track. Debug sideloads cannot complete a real Play purchase.
+
+## Timer cues
+
+Conditioning timers stay a paid feature. Audio cues sit on that existing clock, and the same start countdown also runs before a free timed set.
+
+| Topic | Behavior |
+|---|---|
+| **Start countdown** | Default 10 seconds before every conditioning timer and timed set. Huge condensed numerals. Tap to skip. Last 3 seconds beep; a higher, longer tone marks **Go**. Voice, when on, speaks “3, 2, 1, Go”. **More → Timer cues** can turn the countdown off or set it to 5 or 10 seconds. |
+| **Interval cues** | High beep starts work, low beep starts rest, warning beeps at 3-2-1 before each change, buzzer at the end. Spoken cues (default on for intervals and station rotation) include “Work”, “Rest”, “Round 2”, “30 seconds left”, “Last round”, and “Time”. |
+| **Station rotation** | One minute per station, then the next station. One minute rest between rounds. The phone speaks the session’s actual movement names, warns “10 seconds. Next: …” before each rotation, and announces rest and rounds. |
+| **Audio** | Cues duck the current music instead of pausing it, route to headphones or Bluetooth when connected, and use a monotonic clock so they stay on schedule if the screen turns off. **More → Timer cues** can keep cues quiet when the silent switch is on. Defaults: countdown 10 s on, beeps on, voice on. |
+| **Locked screen** | While Sweat Buddy stays alive, cues keep firing with the screen locked. iPhone uses background audio. If the system suspends or kills the app, interval rounds still catch up when you return, matching the Live Activity note above, and the phase-end notification can still sound. Final cues are not guaranteed after a process kill. |
+| **Access** | Visual flash on transitions, VoiceOver / TalkBack announcements, rest stays muted coal (no new green). |
+
+| Countdown | Station rotation | Timer cues settings |
+|---|---|---|
+| <img src="docs/screenshots/timer-countdown.png" alt="Conditioning timer start countdown" width="180" /> | <img src="docs/screenshots/timer-station-rotation.png" alt="Station rotation naming the current movement" width="180" /> | <img src="docs/screenshots/timer-cue-settings.png" alt="More Timer cues settings" width="180" /> |
 
 ## Progress
 
@@ -499,10 +516,14 @@ CONTRIBUTING.md         # Docs-with-PR and conventions
 | 17. Limitation flags (train around knees, shoulders, back, and more) | Shipped on `cursor/limitation-flags-bc7d` |
 | 18. Warm-up with check-off | Shipped on `cursor/warmup-checkoff-1ebb` |
 | 19. Monday review | Shipped on `cursor/monday-review-a9c6` |
-| 20. Conditioning timers | This change |
+| 20. Conditioning timers | Shipped |
+| 21. Scaling presets | Shipped |
+| 22. Form check + RPE trend | Shipped |
+| 23. Warm-up collapsed strip | Shipped |
+| 24. Timer audio cues | This change |
 | Later | Multiplayer / live coach push; Wear OS and Android backup |
 
-This change adds paid conditioning timers on the guided session: intervals, as many rounds as possible, and for time, with 74 pt clocks, 34 pt round dots, haptics, Watch **Round done**, Android ongoing notification controls, and scores on the session log.
+This change adds start countdown, work/rest beeps, and spoken cues on the existing conditioning timer and timed sets, plus a station-rotation interval workout that speaks the session’s movement names.
 
 ## Design system
 

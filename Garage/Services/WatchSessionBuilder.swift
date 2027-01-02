@@ -155,7 +155,7 @@ enum WatchSessionBuilder {
             modeLabel: run.mode.label,
             clockStartedAt: (run.phaseStartedAt ?? run.startedAt).map(Date.init(timeIntervalSince1970:)),
             clockEndsAt: run.phaseEndsAt.map(Date.init(timeIntervalSince1970:)),
-            countsDown: run.mode != .forTime,
+            countsDown: run.mode != .forTime || run.phase == .countdown,
             completedRounds: run.completedRounds,
             canRoundDone: run.showsRoundDone,
             scoreLine: run.historyLine

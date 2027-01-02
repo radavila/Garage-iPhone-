@@ -69,6 +69,7 @@ data class ProgressSession(
                 "intervals" -> ConditioningMode.INTERVALS.label
                 "asManyRounds" -> ConditioningMode.AS_MANY_ROUNDS.label
                 "forTime" -> ConditioningMode.FOR_TIME.label
+                "stationRotation" -> ConditioningMode.STATION_ROTATION.label
                 else -> return null
             }
             return "$label · $score"

@@ -35,6 +35,8 @@ struct MoreView: View {
 
                 LoggingSettingsView()
 
+                TimerCueSettingsView()
+
                 MovementGuideMoreSection()
 
                 SetupAgainSection()

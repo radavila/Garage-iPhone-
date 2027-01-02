@@ -31,7 +31,7 @@ enum GuidedActivityContent {
             state.conditioningLabel = run.mode.label
             state.conditioningClockStartedAt = (run.phaseStartedAt ?? run.startedAt).map(Date.init(timeIntervalSince1970:))
             state.conditioningClockEndsAt = run.phaseEndsAt.map(Date.init(timeIntervalSince1970:))
-            state.conditioningCountsDown = run.mode != .forTime
+            state.conditioningCountsDown = run.mode != .forTime || run.phase == .countdown
             state.conditioningCompletedRounds = run.completedRounds
             state.conditioningCanRoundDone = run.showsRoundDone
             if run.showsRoundDone {
