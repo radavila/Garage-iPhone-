@@ -80,6 +80,32 @@ class TimerCueParityTest {
         val later = TimerCueScheduler.due(schedule, clock.monotonicNow() - 100.0, fired)
         assertTrue(later.any { it.tone == TimerTone.WARNING })
         assertFalse(later.any { it.id in fired })
+        now = 130.0
+        assertTrue(TimerCueScheduler.playable(later, clock.monotonicNow() - 100.0).isEmpty())
+    }
+
+    @Test
+    fun stoppingDuringForTimeCountdownDoesNotCountTheCountdown() {
+        val run = ConditioningTimer.begin(ConditioningRun(mode = ConditioningMode.FOR_TIME), start, 10)
+        val stopped = ConditioningTimer.stop(run, start + 4)
+        assertEquals(ConditioningPhase.FINISHED, stopped.phase)
+        assertEquals("0:00", stopped.scoreLine)
+    }
+
+    @Test
+    fun stationCatchUpAdvancesPastSixtyFourSteps() {
+        val run = ConditioningTimer.start(
+            ConditioningRun(
+                mode = ConditioningMode.STATION_ROTATION,
+                rounds = 10,
+                stationNames = (1..8).map { "Station $it" },
+            ),
+            start,
+        )
+        val tick = ConditioningTimer.tick(run, start + 10_000)
+        assertEquals(ConditioningEvent.FINISHED, tick.event)
+        assertEquals(ConditioningPhase.FINISHED, tick.run.phase)
+        assertEquals(10, tick.run.completedRounds)
     }
 
     @Test

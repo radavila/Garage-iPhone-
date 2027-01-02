@@ -2,48 +2,61 @@ import AVFoundation
 import Foundation
 import UIKit
 
+enum TimerCueLane: Hashable {
+    case conditioning
+    case timedSet
+}
+
 /// Plays scheduled timer cues from a monotonic clock. Ducks other audio instead of pausing it.
 @MainActor
 final class TimerCuePlayer {
     static let shared = TimerCuePlayer()
 
-    private var schedule: [ScheduledTimerCue] = []
-    private var fired: Set<String> = []
-    private var origin: TimeInterval = 0
+    private struct LaneState {
+        var schedule: [ScheduledTimerCue] = []
+        var fired: Set<String> = []
+        var origin: TimeInterval = 0
+        var running = false
+    }
+
+    private var lanes: [TimerCueLane: LaneState] = [:]
     private var clock: TimerCueClock = SystemTimerCueClock()
     private var settings = TimerCueSettings.default
     private var timer: DispatchSourceTimer?
     private var players: [AVAudioPlayer] = []
     private let speech = AVSpeechSynthesizer()
     private var keepAlive: AVAudioPlayer?
-    private var running = false
 
     func start(
         schedule: [ScheduledTimerCue],
         settings: TimerCueSettings,
-        clock: TimerCueClock = SystemTimerCueClock()
+        clock: TimerCueClock = SystemTimerCueClock(),
+        lane: TimerCueLane = .conditioning
     ) {
-        stop()
-        self.schedule = schedule
-        self.settings = settings.clamped()
+        stop(lane)
+        let ready = settings.clamped()
+        guard ready.beepsEnabled || ready.voiceEnabled else { return }
+        self.settings = ready
         self.clock = clock
-        origin = clock.monotonicNow
-        fired = []
-        running = true
+        lanes[lane] = LaneState(schedule: schedule, fired: [], origin: clock.monotonicNow, running: true)
         activateSession()
         startKeepAlive()
-        let source = DispatchSource.makeTimerSource(queue: .main)
-        source.schedule(deadline: .now(), repeating: 0.1)
-        source.setEventHandler { [weak self] in
-            self?.tick()
-        }
-        timer = source
-        source.resume()
+        ensureTimer()
         tick()
     }
 
+    func stop(_ lane: TimerCueLane) {
+        lanes[lane] = nil
+        if lanes.values.contains(where: \.running) { return }
+        stopAll()
+    }
+
     func stop() {
-        running = false
+        lanes.removeAll()
+        stopAll()
+    }
+
+    private func stopAll() {
         timer?.cancel()
         timer = nil
         speech.stopSpeaking(at: .immediate)
@@ -53,26 +66,34 @@ final class TimerCuePlayer {
         try? AVAudioSession.sharedInstance().setActive(false, options: [.notifyOthersOnDeactivation])
     }
 
-    /// Test hook: fire due cues against an injected clock without starting audio hardware.
-    func previewDue(elapsed: TimeInterval) -> [ScheduledTimerCue] {
-        let due = TimerCueScheduler.due(schedule: schedule, elapsed: elapsed, fired: fired)
-        return TimerCueScheduler.playable(due, elapsed: elapsed)
+    private func ensureTimer() {
+        guard timer == nil else { return }
+        let source = DispatchSource.makeTimerSource(queue: .main)
+        source.schedule(deadline: .now(), repeating: 0.1)
+        source.setEventHandler { [weak self] in
+            self?.tick()
+        }
+        timer = source
+        source.resume()
     }
 
     private func tick() {
-        guard running else { return }
-        let elapsed = clock.monotonicNow - origin
-        let due = TimerCueScheduler.playable(
-            TimerCueScheduler.due(schedule: schedule, elapsed: elapsed, fired: fired),
-            elapsed: elapsed
-        )
-        for cue in due {
-            fired.insert(cue.id)
-            play(cue)
+        for lane in Array(lanes.keys) {
+            guard var state = lanes[lane], state.running else { continue }
+            let elapsed = clock.monotonicNow - state.origin
+            let due = TimerCueScheduler.due(schedule: state.schedule, elapsed: elapsed, fired: state.fired)
+            let playable = Set(TimerCueScheduler.playable(due, elapsed: elapsed).map(\.id))
+            for cue in due {
+                state.fired.insert(cue.id)
+                if playable.contains(cue.id) { play(cue) }
+            }
+            if let last = state.schedule.last, elapsed > last.offset + 1.5 {
+                lanes[lane] = nil
+            } else {
+                lanes[lane] = state
+            }
         }
-        if let last = schedule.last, elapsed > last.offset + 1.5 {
-            stop()
-        }
+        if lanes.isEmpty { stopAll() }
     }
 
     private func play(_ cue: ScheduledTimerCue) {
@@ -95,8 +116,8 @@ final class TimerCuePlayer {
 
     private func activateSession() {
         let session = AVAudioSession.sharedInstance()
-        let category: AVAudioSession.Category = settings.respectSilentSwitch ? .ambient : .playback
-        try? session.setCategory(category, mode: .default, options: [.duckOthers, .mixWithOthers])
+        // Playback keeps cues alive after the screen locks. The silent-switch setting mutes playback instead.
+        try? session.setCategory(.playback, mode: .default, options: [.duckOthers, .mixWithOthers])
         try? session.setActive(true)
     }
 

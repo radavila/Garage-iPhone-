@@ -36,7 +36,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `WarmUpGeneratorTests` | Squat and press pattern rules, gym equipment, limitation swaps, 5–8 minute duration, check-off, skip never a missed workout, JSON round trip, warm-up card starts collapsed with nothing checked and expanded after a partial check |
 | `MondayReviewTests` | Last-week digest reuses `weekSummary`, two missed sessions drop days, add 5 lb to squat, hold loads when effort is high, warm-up only when present, notification permission never on first launch, load bump text |
 | `ConditioningTimerTests` | Interval work/rest/finish, catch-up after a gap, 3-second cues, as-many-rounds Round done and leftover reps, for-time finish score, stale Round done ignored, draft round trip, descriptive labels |
-| `TimerCueSchedulerTests` | Countdown defaults, 3-2-1 and go schedule, station names from the session, injected monotonic clock, beeps off, station-rotation state machine, timed-set countdown |
+| `TimerCueSchedulerTests` | Countdown defaults, 3-2-1 and go schedule, station names from the session, injected monotonic clock, late cues dropped on resume, for-time stop during countdown, station catch-up past 64 steps, beeps off, station-rotation state machine, timed-set countdown |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 

@@ -90,7 +90,7 @@ enum TimerCueScheduler {
 
     /// Late cues older than the grace window are dropped so a resume does not dump every missed beep.
     static func playable(_ cues: [ScheduledTimerCue], elapsed: TimeInterval) -> [ScheduledTimerCue] {
-        cues.filter { elapsed - $0.offset <= lateGrace || $0.tone == .go || $0.tone == .work || $0.tone == .rest || $0.tone == .buzzer || $0.speech != nil }
+        cues.filter { elapsed - $0.offset <= lateGrace }
     }
 
     private static func countdownCues(length: Int, settings: TimerCueSettings, origin: TimeInterval) -> [ScheduledTimerCue] {

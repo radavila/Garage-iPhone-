@@ -77,11 +77,7 @@ object TimerCueScheduler {
         schedule.filter { it.id !in fired && it.offset <= elapsed + 0.02 }
 
     fun playable(cues: List<ScheduledTimerCue>, elapsed: Double): List<ScheduledTimerCue> =
-        cues.filter {
-            elapsed - it.offset <= LATE_GRACE ||
-                it.tone == TimerTone.GO || it.tone == TimerTone.WORK || it.tone == TimerTone.REST ||
-                it.tone == TimerTone.BUZZER || it.speech != null
-        }
+        cues.filter { elapsed - it.offset <= LATE_GRACE }
 
     private fun countdownCues(length: Int, settings: TimerCueSettings, origin: Double): List<ScheduledTimerCue> =
         listOf(3, 2, 1).filter { it < length }.map { remaining ->

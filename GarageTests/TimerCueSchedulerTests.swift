@@ -59,6 +59,28 @@ final class TimerCueSchedulerTests: XCTestCase {
         let later = TimerCueScheduler.due(schedule: schedule, elapsed: clock.monotonicNow - 100, fired: fired)
         XCTAssertTrue(later.contains { $0.tone == .warning })
         XCTAssertFalse(later.contains { fired.contains($0.id) })
+        clock.monotonicNow = 130
+        let stale = TimerCueScheduler.playable(later, elapsed: clock.monotonicNow - 100)
+        XCTAssertTrue(stale.isEmpty, "A resume must not replay cues that are already late")
+    }
+
+    func testStoppingDuringForTimeCountdownDoesNotCountTheCountdown() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        let run = ConditioningTimer.begin(ConditioningRun(mode: .forTime), now: start, countdownSeconds: 10)
+        let stopped = ConditioningTimer.stop(run, now: start.addingTimeInterval(4))
+        XCTAssertEqual(stopped.phase, .finished)
+        XCTAssertEqual(stopped.scoreLine, "0:00")
+    }
+
+    func testStationCatchUpAdvancesPastSixtyFourSteps() {
+        let start = Date(timeIntervalSince1970: 1_800_000_000)
+        var run = ConditioningRun(mode: .stationRotation, rounds: 10)
+        run.stationNames = (1...8).map { "Station \($0)" }
+        run = ConditioningTimer.start(run, now: start)
+        let (next, event) = ConditioningTimer.tick(run, now: start.addingTimeInterval(10_000))
+        XCTAssertEqual(event, .finished)
+        XCTAssertEqual(next.phase, .finished)
+        XCTAssertEqual(next.completedRounds, 10)
     }
 
     func testBeepsOffLeavesSpeechAndAnnouncements() {

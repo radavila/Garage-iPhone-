@@ -154,7 +154,7 @@ object ConditioningTimer {
         var next = run
         var event = ConditioningEvent.NONE
         var steps = 0
-        while (steps < 64) {
+        while (steps < 4096) {
             val endsAt = next.phaseEndsAt ?: break
             if (endsAt > now || next.phase == ConditioningPhase.FINISHED || next.phase == ConditioningPhase.SCORING) break
             if (next.phase == ConditioningPhase.COUNTDOWN) {
@@ -203,13 +203,21 @@ object ConditioningTimer {
 
     fun stop(run: ConditioningRun, now: Double): ConditioningRun {
         if (!run.isActive && run.phase != ConditioningPhase.SCORING) return run
+        val started = if (run.phase == ConditioningPhase.COUNTDOWN) now else run.startedAt
         var completed = run.completedRounds
         if ((run.mode == ConditioningMode.INTERVALS || run.mode == ConditioningMode.STATION_ROTATION) &&
             (run.phase == ConditioningPhase.WORK || run.phase == ConditioningPhase.REST)
         ) {
             completed = max(completed, run.currentRound - if (run.phase == ConditioningPhase.WORK) 1 else 0)
         }
-        return run.copy(completedRounds = completed, phase = ConditioningPhase.FINISHED, finishedAt = now, phaseEndsAt = null)
+        return run.copy(
+            startedAt = started,
+            phaseStartedAt = if (run.phase == ConditioningPhase.COUNTDOWN) now else run.phaseStartedAt,
+            completedRounds = completed,
+            phase = ConditioningPhase.FINISHED,
+            finishedAt = now,
+            phaseEndsAt = null,
+        )
     }
 
     fun displaySeconds(run: ConditioningRun, now: Double): Int {

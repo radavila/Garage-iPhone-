@@ -17,70 +17,111 @@ import com.sweatbuddy.app.domain.TimerCueSettings
 import com.sweatbuddy.app.domain.TimerTone
 import java.util.Locale
 
+internal enum class TimerCueLane { CONDITIONING, TIMED_SET }
+
 /** Plays scheduled cues from a monotonic clock and ducks other audio. */
 internal class TimerCuePlayer(context: Context) {
+    private data class LaneState(
+        var schedule: List<ScheduledTimerCue> = emptyList(),
+        val fired: MutableSet<String> = mutableSetOf(),
+        var origin: Double = 0.0,
+        var running: Boolean = false,
+    )
+
     private val appContext = context.applicationContext
     private val audio = appContext.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private var tts: TextToSpeech? = null
-    private var schedule: List<ScheduledTimerCue> = emptyList()
-    private val fired = mutableSetOf<String>()
-    private var origin = 0.0
+    private var ttsReady = false
+    private val pendingSpeech = mutableListOf<Pair<String, String>>()
+    private val lanes = mutableMapOf<TimerCueLane, LaneState>()
     private var clock: TimerCueClock = TimerCueClock { SystemClock.elapsedRealtime() / 1000.0 }
     private var settings = TimerCueSettings.DEFAULT
     private var focusRequest: AudioFocusRequest? = null
-    private var running = false
 
     private val tick = object : Runnable {
         override fun run() {
-            if (!running) return
+            if (lanes.values.none { it.running }) return
             pump()
             handler.postDelayed(this, 100)
         }
     }
 
-    fun start(schedule: List<ScheduledTimerCue>, settings: TimerCueSettings, clock: TimerCueClock? = null) {
-        stop()
-        this.schedule = schedule
-        this.settings = settings.clamped()
+    fun start(
+        schedule: List<ScheduledTimerCue>,
+        settings: TimerCueSettings,
+        clock: TimerCueClock? = null,
+        lane: TimerCueLane = TimerCueLane.CONDITIONING,
+    ) {
+        stop(lane)
+        val ready = settings.clamped()
+        if (!ready.beepsEnabled && !ready.voiceEnabled) return
+        this.settings = ready
         this.clock = clock ?: TimerCueClock { SystemClock.elapsedRealtime() / 1000.0 }
-        origin = this.clock.monotonicNow()
-        fired.clear()
-        running = true
+        lanes[lane] = LaneState(schedule = schedule, origin = this.clock.monotonicNow(), running = true)
         requestFocus()
-        if (tts == null) {
-            tts = TextToSpeech(appContext) { status ->
-                if (status == TextToSpeech.SUCCESS) {
-                    tts?.language = Locale.US
-                    tts?.setSpeechRate(this.settings.voiceRate.toFloat())
-                }
-            }
-        }
+        ensureTts()
+        handler.removeCallbacks(tick)
         handler.post(tick)
     }
 
+    fun stop(lane: TimerCueLane) {
+        lanes.remove(lane)
+        if (lanes.values.any { it.running }) return
+        stopAll()
+    }
+
     fun stop() {
-        running = false
-        handler.removeCallbacks(tick)
-        tts?.stop()
-        abandonFocus()
+        lanes.clear()
+        stopAll()
     }
 
     fun release() {
         stop()
         tts?.shutdown()
         tts = null
+        ttsReady = false
+        pendingSpeech.clear()
+    }
+
+    private fun stopAll() {
+        handler.removeCallbacks(tick)
+        tts?.stop()
+        pendingSpeech.clear()
+        abandonFocus()
+    }
+
+    private fun ensureTts() {
+        if (tts != null) return
+        tts = TextToSpeech(appContext) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                tts?.language = Locale.US
+                tts?.setSpeechRate(settings.voiceRate.toFloat())
+                ttsReady = true
+                pendingSpeech.forEach { (text, id) ->
+                    tts?.speak(text, TextToSpeech.QUEUE_ADD, null, id)
+                }
+                pendingSpeech.clear()
+            }
+        }
     }
 
     private fun pump() {
-        val elapsed = clock.monotonicNow() - origin
-        val due = TimerCueScheduler.playable(TimerCueScheduler.due(schedule, elapsed, fired), elapsed)
-        due.forEach { cue ->
-            fired += cue.id
-            play(cue)
+        val finished = mutableListOf<TimerCueLane>()
+        lanes.forEach { (lane, state) ->
+            if (!state.running) return@forEach
+            val elapsed = clock.monotonicNow() - state.origin
+            val due = TimerCueScheduler.due(state.schedule, elapsed, state.fired)
+            val playable = TimerCueScheduler.playable(due, elapsed).map { it.id }.toSet()
+            due.forEach { cue ->
+                state.fired += cue.id
+                if (cue.id in playable) play(cue)
+            }
+            val last = state.schedule.lastOrNull()
+            if (last != null && elapsed > last.offset + 1.5) finished += lane
         }
-        val last = schedule.lastOrNull()
-        if (last != null && elapsed > last.offset + 1.5) stop()
+        finished.forEach { lanes.remove(it) }
+        if (lanes.values.none { it.running }) stopAll()
     }
 
     private fun play(cue: ScheduledTimerCue) {
@@ -88,7 +129,11 @@ internal class TimerCuePlayer(context: Context) {
         cue.tone?.let { playTone(it) }
         if (settings.voiceEnabled) {
             cue.speech?.takeIf { it.isNotBlank() }?.let { text ->
-                tts?.speak(text, TextToSpeech.QUEUE_ADD, null, cue.id)
+                if (ttsReady) {
+                    tts?.speak(text, TextToSpeech.QUEUE_ADD, null, cue.id)
+                } else {
+                    pendingSpeech += text to cue.id
+                }
             }
         }
     }

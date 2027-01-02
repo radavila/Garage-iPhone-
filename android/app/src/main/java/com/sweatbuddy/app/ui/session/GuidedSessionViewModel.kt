@@ -123,19 +123,27 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
             edit { GuidedSessionState.startWork(it, nowSeconds(), cueSettings.resolvedCountdownSeconds) }
             startTimedCues(set.durationSeconds ?: 0, cueSettings)
         } else {
+            if (progress.workEndsAt != null || progress.workCountdownEndsAt != null) {
+                cues?.stop(TimerCueLane.TIMED_SET)
+            }
             edit { GuidedSessionState.completeSet(it, current.methodology, nowSeconds()) }
         }
     }
 
-    fun toggleSet(slotId: String, setId: String) =
+    fun toggleSet(slotId: String, setId: String) {
+        val progress = _state.value?.draft?.let { GuidedSessionState.progress(it) }
+        if (progress?.workEndsAt != null || progress?.workCountdownEndsAt != null) {
+            cues?.stop(TimerCueLane.TIMED_SET)
+        }
         edit { GuidedSessionState.toggleSet(it, slotId, setId, methodology(), nowSeconds()) }
+    }
 
     fun skipRest() = edit { GuidedSessionState.skipRest(it) }
 
     fun adjustRest(delta: Int) = edit { GuidedSessionState.adjustRest(it, delta, methodology(), nowSeconds()) }
 
     fun stopWork() {
-        cues?.stop()
+        cues?.stop(TimerCueLane.TIMED_SET)
         edit { GuidedSessionState.stopWork(it) }
     }
 
@@ -156,10 +164,14 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
         player().start(
             com.sweatbuddy.app.domain.TimerCueScheduler.conditioningSchedule(started, cueSettings, 0),
             cueSettings,
+            lane = TimerCueLane.CONDITIONING,
         )
     }
 
-    fun goTo(index: Int) = edit { GuidedSessionState.goTo(it, index) }
+    fun goTo(index: Int) {
+        cues?.stop(TimerCueLane.TIMED_SET)
+        edit { GuidedSessionState.goTo(it, index) }
+    }
 
     fun setConditioning(run: ConditioningRun) = edit { it.copy(conditioning = run.copy(phase = com.sweatbuddy.app.domain.ConditioningPhase.IDLE)) }
 
@@ -187,6 +199,7 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
                 cueSettings.resolvedCountdownSeconds,
             ),
             cueSettings,
+            lane = TimerCueLane.CONDITIONING,
         )
     }
 
@@ -198,7 +211,7 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     fun finishConditioning() = edit { draft ->
         val run = draft.conditioning ?: return@edit draft
-        cues?.stop()
+        cues?.stop(TimerCueLane.CONDITIONING)
         draft.copy(conditioning = ConditioningTimer.finishForTime(run, nowSeconds()))
     }
 
@@ -209,7 +222,7 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
 
     fun stopConditioning() = edit { draft ->
         val run = draft.conditioning ?: return@edit draft
-        cues?.stop()
+        cues?.stop(TimerCueLane.CONDITIONING)
         draft.copy(conditioning = ConditioningTimer.stop(run, nowSeconds()))
     }
 
@@ -292,6 +305,7 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
         player().start(
             com.sweatbuddy.app.domain.TimerCueScheduler.timedSetSchedule(workSeconds, settings, countdownSeconds),
             settings,
+            lane = TimerCueLane.TIMED_SET,
         )
     }
 

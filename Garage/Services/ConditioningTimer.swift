@@ -244,7 +244,7 @@ enum ConditioningTimer {
         var event: ConditioningEvent = .none
         let epoch = now.timeIntervalSince1970
         var steps = 0
-        while steps < 64, let endsAt = next.phaseEndsAt, endsAt <= epoch, next.phase != .finished, next.phase != .scoring {
+        while steps < 4096, let endsAt = next.phaseEndsAt, endsAt <= epoch, next.phase != .finished, next.phase != .scoring {
             if next.phase == .countdown {
                 next = start(next, now: Date(timeIntervalSince1970: endsAt))
                 event = .phaseChanged
@@ -303,6 +303,10 @@ enum ConditioningTimer {
     static func stop(_ run: ConditioningRun, now: Date) -> ConditioningRun {
         guard run.isActive || run.phase == .scoring else { return run }
         var next = run
+        if next.phase == .countdown {
+            next.startedAt = now.timeIntervalSince1970
+            next.phaseStartedAt = now.timeIntervalSince1970
+        }
         if (next.mode == .intervals || next.mode == .stationRotation), next.phase == .work || next.phase == .rest {
             next.completedRounds = max(next.completedRounds, next.currentRound - (next.phase == .work ? 1 : 0))
         }

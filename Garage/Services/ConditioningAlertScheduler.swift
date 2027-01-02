@@ -55,6 +55,9 @@ enum ConditioningAlertScheduler {
     }
 
     private static func body(for run: ConditioningRun) -> String {
+        if run.phase == .countdown {
+            return "The clock starts now."
+        }
         switch run.mode {
         case .intervals:
             return run.phase == .work

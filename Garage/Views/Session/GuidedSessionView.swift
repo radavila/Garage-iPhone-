@@ -101,7 +101,7 @@ struct GuidedSessionView: View {
                             onSkipRest: { draft = GuidedSessionState.skipRest(draft) },
                             onStopWork: {
                                 draft = GuidedSessionState.stopWork(draft)
-                                TimerCuePlayer.shared.stop()
+                                TimerCuePlayer.shared.stop(.timedSet)
                             },
                             onSkipCountdown: { skipTimedCountdown() }
                         )
@@ -111,6 +111,9 @@ struct GuidedSessionView: View {
                             effortScale: effortScale,
                             plateProfile: plateProfiles[draft.slots[index].movementKey],
                             onToggleDone: { setId in
+                                if progress.workEndsAt != nil || progress.workCountdownEndsAt != nil {
+                                    TimerCuePlayer.shared.stop(.timedSet)
+                                }
                                 draft = GuidedSessionState.toggleSet(
                                     draft,
                                     slotId: draft.slots[index].id,
@@ -264,6 +267,7 @@ struct GuidedSessionView: View {
         HStack(spacing: 4) {
             ForEach(Array(draft.slots.enumerated()), id: \.element.id) { index, slot in
                 Button {
+                    TimerCuePlayer.shared.stop(.timedSet)
                     draft = GuidedSessionState.goTo(draft, slotIndex: index)
                 } label: {
                     Capsule()
@@ -364,14 +368,20 @@ struct GuidedSessionView: View {
                 .accessibilityLabel(primaryTitle)
             HStack {
                 Button {
-                    if let index = slotIndex { draft = GuidedSessionState.goTo(draft, slotIndex: index - 1) }
+                    if let index = slotIndex {
+                        TimerCuePlayer.shared.stop(.timedSet)
+                        draft = GuidedSessionState.goTo(draft, slotIndex: index - 1)
+                    }
                 } label: {
                     Label("Previous", systemImage: "chevron.left")
                 }
                 .disabled((slotIndex ?? 0) == 0)
                 Spacer()
                 Button {
-                    if let index = slotIndex { draft = GuidedSessionState.goTo(draft, slotIndex: index + 1) }
+                    if let index = slotIndex {
+                        TimerCuePlayer.shared.stop(.timedSet)
+                        draft = GuidedSessionState.goTo(draft, slotIndex: index + 1)
+                    }
                 } label: {
                     Label("Next slot", systemImage: "chevron.right")
                         .labelStyle(TrailingIconLabelStyle())
@@ -418,6 +428,9 @@ struct GuidedSessionView: View {
             draft = GuidedSessionState.startWork(draft, now: .now, countdownSeconds: cues.resolvedCountdownSeconds)
             startTimedCues(workSeconds: set.durationSeconds ?? 0, settings: cues)
             return
+        }
+        if progress.workEndsAt != nil || progress.workCountdownEndsAt != nil {
+            TimerCuePlayer.shared.stop(.timedSet)
         }
         draft = GuidedSessionState.completeSet(draft, methodology: methodology, now: .now)
     }
@@ -549,7 +562,8 @@ struct GuidedSessionView: View {
                     settings: cues,
                     countdownSeconds: cues.resolvedCountdownSeconds
                 ),
-                settings: cues
+                settings: cues,
+                lane: .conditioning
             )
         }
     }
@@ -561,7 +575,8 @@ struct GuidedSessionView: View {
         if let started = draft.conditioning {
             TimerCuePlayer.shared.start(
                 schedule: TimerCueScheduler.conditioningSchedule(run: started, settings: cues, countdownSeconds: 0),
-                settings: cues
+                settings: cues,
+                lane: .conditioning
             )
         }
     }
@@ -584,7 +599,8 @@ struct GuidedSessionView: View {
                 settings: settings,
                 countdownSeconds: countdownSeconds ?? settings.resolvedCountdownSeconds
             ),
-            settings: settings
+            settings: settings,
+            lane: .timedSet
         )
     }
 
@@ -601,7 +617,7 @@ struct GuidedSessionView: View {
     private func finishConditioning() {
         guard let run = draft.conditioning else { return }
         draft.conditioning = ConditioningTimer.finishForTime(run, now: .now)
-        TimerCuePlayer.shared.stop()
+        TimerCuePlayer.shared.stop(.conditioning)
         alert()
     }
 
@@ -614,7 +630,7 @@ struct GuidedSessionView: View {
     private func stopConditioning() {
         guard let run = draft.conditioning else { return }
         draft.conditioning = ConditioningTimer.stop(run, now: .now)
-        TimerCuePlayer.shared.stop()
+        TimerCuePlayer.shared.stop(.conditioning)
     }
 
     private func applyScreenshotTimerIfNeeded() {
