@@ -26,6 +26,18 @@ final class UserSettings {
     var limitationFlagKeys: String = ""
     /// Last-used Today scaling preset per gym (`gymId=preset` pairs). Empty means Rx. CloudKit-safe default.
     var scalingPresetByGym: String = ""
+    /// Start countdown before conditioning timers and timed sets. Default on.
+    var timerCountdownEnabled: Bool = true
+    /// Countdown length in seconds. 5 or 10. Default 10.
+    var timerCountdownSeconds: Int = 10
+    /// Interval and countdown beeps. Default on.
+    var timerBeepsEnabled: Bool = true
+    /// Spoken cues for intervals and station rotation. Default on.
+    var timerVoiceEnabled: Bool = true
+    /// Speech rate. 0.5 matches the system default.
+    var timerVoiceRate: Double = 0.5
+    /// When true, cues stay quiet while the silent switch is on.
+    var timerRespectSilentSwitch: Bool = false
     var updatedAt: Date
 
     init(

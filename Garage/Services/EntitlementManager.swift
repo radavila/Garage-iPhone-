@@ -14,6 +14,7 @@ final class EntitlementManager: ObservableObject {
     @Published private(set) var isBusy = false
 
     private let cache: EntitlementCaching
+    private var didStart = false
     private var updatesTask: Task<Void, Never>?
     private let now: () -> Date
 
@@ -35,10 +36,18 @@ final class EntitlementManager: ObservableObject {
     }
 
     func start() {
-        guard updatesTask == nil else { return }
-        updatesTask = Task { [weak self] in
-            for await update in Transaction.updates {
-                await self?.handle(transactionResult: update)
+        guard !didStart else { return }
+        didStart = true
+        // Hosted XCTest owns StoreKit Testing through SKTestSession. Listening to
+        // Transaction.updates here finishes those transactions and races the suite.
+        // Still refresh once so a leftover paid cache cannot leak into free-install tests.
+        let env = ProcessInfo.processInfo.environment
+        let hostingTests = env["XCTestConfigurationFilePath"] != nil || env["XCTestBundlePath"] != nil
+        if !hostingTests {
+            updatesTask = Task { [weak self] in
+                for await update in Transaction.updates {
+                    await self?.handle(transactionResult: update)
+                }
             }
         }
         Task { await refresh() }

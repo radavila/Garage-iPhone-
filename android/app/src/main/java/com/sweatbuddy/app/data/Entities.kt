@@ -68,6 +68,12 @@ data class UserSettingsEntity(
     val limitationFlagKeys: String = "",
     /** Last-used Today scaling preset per gym (`gymId=preset` pairs). Empty means Rx. */
     val scalingPresetByGym: String = "",
+    val timerCountdownEnabled: Boolean = true,
+    val timerCountdownSeconds: Int = 10,
+    val timerBeepsEnabled: Boolean = true,
+    val timerVoiceEnabled: Boolean = true,
+    val timerVoiceRate: Double = 1.0,
+    val timerRespectSilentSwitch: Boolean = false,
 ) {
     val methodology: TrainingMethodology get() = TrainingMethodology.from(methodologyKey)
     val fitnessLevel: FitnessLevel get() = FitnessLevel.from(fitnessLevelKey)
@@ -76,6 +82,15 @@ data class UserSettingsEntity(
     val effortScale: EffortScale get() = EffortScale.from(effortScaleKey)
     val limitationFlags: Set<com.sweatbuddy.app.domain.LimitationFlag>
         get() = com.sweatbuddy.app.domain.LimitationFlag.parse(limitationFlagKeys)
+    val timerCueSettings: com.sweatbuddy.app.domain.TimerCueSettings
+        get() = com.sweatbuddy.app.domain.TimerCueSettings(
+            countdownEnabled = timerCountdownEnabled,
+            countdownSeconds = timerCountdownSeconds,
+            beepsEnabled = timerBeepsEnabled,
+            voiceEnabled = timerVoiceEnabled,
+            voiceRate = timerVoiceRate,
+            respectSilentSwitch = timerRespectSilentSwitch,
+        ).clamped()
 }
 
 @Entity(tableName = "workouts")

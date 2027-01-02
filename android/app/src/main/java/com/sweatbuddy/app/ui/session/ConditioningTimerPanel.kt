@@ -47,6 +47,7 @@ internal fun ConditioningTimerPanel(
     onUnlock: () -> Unit,
     onChange: (ConditioningRun) -> Unit,
     onStart: () -> Unit,
+    onSkipCountdown: () -> Unit = {},
     onRoundDone: () -> Unit,
     onFinish: () -> Unit,
     onPartialReps: (Int) -> Unit,
@@ -76,7 +77,20 @@ internal fun ConditioningTimerPanel(
                     modifier = Modifier
                         .border(1.dp, if (selected) SweatColors.accent else SweatColors.controlBorder, RoundedCornerShape(50))
                         .background(if (selected) SweatColors.accent else Color.Transparent, RoundedCornerShape(50))
-                        .clickable { onChange(run.copy(mode = mode, phase = ConditioningPhase.IDLE)) }
+                        .clickable {
+                            val next = run.copy(mode = mode, phase = ConditioningPhase.IDLE)
+                            onChange(
+                                if (mode == ConditioningMode.STATION_ROTATION) {
+                                    next.copy(
+                                        workSeconds = ConditioningTimer.STATION_WORK_SECONDS,
+                                        restSeconds = ConditioningTimer.STATION_REST_SECONDS,
+                                        rounds = ConditioningTimer.STATION_DEFAULT_ROUNDS,
+                                    )
+                                } else {
+                                    next
+                                },
+                            )
+                        }
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                 )
             }
@@ -100,15 +114,53 @@ internal fun ConditioningTimerPanel(
                     color = SweatColors.secondaryText,
                     fontSize = 13.sp,
                 )
+                ConditioningMode.STATION_ROTATION -> {
+                    Text(
+                        "One minute per station, then rotate. Rest one minute between rounds. Station names come from this session.",
+                        color = SweatColors.secondaryText,
+                        fontSize = 13.sp,
+                    )
+                    Stepper("Rounds ${run.rounds}") { delta ->
+                        onChange(
+                            run.copy(
+                                mode = ConditioningMode.STATION_ROTATION,
+                                workSeconds = ConditioningTimer.STATION_WORK_SECONDS,
+                                restSeconds = ConditioningTimer.STATION_REST_SECONDS,
+                                rounds = ConditioningTimer.clampedRounds(run.rounds + delta),
+                            ),
+                        )
+                    }
+                }
             }
             PrimaryButton("Start timer", "conditioning-start", onStart)
         } else {
-            Text(
-                SetNumberFormat.clock(ConditioningTimer.displaySeconds(run, now)),
-                style = SweatType.timerActive,
-                modifier = Modifier.fillMaxWidth().testTag("conditioning-clock"),
-                textAlign = TextAlign.Center,
-            )
+            if (run.phase == ConditioningPhase.COUNTDOWN) {
+                Text("GET READY", color = SweatColors.mutedText, style = SweatType.eyebrow, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                Text(
+                    "${ConditioningTimer.displaySeconds(run, now)}",
+                    style = SweatType.timerActive.copy(fontSize = 96.sp),
+                    modifier = Modifier.fillMaxWidth().clickable(onClick = onSkipCountdown).testTag("conditioning-countdown"),
+                    textAlign = TextAlign.Center,
+                )
+                Text("Tap to skip", color = SweatColors.mutedText, fontSize = 13.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+            } else {
+                Text(
+                    SetNumberFormat.clock(ConditioningTimer.displaySeconds(run, now)),
+                    style = SweatType.timerActive,
+                    color = if (run.phase == ConditioningPhase.REST) SweatColors.secondaryText else SweatColors.accentBright,
+                    modifier = Modifier.fillMaxWidth().testTag("conditioning-clock"),
+                    textAlign = TextAlign.Center,
+                )
+            }
+            if (run.mode == ConditioningMode.STATION_ROTATION && run.phase == ConditioningPhase.WORK) {
+                Text(
+                    run.currentStationName,
+                    color = SweatColors.accentBright,
+                    fontSize = 22.sp,
+                    modifier = Modifier.fillMaxWidth().testTag("conditioning-station"),
+                    textAlign = TextAlign.Center,
+                )
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
                 val done = run.completedRounds
                 repeat(ConditioningTimer.dotCount(run)) { index ->

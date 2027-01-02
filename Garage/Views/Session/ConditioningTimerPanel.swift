@@ -8,6 +8,7 @@ struct ConditioningTimerPanel: View {
     var now: Date
     var onChangeSetup: (ConditioningRun) -> Void
     var onStart: () -> Void
+    var onSkipCountdown: () -> Void
     var onRoundDone: () -> Void
     var onFinish: () -> Void
     var onPartialReps: (Int) -> Void
@@ -15,6 +16,7 @@ struct ConditioningTimerPanel: View {
     var onUnlock: () -> Void
 
     @State private var repsText = ""
+    @State private var flash = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -30,7 +32,22 @@ struct ConditioningTimerPanel: View {
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .garageCard()
+        .overlay(
+            RoundedRectangle(cornerRadius: GarageTheme.cardRadius, style: .continuous)
+                .fill(flashFill)
+                .opacity(flash ? 0.28 : 0)
+                .allowsHitTesting(false)
+        )
         .accessibilityIdentifier("conditioning-timer")
+        .onChange(of: run.phase) { _, _ in
+            flash = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { flash = false }
+        }
+        .onChange(of: run.stationIndex) { _, _ in
+            guard run.mode == .stationRotation, run.phase == .work else { return }
+            flash = true
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) { flash = false }
+        }
     }
 
     private var setup: some View {
@@ -50,6 +67,19 @@ struct ConditioningTimerPanel: View {
                 }
                 stepper("Rounds", value: run.rounds, suffix: "") { delta in
                     var next = run
+                    next.rounds = ConditioningTimer.clampedRounds(run.rounds + delta)
+                    onChangeSetup(next)
+                }
+            case .stationRotation:
+                Text("One minute per station, then rotate. Rest one minute between rounds. Station names come from this session.")
+                    .font(GarageTheme.body(13))
+                    .foregroundStyle(GarageTheme.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                stepper("Rounds", value: run.rounds, suffix: "") { delta in
+                    var next = run
+                    next.mode = .stationRotation
+                    next.workSeconds = ConditioningTimer.stationWorkSeconds
+                    next.restSeconds = ConditioningTimer.stationRestSeconds
                     next.rounds = ConditioningTimer.clampedRounds(run.rounds + delta)
                     onChangeSetup(next)
                 }
@@ -75,12 +105,33 @@ struct ConditioningTimerPanel: View {
             Text(phaseLabel)
                 .font(GarageTheme.eyebrow(12))
                 .tracking(1.2)
-                .foregroundStyle(GarageTheme.mutedText)
-            Text(SetNumberFormat.clock(ConditioningTimer.displaySeconds(run, now: now)))
-                .font(GarageTheme.timer(74))
-                .foregroundStyle(GarageTheme.primaryText)
-                .accessibilityLabel("\(run.mode.label), \(SetNumberFormat.clock(ConditioningTimer.displaySeconds(run, now: now)))")
-                .accessibilityIdentifier("conditioning-clock")
+                .foregroundStyle(phaseColor)
+            if run.phase == .countdown {
+                Button(action: onSkipCountdown) {
+                    Text("\(ConditioningTimer.displaySeconds(run, now: now))")
+                        .font(GarageTheme.timer(96))
+                        .foregroundStyle(GarageTheme.primaryText)
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Start countdown, \(ConditioningTimer.displaySeconds(run, now: now)) seconds. Tap to skip.")
+                .accessibilityIdentifier("conditioning-countdown")
+                Text("Tap to skip")
+                    .font(GarageTheme.body(13))
+                    .foregroundStyle(GarageTheme.mutedText)
+            } else {
+                Text(SetNumberFormat.clock(ConditioningTimer.displaySeconds(run, now: now)))
+                    .font(GarageTheme.timer(74))
+                    .foregroundStyle(phaseColor)
+                    .accessibilityLabel("\(run.mode.label), \(SetNumberFormat.clock(ConditioningTimer.displaySeconds(run, now: now)))")
+                    .accessibilityIdentifier("conditioning-clock")
+            }
+            if run.mode == .stationRotation, run.phase == .work {
+                Text(run.currentStationName)
+                    .font(GarageTheme.display(22))
+                    .foregroundStyle(GarageTheme.accentBright)
+                    .accessibilityIdentifier("conditioning-station")
+            }
             roundDots
             if run.showsRoundDone {
                 Button(action: onRoundDone) {
@@ -126,6 +177,11 @@ struct ConditioningTimerPanel: View {
                 Button {
                     var next = run
                     next.mode = mode
+                    if mode == .stationRotation {
+                        next.workSeconds = ConditioningTimer.stationWorkSeconds
+                        next.restSeconds = ConditioningTimer.stationRestSeconds
+                        next.rounds = ConditioningTimer.stationDefaultRounds
+                    }
                     onChangeSetup(next)
                 } label: {
                     Text(mode.label)
@@ -184,7 +240,12 @@ struct ConditioningTimerPanel: View {
 
     private var phaseLabel: String {
         switch run.phase {
-        case .work: return "WORK · ROUND \(run.currentRound)"
+        case .countdown: return "GET READY"
+        case .work:
+            if run.mode == .stationRotation {
+                return "STATION · ROUND \(run.currentRound)"
+            }
+            return "WORK · ROUND \(run.currentRound)"
         case .rest: return "REST · ROUND \(run.currentRound)"
         case .running:
             return run.mode == .forTime ? "FOR TIME" : "AS MANY ROUNDS AS POSSIBLE"
@@ -192,6 +253,18 @@ struct ConditioningTimerPanel: View {
         case .finished: return "SAVED"
         case .idle: return run.mode.label.uppercased()
         }
+    }
+
+    private var phaseColor: Color {
+        switch run.phase {
+        case .work, .running: return GarageTheme.accentBright
+        case .rest: return GarageTheme.secondaryText
+        default: return GarageTheme.primaryText
+        }
+    }
+
+    private var flashFill: Color {
+        run.phase == .rest ? GarageTheme.raisedFill : GarageTheme.accent
     }
 
     private func stepper(_ title: String, value: Int, suffix: String, onDelta: @escaping (Int) -> Void) -> some View {

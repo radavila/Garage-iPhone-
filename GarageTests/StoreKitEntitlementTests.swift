@@ -38,7 +38,7 @@ final class StoreKitEntitlementTests: XCTestCase {
     func testMonthlyPurchaseUnlocksPaid() async throws {
         try await buy(SweatBuddyProduct.monthly.rawValue)
         let manager = makeManager()
-        await manager.refresh()
+        await refresh(manager) { $0.isPaid && !$0.snapshot.hasLifetime }
         XCTAssertFalse(session.allTransactions().isEmpty)
         XCTAssertTrue(manager.isPaid, snapshotMessage(manager))
         XCTAssertTrue(manager.canUse(.progress))
@@ -50,7 +50,7 @@ final class StoreKitEntitlementTests: XCTestCase {
         try session.expireSubscription(productIdentifier: SweatBuddyProduct.monthly.rawValue)
         try await buy(SweatBuddyProduct.lifetime.rawValue)
         let manager = makeManager()
-        await manager.refresh()
+        await refresh(manager) { $0.snapshot.hasLifetime && $0.isPaid }
         XCTAssertTrue(manager.snapshot.hasLifetime, snapshotMessage(manager))
         XCTAssertTrue(manager.isPaid)
     }
@@ -60,7 +60,7 @@ final class StoreKitEntitlementTests: XCTestCase {
         try await buy(SweatBuddyProduct.monthly.rawValue)
         try session.expireSubscription(productIdentifier: SweatBuddyProduct.monthly.rawValue)
         let manager = makeManager()
-        await manager.refresh()
+        await refresh(manager) { !$0.isPaid }
         XCTAssertFalse(manager.isPaid, snapshotMessage(manager))
         XCTAssertFalse(manager.canUse(.progress))
     }
@@ -71,7 +71,7 @@ final class StoreKitEntitlementTests: XCTestCase {
         try await buy(SweatBuddyProduct.monthly.rawValue)
         try session.forceRenewalOfSubscription(productIdentifier: SweatBuddyProduct.monthly.rawValue)
         let manager = makeManager()
-        await manager.refresh()
+        await refresh(manager) { $0.isPaid }
         XCTAssertTrue(manager.isPaid, snapshotMessage(manager))
     }
 
@@ -79,7 +79,7 @@ final class StoreKitEntitlementTests: XCTestCase {
         try await buy(SweatBuddyProduct.lifetime.rawValue)
         let cache = MemoryEntitlementCache()
         let manager = EntitlementManager(cache: cache, startStore: false)
-        await manager.refresh()
+        await refresh(manager) { $0.snapshot.hasLifetime && $0.isPaid }
         XCTAssertTrue(manager.snapshot.hasLifetime, snapshotMessage(manager))
         XCTAssertTrue(manager.isPaid)
         XCTAssertEqual(cache.load()?.hasLifetime, true)
@@ -102,6 +102,17 @@ final class StoreKitEntitlementTests: XCTestCase {
 
     private func buy(_ productID: String) async throws {
         try await session.buyProduct(identifier: productID)
+    }
+
+    /// StoreKit Testing on this simulator can lag `Transaction.currentEntitlements`
+    /// by a beat after `SKTestSession` records the purchase or expiry.
+    private func refresh(_ manager: EntitlementManager, until matches: (EntitlementManager) -> Bool) async {
+        for _ in 0..<20 {
+            await manager.refresh()
+            if matches(manager) { return }
+            try? await Task.sleep(for: .milliseconds(50))
+        }
+        await manager.refresh()
     }
 
     private func makeManager() -> EntitlementManager {

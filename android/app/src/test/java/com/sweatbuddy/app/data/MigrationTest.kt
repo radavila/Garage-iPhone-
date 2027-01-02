@@ -253,6 +253,37 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate9To10AddsTimerCueDefaults() {
+        helper.createDatabase(DB_NAME_9_10, 1).use { db -> insertVersion1Rows(db) }
+        helper.runMigrationsAndValidate(
+            DB_NAME_9_10,
+            9,
+            true,
+            AppDatabase.MIGRATION_1_2,
+            AppDatabase.MIGRATION_2_3,
+            AppDatabase.MIGRATION_3_4,
+            AppDatabase.MIGRATION_4_5,
+            AppDatabase.MIGRATION_5_6,
+            AppDatabase.MIGRATION_6_7,
+            AppDatabase.MIGRATION_7_8,
+            AppDatabase.MIGRATION_8_9,
+        ).close()
+
+        val db = helper.runMigrationsAndValidate(DB_NAME_9_10, 10, true, AppDatabase.MIGRATION_9_10)
+        db.query(
+            "SELECT timerCountdownEnabled, timerCountdownSeconds, timerBeepsEnabled, timerVoiceEnabled, timerRespectSilentSwitch FROM user_settings WHERE id = 'default'",
+        ).use { cursor ->
+            cursor.moveToFirst()
+            assertEquals(1, cursor.getInt(0))
+            assertEquals(10, cursor.getInt(1))
+            assertEquals(1, cursor.getInt(2))
+            assertEquals(1, cursor.getInt(3))
+            assertEquals(0, cursor.getInt(4))
+        }
+        db.close()
+    }
+
+    @Test
     fun version1DatabaseOpensOnLatestThroughAllMigrations() {
         helper.createDatabase(LATEST_DB_NAME, 1).use { db -> insertVersion1Rows(db) }
 
@@ -306,6 +337,7 @@ class MigrationTest {
         const val DB_NAME_6_7 = "migration-6-7-test.db"
         const val DB_NAME_7_8 = "migration-7-8-test.db"
         const val DB_NAME_8_9 = "migration-8-9-test.db"
+        const val DB_NAME_9_10 = "migration-9-10-test.db"
         const val LATEST_DB_NAME = "migration-latest-test.db"
     }
 }

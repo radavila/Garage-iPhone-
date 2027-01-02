@@ -29,11 +29,13 @@ data class GuidedProgress(
     val restTotalSeconds: Int? = null,
     /** Epoch seconds when the running work timer ends (timed sets and duration blocks). */
     val workEndsAt: Double? = null,
+    /** Epoch seconds when the timed-set start countdown ends. */
+    val workCountdownEndsAt: Double? = null,
     /** Rest per slot id after a ±15 s change during the session. */
     val restSecondsBySlot: Map<String, Int> = emptyMap(),
 )
 
-enum class GuidedEvent { NONE, REST_ENDED, WORK_ENDED }
+enum class GuidedEvent { NONE, REST_ENDED, WORK_ENDED, COUNTDOWN_ENDED }
 
 /**
  * Pure state machine for guided sessions: current slot, next open set, work or rest, and rest end. Every change
@@ -143,25 +145,52 @@ object GuidedSessionState {
     }
 
     /** Starts the work timer for a timed set or duration block. Ends any rest. */
-    fun startWork(draft: LogDraft, now: Double): LogDraft {
+    fun startWork(draft: LogDraft, now: Double, countdownSeconds: Int = 0): LogDraft {
         val next = start(draft)
         val slotIndex = currentSlotIndex(next) ?: return next
         val setIndex = currentSetIndex(next) ?: return next
         val set = next.slots[slotIndex].sets[setIndex]
         val seconds = set.durationSeconds ?: return next
         if (seconds <= 0 || set.kind != SetKind.TIME) return next
+        val countdown = if (countdownSeconds == 5 || countdownSeconds == 10) countdownSeconds else 0
         return next.withProgress {
-            it.copy(restEndsAt = null, restTotalSeconds = null, phase = GuidedPhase.WORK, workEndsAt = now + seconds)
+            if (countdown > 0) {
+                it.copy(
+                    restEndsAt = null,
+                    restTotalSeconds = null,
+                    phase = GuidedPhase.WORK,
+                    workEndsAt = null,
+                    workCountdownEndsAt = now + countdown,
+                )
+            } else {
+                it.copy(
+                    restEndsAt = null,
+                    restTotalSeconds = null,
+                    phase = GuidedPhase.WORK,
+                    workEndsAt = now + seconds,
+                    workCountdownEndsAt = null,
+                )
+            }
         }
     }
 
-    fun stopWork(draft: LogDraft): LogDraft = start(draft).withProgress { it.copy(workEndsAt = null) }
+    fun skipWorkCountdown(draft: LogDraft, now: Double): LogDraft {
+        val next = start(draft)
+        if (next.guided?.workCountdownEndsAt == null) return next
+        val slotIndex = currentSlotIndex(next) ?: return next
+        val setIndex = currentSetIndex(next) ?: return next
+        val seconds = next.slots[slotIndex].sets[setIndex].durationSeconds ?: return next
+        if (seconds <= 0) return next
+        return next.withProgress { it.copy(workCountdownEndsAt = null, workEndsAt = now + seconds) }
+    }
+
+    fun stopWork(draft: LogDraft): LogDraft = start(draft).withProgress { it.copy(workEndsAt = null, workCountdownEndsAt = null) }
 
     /** Moves to a slot. A running rest keeps counting; a running work timer stops. */
     fun goTo(draft: LogDraft, slotIndex: Int): LogDraft {
         val next = start(draft)
         if (next.slots.isEmpty()) return next
-        return next.withProgress { it.copy(slotIndex = slotIndex.coerceIn(0, next.slots.size - 1), workEndsAt = null) }
+        return next.withProgress { it.copy(slotIndex = slotIndex.coerceIn(0, next.slots.size - 1), workEndsAt = null, workCountdownEndsAt = null) }
     }
 
     /** Ends rest or completes a timed set when its time is up. */
@@ -170,6 +199,15 @@ object GuidedSessionState {
         val restEndsAt = progress.restEndsAt
         if (progress.phase == GuidedPhase.REST && restEndsAt != null && restEndsAt <= now) {
             return skipRest(draft) to GuidedEvent.REST_ENDED
+        }
+        val countdownEnds = progress.workCountdownEndsAt
+        if (countdownEnds != null && countdownEnds <= now) {
+            val started = skipWorkCountdown(draft, countdownEnds)
+            val workEndsAt = started.guided?.workEndsAt
+            if (workEndsAt != null && workEndsAt <= now) {
+                return completeSet(started, methodology, now) to GuidedEvent.WORK_ENDED
+            }
+            return started to GuidedEvent.COUNTDOWN_ENDED
         }
         val workEndsAt = progress.workEndsAt
         if (workEndsAt != null && workEndsAt <= now) {
@@ -185,7 +223,7 @@ object GuidedSessionState {
     }
 
     private fun markDone(draft: LogDraft, slotIndex: Int, setIndex: Int, methodology: TrainingMethodology, now: Double): LogDraft {
-        val next = draft.updateSet(slotIndex, setIndex) { it.copy(isCompleted = true) }.withProgress { it.copy(workEndsAt = null) }
+        val next = draft.updateSet(slotIndex, setIndex) { it.copy(isCompleted = true) }.withProgress { it.copy(workEndsAt = null, workCountdownEndsAt = null) }
         if (isFinished(next)) {
             return next.withProgress {
                 it.copy(slotIndex = slotIndex, phase = GuidedPhase.FINISHED, restEndsAt = null, restTotalSeconds = null)

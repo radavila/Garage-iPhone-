@@ -77,6 +77,7 @@ struct GuidedSessionView: View {
                             draft.conditioning = copy
                         },
                         onStart: { startConditioning() },
+                        onSkipCountdown: { skipConditioningCountdown() },
                         onRoundDone: { roundDoneConditioning() },
                         onFinish: { finishConditioning() },
                         onPartialReps: { reps in savePartialReps(reps) },
@@ -98,7 +99,11 @@ struct GuidedSessionView: View {
                                 draft = GuidedSessionState.adjustRest(draft, by: delta, methodology: methodology, now: .now)
                             },
                             onSkipRest: { draft = GuidedSessionState.skipRest(draft) },
-                            onStopWork: { draft = GuidedSessionState.stopWork(draft) }
+                            onStopWork: {
+                                draft = GuidedSessionState.stopWork(draft)
+                                TimerCuePlayer.shared.stop(.timedSet)
+                            },
+                            onSkipCountdown: { skipTimedCountdown() }
                         )
                         SlotLogCard(
                             slot: $draft.slots[index],
@@ -106,6 +111,10 @@ struct GuidedSessionView: View {
                             effortScale: effortScale,
                             plateProfile: plateProfiles[draft.slots[index].movementKey],
                             onToggleDone: { setId in
+                                let completingCurrent = GuidedSessionState.currentSlot(draft)?.sets.first(where: { $0.id == setId })?.isCompleted == false
+                                if completingCurrent, progress.workEndsAt != nil || progress.workCountdownEndsAt != nil {
+                                    TimerCuePlayer.shared.stop(.timedSet)
+                                }
                                 draft = GuidedSessionState.toggleSet(
                                     draft,
                                     slotId: draft.slots[index].id,
@@ -142,6 +151,7 @@ struct GuidedSessionView: View {
         }
         .onDisappear {
             UIApplication.shared.isIdleTimerDisabled = false
+            TimerCuePlayer.shared.stop()
         }
         .onReceive(ticker) { date in
             now = date
@@ -258,6 +268,7 @@ struct GuidedSessionView: View {
         HStack(spacing: 4) {
             ForEach(Array(draft.slots.enumerated()), id: \.element.id) { index, slot in
                 Button {
+                    TimerCuePlayer.shared.stop(.timedSet)
                     draft = GuidedSessionState.goTo(draft, slotIndex: index)
                 } label: {
                     Capsule()
@@ -358,14 +369,20 @@ struct GuidedSessionView: View {
                 .accessibilityLabel(primaryTitle)
             HStack {
                 Button {
-                    if let index = slotIndex { draft = GuidedSessionState.goTo(draft, slotIndex: index - 1) }
+                    if let index = slotIndex {
+                        TimerCuePlayer.shared.stop(.timedSet)
+                        draft = GuidedSessionState.goTo(draft, slotIndex: index - 1)
+                    }
                 } label: {
                     Label("Previous", systemImage: "chevron.left")
                 }
                 .disabled((slotIndex ?? 0) == 0)
                 Spacer()
                 Button {
-                    if let index = slotIndex { draft = GuidedSessionState.goTo(draft, slotIndex: index + 1) }
+                    if let index = slotIndex {
+                        TimerCuePlayer.shared.stop(.timedSet)
+                        draft = GuidedSessionState.goTo(draft, slotIndex: index + 1)
+                    }
                 } label: {
                     Label("Next slot", systemImage: "chevron.right")
                         .labelStyle(TrailingIconLabelStyle())
@@ -392,7 +409,9 @@ struct GuidedSessionView: View {
         guard let index = slotIndex, let setIndex = GuidedSessionState.currentSetIndex(draft) else { return "Next slot" }
         let set = draft.slots[index].sets[setIndex]
         let count = draft.slots[index].sets.count
-        if progress.workEndsAt != nil { return "Done · set \(setIndex + 1) of \(count)" }
+        if progress.workEndsAt != nil || progress.workCountdownEndsAt != nil {
+            return "Done · set \(setIndex + 1) of \(count)"
+        }
         if set.kind == .time, let seconds = set.durationSeconds, seconds > 0 {
             return "Start \(SetNumberFormat.clock(seconds)) · set \(setIndex + 1) of \(count)"
         }
@@ -404,9 +423,15 @@ struct GuidedSessionView: View {
             openLog()
             return
         }
-        if let set = currentSet, set.kind == .time, (set.durationSeconds ?? 0) > 0, progress.workEndsAt == nil {
-            draft = GuidedSessionState.startWork(draft, now: .now)
+        if let set = currentSet, set.kind == .time, (set.durationSeconds ?? 0) > 0,
+           progress.workEndsAt == nil, progress.workCountdownEndsAt == nil {
+            let cues = timerCues
+            draft = GuidedSessionState.startWork(draft, now: .now, countdownSeconds: cues.resolvedCountdownSeconds)
+            startTimedCues(workSeconds: set.durationSeconds ?? 0, settings: cues)
             return
+        }
+        if progress.workEndsAt != nil || progress.workCountdownEndsAt != nil {
+            TimerCuePlayer.shared.stop(.timedSet)
         }
         draft = GuidedSessionState.completeSet(draft, methodology: methodology, now: .now)
     }
@@ -489,7 +514,11 @@ struct GuidedSessionView: View {
         let (next, event) = GuidedSessionState.tick(draft, methodology: methodology, now: date)
         guard event != .none else { return }
         draft = next
-        alert()
+        if event == .countdownEnded {
+            UIAccessibility.post(notification: .announcement, argument: "Go")
+        } else {
+            alert()
+        }
     }
 
     private func tickConditioning(now date: Date) {
@@ -517,9 +546,63 @@ struct GuidedSessionView: View {
             _ = entitlements.request(.conditioningTimers)
             return
         }
-        draft.conditioning = ConditioningTimer.start(draft.conditioning ?? ConditioningRun(), now: .now)
+        var run = draft.conditioning ?? ConditioningRun()
+        if run.mode == .stationRotation {
+            run.stationNames = draft.slots.map(\.movementName)
+            run.workSeconds = ConditioningTimer.stationWorkSeconds
+            run.restSeconds = ConditioningTimer.stationRestSeconds
+        }
+        let cues = timerCues
+        draft.conditioning = ConditioningTimer.begin(run, now: .now, countdownSeconds: cues.resolvedCountdownSeconds)
         lastCueSecond = -1
         UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+        if let started = draft.conditioning {
+            TimerCuePlayer.shared.start(
+                schedule: TimerCueScheduler.conditioningSchedule(
+                    run: started,
+                    settings: cues,
+                    countdownSeconds: cues.resolvedCountdownSeconds
+                ),
+                settings: cues,
+                lane: .conditioning
+            )
+        }
+    }
+
+    private func skipConditioningCountdown() {
+        guard let run = draft.conditioning, run.phase == .countdown else { return }
+        draft.conditioning = ConditioningTimer.skipCountdown(run, now: .now)
+        let cues = timerCues
+        if let started = draft.conditioning {
+            TimerCuePlayer.shared.start(
+                schedule: TimerCueScheduler.conditioningSchedule(run: started, settings: cues, countdownSeconds: 0),
+                settings: cues,
+                lane: .conditioning
+            )
+        }
+    }
+
+    private func skipTimedCountdown() {
+        draft = GuidedSessionState.skipWorkCountdown(draft, now: .now)
+        if let seconds = currentSet?.durationSeconds {
+            startTimedCues(workSeconds: seconds, settings: timerCues, countdownSeconds: 0)
+        }
+    }
+
+    private var timerCues: TimerCueSettings {
+        settingsRows.first?.timerCueSettings ?? .default
+    }
+
+    private func startTimedCues(workSeconds: Int, settings: TimerCueSettings, countdownSeconds: Int? = nil) {
+        TimerCuePlayer.shared.start(
+            schedule: TimerCueScheduler.timedSetSchedule(
+                workSeconds: workSeconds,
+                settings: settings,
+                countdownSeconds: countdownSeconds ?? settings.resolvedCountdownSeconds
+            ),
+            settings: settings,
+            lane: .timedSet
+        )
     }
 
     private func roundDoneConditioning() {
@@ -535,6 +618,7 @@ struct GuidedSessionView: View {
     private func finishConditioning() {
         guard let run = draft.conditioning else { return }
         draft.conditioning = ConditioningTimer.finishForTime(run, now: .now)
+        TimerCuePlayer.shared.stop(.conditioning)
         alert()
     }
 
@@ -547,10 +631,29 @@ struct GuidedSessionView: View {
     private func stopConditioning() {
         guard let run = draft.conditioning else { return }
         draft.conditioning = ConditioningTimer.stop(run, now: .now)
+        TimerCuePlayer.shared.stop(.conditioning)
     }
 
     private func applyScreenshotTimerIfNeeded() {
         #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("-GarageTimerCountdown") {
+            if draft.conditioning?.phase != .countdown {
+                draft.conditioning = ConditioningTimer.begin(
+                    ConditioningRun(mode: .intervals, workSeconds: 40, restSeconds: 20, rounds: 8),
+                    now: .now,
+                    countdownSeconds: 10
+                )
+            }
+            return
+        }
+        if ProcessInfo.processInfo.arguments.contains("-GarageStationRotation") {
+            if draft.conditioning?.isActive != true {
+                var run = ConditioningRun(mode: .stationRotation, rounds: 3)
+                run.stationNames = draft.slots.map(\.movementName)
+                draft.conditioning = ConditioningTimer.start(run, now: .now)
+            }
+            return
+        }
         guard ProcessInfo.processInfo.arguments.contains("-GarageConditioningTimer") else { return }
         if draft.conditioning?.isActive != true {
             draft.conditioning = ConditioningTimer.start(

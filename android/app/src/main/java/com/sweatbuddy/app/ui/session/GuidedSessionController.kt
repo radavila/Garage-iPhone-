@@ -39,7 +39,14 @@ class GuidedSessionController(
         } else {
             GuidedNotifier.cancelRestEnd(context)
         }
-        val conditioningEnd = content.conditioningEndsAtMillis
+        var published = draft
+        var conditioningEnd = content.conditioningEndsAtMillis
+        val run = published.conditioning
+        if (run != null && run.isActive && conditioningEnd != null && conditioningEnd <= clock() * 1000) {
+            val tick = com.sweatbuddy.app.domain.ConditioningTimer.tick(run, clock())
+            published = published.copy(conditioning = tick.run)
+            conditioningEnd = published.conditioning?.phaseEndsAt?.let { (it * 1000).toLong() }
+        }
         if (conditioningEnd != null && conditioningEnd > clock() * 1000) {
             GuidedNotifier.scheduleConditioningEnd(context, workoutId, conditioningEnd)
         } else {

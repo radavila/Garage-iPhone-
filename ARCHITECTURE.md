@@ -58,7 +58,9 @@ Shared rules (Swift in `Garage/Services/SetEntry.swift`, `SetLoggingRules.swift`
 
 ## Conditioning timers
 
-`ConditioningTimer` (Kotlin `domain/ConditioningTimer.kt`) is a pure state machine for intervals, as many rounds as possible, and for time. The run lives on `LogDraft.conditioning`. Paid access uses `EntitlementManager.canUse(.conditioningTimers)`. Finish copies mode + score onto `SessionResult` (`conditioningMode`, `conditioningScore`, `conditioningJSON`). The Live Activity shows the clock with `timerInterval` and **Round done**; interval rounds catch up when the app runs again. Watch mirrors `WatchWorkoutPayload.conditioning`. Android keeps the ongoing guided notification with a chronometer and **Round done**. Room schema 8 adds the score columns.
+`ConditioningTimer` (Kotlin `domain/ConditioningTimer.kt`) is a pure state machine for intervals, as many rounds as possible, for time, and station rotation. The run lives on `LogDraft.conditioning`. Paid access uses `EntitlementManager.canUse(.conditioningTimers)`. Finish copies mode + score onto `SessionResult` (`conditioningMode`, `conditioningScore`, `conditioningJSON`). The Live Activity shows the clock with `timerInterval` and **Round done**; interval rounds catch up when the app runs again. Watch mirrors `WatchWorkoutPayload.conditioning` and does not play the phone cues. Android keeps the ongoing guided notification with a chronometer and **Round done**. Room schema 8 adds the score columns.
+
+`TimerCueScheduler` (Kotlin `domain/TimerCueScheduler.kt`) builds the beep and speech timeline from an injected monotonic clock. `TimerCuePlayer` ducks other audio, speaks station names from the session slots, and keeps firing while the process stays alive. Defaults live on `UserSettings` / Room schema 10. Timed sets reuse the same countdown before the work clock. If the system kills the app, cues stop and the existing phase-end notification remains.
 
 ## Guided session
 

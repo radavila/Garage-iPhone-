@@ -67,7 +67,8 @@ data class GuidedNotificationContent(
                 conditioningCanRoundDone = timer?.showsRoundDone == true,
                 conditioningCompletedRounds = timer?.completedRounds ?: 0,
                 conditioningEndsAtMillis = timer?.phaseEndsAt?.let { (it * 1000).toLong() },
-                conditioningCountsDown = timer?.mode != com.sweatbuddy.app.domain.ConditioningMode.FOR_TIME,
+                conditioningCountsDown = timer?.mode != com.sweatbuddy.app.domain.ConditioningMode.FOR_TIME ||
+                    timer?.phase == com.sweatbuddy.app.domain.ConditioningPhase.COUNTDOWN,
                 conditioningStartedAtMillis = (timer?.phaseStartedAt ?: timer?.startedAt)?.let { (it * 1000).toLong() },
             )
         }

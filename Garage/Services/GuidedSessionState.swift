@@ -17,6 +17,8 @@ struct GuidedProgress: Codable, Equatable, Sendable {
     var restTotalSeconds: Int? = nil
     /// Epoch seconds when the running work timer ends (timed sets and duration blocks).
     var workEndsAt: Double? = nil
+    /// Epoch seconds when the timed-set start countdown ends.
+    var workCountdownEndsAt: Double? = nil
     /// Rest per slot id after a ±15 s change during the session.
     var restSecondsBySlot: [String: Int] = [:]
 
@@ -31,6 +33,7 @@ struct GuidedProgress: Codable, Equatable, Sendable {
         restEndsAt = try container.decodeIfPresent(Double.self, forKey: .restEndsAt)
         restTotalSeconds = try container.decodeIfPresent(Int.self, forKey: .restTotalSeconds)
         workEndsAt = try container.decodeIfPresent(Double.self, forKey: .workEndsAt)
+        workCountdownEndsAt = try container.decodeIfPresent(Double.self, forKey: .workCountdownEndsAt)
         restSecondsBySlot = try container.decodeIfPresent([String: Int].self, forKey: .restSecondsBySlot) ?? [:]
     }
 }
@@ -39,6 +42,7 @@ enum GuidedEvent: Equatable, Sendable {
     case none
     case restEnded
     case workEnded
+    case countdownEnded
 }
 
 /// Pure state machine for guided sessions: current slot, next open set, work or rest, and rest end.
@@ -168,7 +172,8 @@ enum GuidedSessionState {
     }
 
     /// Starts the work timer for a timed set or duration block. Ends any rest.
-    static func startWork(_ draft: LogDraft, now: Date) -> LogDraft {
+    /// `countdownSeconds` of 5 or 10 inserts a start countdown; 0 starts work immediately.
+    static func startWork(_ draft: LogDraft, now: Date, countdownSeconds: Int = 0) -> LogDraft {
         var next = start(draft)
         guard let slotIndex = currentSlotIndex(next),
               let setIndex = currentSetIndex(next),
@@ -178,6 +183,26 @@ enum GuidedSessionState {
         next.guided?.restEndsAt = nil
         next.guided?.restTotalSeconds = nil
         next.guided?.phase = .work
+        let epoch = now.timeIntervalSince1970
+        let countdown = countdownSeconds == 5 || countdownSeconds == 10 ? countdownSeconds : 0
+        if countdown > 0 {
+            next.guided?.workCountdownEndsAt = epoch + Double(countdown)
+            next.guided?.workEndsAt = nil
+        } else {
+            next.guided?.workCountdownEndsAt = nil
+            next.guided?.workEndsAt = epoch + Double(seconds)
+        }
+        return next
+    }
+
+    static func skipWorkCountdown(_ draft: LogDraft, now: Date) -> LogDraft {
+        var next = start(draft)
+        guard next.guided?.workCountdownEndsAt != nil,
+              let slotIndex = currentSlotIndex(next),
+              let setIndex = currentSetIndex(next),
+              let seconds = next.slots[slotIndex].sets[setIndex].durationSeconds,
+              seconds > 0 else { return next }
+        next.guided?.workCountdownEndsAt = nil
         next.guided?.workEndsAt = now.timeIntervalSince1970 + Double(seconds)
         return next
     }
@@ -185,6 +210,7 @@ enum GuidedSessionState {
     static func stopWork(_ draft: LogDraft) -> LogDraft {
         var next = start(draft)
         next.guided?.workEndsAt = nil
+        next.guided?.workCountdownEndsAt = nil
         return next
     }
 
@@ -194,6 +220,7 @@ enum GuidedSessionState {
         guard !next.slots.isEmpty else { return next }
         next.guided?.slotIndex = min(max(slotIndex, 0), next.slots.count - 1)
         next.guided?.workEndsAt = nil
+        next.guided?.workCountdownEndsAt = nil
         return next
     }
 
@@ -203,6 +230,13 @@ enum GuidedSessionState {
         let nowSeconds = now.timeIntervalSince1970
         if progress.phase == .rest, let endsAt = progress.restEndsAt, endsAt <= nowSeconds {
             return (skipRest(draft), .restEnded)
+        }
+        if let countdownEnds = progress.workCountdownEndsAt, countdownEnds <= nowSeconds {
+            var started = skipWorkCountdown(draft, now: Date(timeIntervalSince1970: countdownEnds))
+            if let workEndsAt = started.guided?.workEndsAt, workEndsAt <= nowSeconds {
+                return (completeSet(started, methodology: methodology, now: now), .workEnded)
+            }
+            return (started, .countdownEnded)
         }
         if let workEndsAt = progress.workEndsAt, workEndsAt <= nowSeconds {
             return (completeSet(draft, methodology: methodology, now: now), .workEnded)
@@ -226,6 +260,7 @@ enum GuidedSessionState {
         var next = draft
         next.slots[slotIndex].sets[setIndex].isCompleted = true
         next.guided?.workEndsAt = nil
+        next.guided?.workCountdownEndsAt = nil
 
         if isFinished(next) {
             next.guided?.slotIndex = slotIndex

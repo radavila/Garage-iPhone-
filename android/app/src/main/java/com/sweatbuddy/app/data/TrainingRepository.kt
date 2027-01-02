@@ -435,6 +435,22 @@ class TrainingRepository(
         dao.upsertSettings(settings.copy(healthSyncEnabled = enabled, updatedAt = now()))
     }
 
+    suspend fun setTimerCueSettings(settings: com.sweatbuddy.app.domain.TimerCueSettings) {
+        val row = requireSettings()
+        val value = settings.clamped()
+        dao.upsertSettings(
+            row.copy(
+                timerCountdownEnabled = value.countdownEnabled,
+                timerCountdownSeconds = value.countdownSeconds,
+                timerBeepsEnabled = value.beepsEnabled,
+                timerVoiceEnabled = value.voiceEnabled,
+                timerVoiceRate = value.voiceRate,
+                timerRespectSilentSwitch = value.respectSilentSwitch,
+                updatedAt = now(),
+            ),
+        )
+    }
+
     suspend fun setActiveGym(gymId: String) {
         val settings = requireSettings()
         dao.upsertSettings(settings.copy(activeGymId = gymId, updatedAt = now()))
@@ -570,6 +586,7 @@ class TrainingRepository(
                     com.sweatbuddy.app.domain.ConditioningMode.INTERVALS -> "intervals"
                     com.sweatbuddy.app.domain.ConditioningMode.AS_MANY_ROUNDS -> "asManyRounds"
                     com.sweatbuddy.app.domain.ConditioningMode.FOR_TIME -> "forTime"
+                    com.sweatbuddy.app.domain.ConditioningMode.STATION_ROTATION -> "stationRotation"
                 }
             },
             conditioningScore = conditioning?.scoreLine,

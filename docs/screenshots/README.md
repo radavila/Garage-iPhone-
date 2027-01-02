@@ -47,3 +47,6 @@ Live iPhone Simulator captures after the coal / orange restyle (Sweat Buddy word
 | `monday-review.png` | Monday review: last-week summary on the orange card, supporting stats, and Accept / Keep as-is |
 | `form-check.png` | Form check for Back squat: one cue on the orange card, fault and fix, gym-checked options |
 | `progress-effort.png` | Progress effort trend: average RPE by week and by movement |
+| `timer-countdown.png` | Conditioning timer 10-second start countdown |
+| `timer-station-rotation.png` | Station rotation speaking the current session movement |
+| `timer-cue-settings.png` | More → Timer cues |

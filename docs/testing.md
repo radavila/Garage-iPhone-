@@ -36,6 +36,7 @@ How to verify Sweat Buddy changes on iPhone, Watch, and Android, and the rules t
 | `WarmUpGeneratorTests` | Squat and press pattern rules, gym equipment, limitation swaps, 5–8 minute duration, check-off, skip never a missed workout, JSON round trip, warm-up card starts collapsed with nothing checked and expanded after a partial check |
 | `MondayReviewTests` | Last-week digest reuses `weekSummary`, two missed sessions drop days, add 5 lb to squat, hold loads when effort is high, warm-up only when present, notification permission never on first launch, load bump text |
 | `ConditioningTimerTests` | Interval work/rest/finish, catch-up after a gap, 3-second cues, as-many-rounds Round done and leftover reps, for-time finish score, stale Round done ignored, draft round trip, descriptive labels |
+| `TimerCueSchedulerTests` | Countdown defaults, 3-2-1 and go schedule, station names from the session, injected monotonic clock, late cues dropped on resume, for-time stop during countdown, station catch-up past 64 steps, beeps off, station-rotation state machine, timed-set countdown |
 
 Run on a Mac (Xcode 16 or newer) with signing off:
 
@@ -71,7 +72,7 @@ For Progress screenshots, a Debug build accepts `-GarageProgressDemo`, which see
 xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageProgressDemo -GarageUnlockPaid -GarageTab 2
 ```
 
-`-GarageConditioningTimer` opens the guided session with a running intervals clock (use `-GarageSkipOnboarding -GarageUnlockPaid`):
+`-GarageConditioningTimer` opens the guided session with a running intervals clock (use `-GarageSkipOnboarding -GarageUnlockPaid`). `-GarageTimerCountdown` opens the 10-second start countdown. `-GarageStationRotation` starts a station-rotation clock from today’s movement names. `-GarageTab 4` opens More for Timer cues:
 
 ```bash
 xcrun simctl launch booted com.garage.Garage -GarageSkipOnboarding -GarageUnlockPaid -GarageConditioningTimer
@@ -152,7 +153,8 @@ settingsEvaluated {
 | `WarmUpParityTest` | Same tables as iPhone `WarmUpGeneratorTests` |
 | `MondayReviewParityTest` | Same tables as iPhone `MondayReviewTests` |
 | `ConditioningTimerParityTest` | Same tables as iPhone `ConditioningTimerTests` |
-| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; v5 → v6 adds empty `user_settings.limitationFlagKeys`; v6 → v7 adds empty warm-up columns on workouts and session results; v7 → v8 adds empty conditioning score columns on session results; v8 → v9 adds empty `user_settings.scalingPresetByGym`; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
+| `TimerCueParityTest` | Same tables as iPhone `TimerCueSchedulerTests` |
+| `MigrationTest` (Robolectric) | Room v1 → v2 keeps workouts, slots, results, and settings and fills the new columns; v2 → v3 adds `workouts.unavailableEquipmentJson` as `[]`; v3 → v4 keeps results and adds an empty `set_results`, planned-movement columns, `logDraftJson`, and `effortScaleKey`; v4 → v5 marks existing users onboarded with the built-in week; v5 → v6 adds empty `user_settings.limitationFlagKeys`; v6 → v7 adds empty warm-up columns on workouts and session results; v7 → v8 adds empty conditioning score columns on session results; v8 → v9 adds empty `user_settings.scalingPresetByGym`; v9 → v10 adds timer-cue defaults on `user_settings`; a v1 database opens on the latest version through `AppDatabase.ALL_MIGRATIONS` |
 | `BusyGymRepositoryTest` (Robolectric) | Taken equipment is saved on the workout, normalized to the gym, frozen after completion, and never changes the gym's equipment rows |
 | `OnboardingRepositoryTest` (Robolectric) | Same cases as iPhone `OnboardingTests` against an in-memory Room database |
 | `ProgressRepositoryTest` (Robolectric) | Progress snapshots read set rows, legacy text, planned movement names, and results from deleted or unknown gyms out of Room |
@@ -187,7 +189,7 @@ Upgrade check for any model change, on a simulator:
 2. Install the branch build over it (`xcrun simctl install` keeps the app container).
 3. Confirm the old sessions and results still show and new features work on them.
 
-A new synced record type also needs the CloudKit schema deployed to Production before a TestFlight or App Store build. An additive field such as `UserSettings.limitationFlagKeys`, `UserSettings.scalingPresetByGym`, `Workout.warmUpJSON`, `SessionResult.warmUpStatus`, or `SessionResult.conditioningScore` also needs the updated CloudKit schema deployed.
+A new synced record type also needs the CloudKit schema deployed to Production before a TestFlight or App Store build. An additive field such as `UserSettings.limitationFlagKeys`, `UserSettings.scalingPresetByGym`, the timer-cue fields on `UserSettings`, `Workout.warmUpJSON`, `SessionResult.warmUpStatus`, or `SessionResult.conditioningScore` also needs the updated CloudKit schema deployed.
 
 ## Parallel work
 

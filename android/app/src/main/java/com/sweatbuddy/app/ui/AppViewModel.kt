@@ -317,6 +317,13 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    fun setTimerCueSettings(settings: com.sweatbuddy.app.domain.TimerCueSettings) {
+        viewModelScope.launch {
+            repo.setTimerCueSettings(settings)
+            refresh()
+        }
+    }
+
     fun setHealthSync(enabled: Boolean) {
         viewModelScope.launch {
             repo.setHealthSync(enabled)

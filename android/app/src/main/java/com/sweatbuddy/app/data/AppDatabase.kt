@@ -164,7 +164,7 @@ interface TrainingDao {
         GymEquipmentEntity::class,
         SubstitutionEntity::class,
     ],
-    version = 9,
+    version = 10,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -267,8 +267,20 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Timer cue settings. Existing installs get the approved defaults. */
+        val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN timerCountdownEnabled INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN timerCountdownSeconds INTEGER NOT NULL DEFAULT 10")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN timerBeepsEnabled INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN timerVoiceEnabled INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN timerVoiceRate REAL NOT NULL DEFAULT 1.0")
+                db.execSQL("ALTER TABLE user_settings ADD COLUMN timerRespectSilentSwitch INTEGER NOT NULL DEFAULT 0")
+            }
+        }
+
         /** Every migration in order. Each schema change appends one entry and commits its exported schema JSON. */
-        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
+        val ALL_MIGRATIONS: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9, MIGRATION_9_10)
 
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "sweat-buddy.db")

@@ -46,23 +46,37 @@ enum ConditioningAlertScheduler {
 
     private static func title(for run: ConditioningRun) -> String {
         switch (run.mode, run.phase) {
-        case (.intervals, .work): return "Work done"
-        case (.intervals, .rest): return "Rest done"
+        case (_, .countdown): return "Get ready"
+        case (.intervals, .work), (.stationRotation, .work): return "Work done"
+        case (.intervals, .rest), (.stationRotation, .rest): return "Rest done"
         case (.asManyRounds, _): return "Clock done"
         default: return "Timer"
         }
     }
 
     private static func body(for run: ConditioningRun) -> String {
+        if run.phase == .countdown {
+            return "The clock starts now."
+        }
         switch run.mode {
         case .intervals:
             return run.phase == .work
                 ? "Round \(run.currentRound) work is done."
                 : "Round \(min(run.currentRound + 1, run.rounds)) starts now."
+        case .stationRotation:
+            if run.phase == .countdown { return "The station-rotation clock starts now." }
+            if run.phase == .work {
+                let next = run.stationIndex + 1
+                if next < ConditioningTimer.stationCount(run) {
+                    return "Next: \(ConditioningTimer.stationName(run, index: next))"
+                }
+                return "Round \(run.currentRound) stations are done."
+            }
+            return "Round \(min(run.currentRound + 1, run.rounds)) starts now."
         case .asManyRounds:
             return "Enter leftover reps, then save the score."
         case .forTime:
-            return "Open Sweat Buddy to finish."
+            return run.phase == .countdown ? "The clock starts now." : "Open Sweat Buddy to finish."
         }
     }
 }

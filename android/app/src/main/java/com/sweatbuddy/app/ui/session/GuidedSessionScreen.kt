@@ -90,12 +90,17 @@ internal fun GuidedSessionScreen(
     onWarmUp: (String, String?) -> Unit = { _, _ -> },
 ) {
     LaunchedEffect(workoutId) { viewModel.open(workoutId) }
+    LaunchedEffect(today.settings) { viewModel.cueSettings = today.settings.timerCueSettings }
     val unavailable = today.workout?.workout?.unavailableEquipmentKeys
     LaunchedEffect(unavailable) { viewModel.reload() }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val now by viewModel.now.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    LaunchedEffect(viewModel) { viewModel.events.collect { RestAlert.play(context) } }
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            if (event != com.sweatbuddy.app.data.GuidedEvent.COUNTDOWN_ENDED) RestAlert.play(context)
+        }
+    }
     LaunchedEffect(viewModel) { viewModel.conditioningEvents.collect { RestAlert.play(context) } }
     val app = context.applicationContext as SweatBuddyApp
     val notificationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -203,6 +208,7 @@ internal fun GuidedSessionScreen(
                     onUnlock = { app.entitlements.request(PaidFeature.CONDITIONING_TIMERS) },
                     onChange = { viewModel.setConditioning(it) },
                     onStart = { viewModel.startConditioning() },
+                    onSkipCountdown = { viewModel.skipConditioningCountdown() },
                     onRoundDone = { viewModel.roundDone() },
                     onFinish = { viewModel.finishConditioning() },
                     onPartialReps = { viewModel.savePartialReps(it) },
@@ -216,6 +222,7 @@ internal fun GuidedSessionScreen(
                     onAdjust = { viewModel.adjustRest(it) },
                     onSkipRest = { viewModel.skipRest() },
                     onStopWork = { viewModel.stopWork() },
+                    onSkipCountdown = { viewModel.skipWorkCountdown() },
                 )
                 Checklist(slot, current, viewModel)
                 GuidedSessionState.nextSlot(draft)?.let { UpNext(it) }
@@ -300,7 +307,8 @@ private fun primaryTitle(draft: LogDraft, finished: Boolean): String {
     val slot = draft.slots[slotIndex]
     val set = slot.sets[setIndex]
     val count = slot.sets.size
-    if (GuidedSessionState.progress(draft).workEndsAt != null) return "Done · set ${setIndex + 1} of $count"
+    val progress = GuidedSessionState.progress(draft)
+    if (progress.workEndsAt != null || progress.workCountdownEndsAt != null) return "Done · set ${setIndex + 1} of $count"
     val seconds = set.durationSeconds
     if (set.kind == SetKind.TIME && seconds != null && seconds > 0) {
         return "Start ${SetNumberFormat.clock(seconds)} · set ${setIndex + 1} of $count"
@@ -390,6 +398,7 @@ private fun TimerPanel(
     onAdjust: (Int) -> Unit,
     onSkipRest: () -> Unit,
     onStopWork: () -> Unit,
+    onSkipCountdown: () -> Unit = {},
 ) {
     Column(
         Modifier
@@ -408,9 +417,20 @@ private fun TimerPanel(
                 Text("All sets done", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
                 Text("Finish to review and save your log.", color = SweatColors.secondaryText, fontSize = 12.sp)
             }
+            progress.workCountdownEndsAt != null -> {
+                val left = GuidedSessionState.remainingSeconds(progress.workCountdownEndsAt, now)
+                Text("GET READY", color = SweatColors.mutedText, style = com.sweatbuddy.app.ui.theme.SweatType.eyebrow)
+                Text(
+                    "$left",
+                    color = SweatColors.primaryText,
+                    style = com.sweatbuddy.app.ui.theme.SweatType.timerActive.copy(fontSize = 96.sp),
+                    modifier = Modifier.clickable(onClick = onSkipCountdown).testTag("timed-set-countdown"),
+                )
+                Text("Tap to skip", color = SweatColors.mutedText, fontSize = 13.sp)
+            }
             progress.workEndsAt != null -> {
                 Text("WORK", color = SweatColors.mutedText, style = com.sweatbuddy.app.ui.theme.SweatType.eyebrow)
-                Text(SetNumberFormat.clock(workLeft), color = SweatColors.primaryText, style = com.sweatbuddy.app.ui.theme.SweatType.timerActive)
+                Text(SetNumberFormat.clock(workLeft), color = SweatColors.accentBright, style = com.sweatbuddy.app.ui.theme.SweatType.timerActive)
                 TextButton(onClick = onStopWork) { Text("Stop timer", color = SweatColors.steelBright) }
             }
             progress.phase == GuidedPhase.REST && progress.restEndsAt != null -> {

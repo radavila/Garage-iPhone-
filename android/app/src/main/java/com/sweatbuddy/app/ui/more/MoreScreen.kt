@@ -116,6 +116,9 @@ internal fun MoreScreen(
 
         state.today?.settings?.let { SetupAgainSection(it, onRunSetupAgain) }
         LoggingSection(state.today?.settings?.effortScale ?: EffortScale.DEFAULT) { viewModel.setEffortScale(it) }
+        TimerCueSection(state.today?.settings?.timerCueSettings ?: com.sweatbuddy.app.domain.TimerCueSettings.DEFAULT) {
+            viewModel.setTimerCueSettings(it)
+        }
 
         Text("Generate week", color = SweatColors.primaryText, fontWeight = FontWeight.SemiBold, fontSize = 18.sp)
         Text("Build this week’s prescribed sessions from Settings methodology, fitness level, active gym equipment, and recent logged results. Per-day methodology overrides stay. Completed days stay put. Adaptation still happens on Today.", color = SweatColors.secondaryText, fontSize = 13.sp)

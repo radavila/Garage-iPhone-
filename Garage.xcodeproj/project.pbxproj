@@ -222,6 +222,11 @@
 		B13400000000000000000002 /* FormCheckView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23400000000000000000002 /* FormCheckView.swift */; };
 		B13400000000000000000003 /* EffortTrendChart.swift in Sources */ = {isa = PBXBuildFile; fileRef = B23400000000000000000003 /* EffortTrendChart.swift */; };
 		C13400000000000000000001 /* FormCheckRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C23400000000000000000001 /* FormCheckRulesTests.swift */; };
+		B14600000000000000000001 /* TimerCueSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24600000000000000000001 /* TimerCueSettings.swift */; };
+		B14600000000000000000002 /* TimerCueScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24600000000000000000002 /* TimerCueScheduler.swift */; };
+		B14600000000000000000003 /* TimerCuePlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24600000000000000000003 /* TimerCuePlayer.swift */; };
+		B14600000000000000000004 /* TimerCueSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B24600000000000000000004 /* TimerCueSettingsView.swift */; };
+		C14600000000000000000001 /* TimerCueSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C24600000000000000000001 /* TimerCueSchedulerTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -426,6 +431,11 @@
 		B23400000000000000000002 /* FormCheckView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormCheckView.swift; sourceTree = "<group>"; };
 		B23400000000000000000003 /* EffortTrendChart.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EffortTrendChart.swift; sourceTree = "<group>"; };
 		C23400000000000000000001 /* FormCheckRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormCheckRulesTests.swift; sourceTree = "<group>"; };
+		B24600000000000000000001 /* TimerCueSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerCueSettings.swift; sourceTree = "<group>"; };
+		B24600000000000000000002 /* TimerCueScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerCueScheduler.swift; sourceTree = "<group>"; };
+		B24600000000000000000003 /* TimerCuePlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerCuePlayer.swift; sourceTree = "<group>"; };
+		B24600000000000000000004 /* TimerCueSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerCueSettingsView.swift; sourceTree = "<group>"; };
+		C24600000000000000000001 /* TimerCueSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerCueSchedulerTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -638,6 +648,7 @@
 				A2000000000000000000002A /* CloudSyncView.swift */,
 				A2000000000000000000002E /* CoachImportView.swift */,
 				B22900000000000000000006 /* LimitationFlagsSection.swift */,
+				B24600000000000000000004 /* TimerCueSettingsView.swift */,
 			);
 			path = More;
 			sourceTree = "<group>";
@@ -723,6 +734,9 @@
 				B23200000000000000000002 /* ConditioningAlertScheduler.swift */,
 				B23300000000000000000002 /* ScalingPresetOverlay.swift */,
 				B23400000000000000000001 /* FormCheckRules.swift */,
+				B24600000000000000000001 /* TimerCueSettings.swift */,
+				B24600000000000000000002 /* TimerCueScheduler.swift */,
+				B24600000000000000000003 /* TimerCuePlayer.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -798,6 +812,7 @@
 				C23200000000000000000001 /* ConditioningTimerTests.swift */,
 				C23300000000000000000001 /* ScalingPresetTests.swift */,
 				C23400000000000000000001 /* FormCheckRulesTests.swift */,
+				C24600000000000000000001 /* TimerCueSchedulerTests.swift */,
 			);
 			path = GarageTests;
 			sourceTree = "<group>";
@@ -1263,6 +1278,10 @@
 				B13400000000000000000001 /* FormCheckRules.swift in Sources */,
 				B13400000000000000000002 /* FormCheckView.swift in Sources */,
 				B13400000000000000000003 /* EffortTrendChart.swift in Sources */,
+				B14600000000000000000001 /* TimerCueSettings.swift in Sources */,
+				B14600000000000000000002 /* TimerCueScheduler.swift in Sources */,
+				B14600000000000000000003 /* TimerCuePlayer.swift in Sources */,
+				B14600000000000000000004 /* TimerCueSettingsView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -1315,6 +1334,7 @@
 				C13200000000000000000001 /* ConditioningTimerTests.swift in Sources */,
 				C13300000000000000000001 /* ScalingPresetTests.swift in Sources */,
 				C13400000000000000000001 /* FormCheckRulesTests.swift in Sources */,
+				C14600000000000000000001 /* TimerCueSchedulerTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
