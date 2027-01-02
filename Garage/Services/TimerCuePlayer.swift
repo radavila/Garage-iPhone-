@@ -35,12 +35,13 @@ final class TimerCuePlayer {
     ) {
         stop(lane)
         let ready = settings.clamped()
-        guard ready.beepsEnabled || ready.voiceEnabled else { return }
         self.settings = ready
         self.clock = clock
         lanes[lane] = LaneState(schedule: schedule, fired: [], origin: clock.monotonicNow, running: true)
-        activateSession()
-        startKeepAlive()
+        if ready.beepsEnabled || ready.voiceEnabled {
+            activateSession()
+            startKeepAlive()
+        }
         ensureTimer()
         tick()
     }
@@ -97,7 +98,8 @@ final class TimerCuePlayer {
     }
 
     private func play(_ cue: ScheduledTimerCue) {
-        if mutedBySilentSwitch() { return }
+        // Announce first. Audible cues can be off, and iPhone has no public Ring/Silent switch reading.
+        UIAccessibility.post(notification: .announcement, argument: cue.announce)
         if let tone = cue.tone {
             playTone(tone)
         }
@@ -107,16 +109,12 @@ final class TimerCuePlayer {
             utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
             speech.speak(utterance)
         }
-        UIAccessibility.post(notification: .announcement, argument: cue.announce)
-    }
-
-    private func mutedBySilentSwitch() -> Bool {
-        settings.respectSilentSwitch && AVAudioSession.sharedInstance().secondaryAudioShouldBeSilencedHint
     }
 
     private func activateSession() {
         let session = AVAudioSession.sharedInstance()
-        // Playback keeps cues alive after the screen locks. The silent-switch setting mutes playback instead.
+        // Playback keeps cues alive after the screen locks. iOS does not expose the silent switch,
+        // and ambient audio stops when the screen locks, so this setting is honored on Android.
         try? session.setCategory(.playback, mode: .default, options: [.duckOthers, .mixWithOthers])
         try? session.setActive(true)
     }

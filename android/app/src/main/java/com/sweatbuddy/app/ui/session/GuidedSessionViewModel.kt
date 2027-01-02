@@ -131,8 +131,10 @@ class GuidedSessionViewModel(application: Application) : AndroidViewModel(applic
     }
 
     fun toggleSet(slotId: String, setId: String) {
-        val progress = _state.value?.draft?.let { GuidedSessionState.progress(it) }
-        if (progress?.workEndsAt != null || progress?.workCountdownEndsAt != null) {
+        val draft = _state.value?.draft
+        val progress = draft?.let { GuidedSessionState.progress(it) }
+        val completingCurrent = draft?.slots?.firstOrNull { it.id == slotId }?.sets?.firstOrNull { it.id == setId }?.isCompleted == false
+        if (completingCurrent && (progress?.workEndsAt != null || progress?.workCountdownEndsAt != null)) {
             cues?.stop(TimerCueLane.TIMED_SET)
         }
         edit { GuidedSessionState.toggleSet(it, slotId, setId, methodology(), nowSeconds()) }

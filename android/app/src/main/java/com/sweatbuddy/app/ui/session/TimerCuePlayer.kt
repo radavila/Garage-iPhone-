@@ -55,12 +55,13 @@ internal class TimerCuePlayer(context: Context) {
     ) {
         stop(lane)
         val ready = settings.clamped()
-        if (!ready.beepsEnabled && !ready.voiceEnabled) return
         this.settings = ready
         this.clock = clock ?: TimerCueClock { SystemClock.elapsedRealtime() / 1000.0 }
         lanes[lane] = LaneState(schedule = schedule, origin = this.clock.monotonicNow(), running = true)
-        requestFocus()
-        ensureTts()
+        if (ready.beepsEnabled || ready.voiceEnabled) {
+            requestFocus()
+            ensureTts()
+        }
         handler.removeCallbacks(tick)
         handler.post(tick)
     }

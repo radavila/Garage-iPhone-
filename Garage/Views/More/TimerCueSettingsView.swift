@@ -53,6 +53,9 @@ struct TimerCueSettingsView: View {
             toggle("Stay quiet when the silent switch is on", isOn: settings.respectSilentSwitch) { value in
                 update { $0.respectSilentSwitch = value }
             }
+            Text("On iPhone, lock-screen cues use playback audio, so this switch does not mute them. Turn beeps and voice off to silence cues. Android honors silent and vibrate.")
+                .font(.footnote)
+                .foregroundStyle(GarageTheme.secondaryText)
         }
         .accessibilityIdentifier("timer-cue-settings")
     }

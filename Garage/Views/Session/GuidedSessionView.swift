@@ -111,7 +111,8 @@ struct GuidedSessionView: View {
                             effortScale: effortScale,
                             plateProfile: plateProfiles[draft.slots[index].movementKey],
                             onToggleDone: { setId in
-                                if progress.workEndsAt != nil || progress.workCountdownEndsAt != nil {
+                                let completingCurrent = GuidedSessionState.currentSlot(draft)?.sets.first(where: { $0.id == setId })?.isCompleted == false
+                                if completingCurrent, progress.workEndsAt != nil || progress.workCountdownEndsAt != nil {
                                     TimerCuePlayer.shared.stop(.timedSet)
                                 }
                                 draft = GuidedSessionState.toggleSet(
